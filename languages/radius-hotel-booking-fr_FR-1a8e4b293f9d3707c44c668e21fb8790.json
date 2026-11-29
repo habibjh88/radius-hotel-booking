@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/modules\/Payments\/index.jsx",
     "domain": "messages",
@@ -26,7 +26,7 @@
                 "Lib\u00e9rer"
             ],
             "Its rooms are free again at once, and the guest is told by e-mail that the booking was released for non-payment.": [
-                "Ses chambres sont imm\u00e9diatement lib\u00e9r\u00e9es, et le client est inform\u00e9 par e-mail que la r\u00e9servation a \u00e9t\u00e9 lib\u00e9r\u00e9e pour d\u00e9faut de paiement."
+                "Ses chambres sont imm\u00e9diatement remises en vente, et le client est inform\u00e9 par e-mail que sa r\u00e9servation est annul\u00e9e faute de paiement."
             ],
             "Release booking": [
                 "Lib\u00e9rer la r\u00e9servation"
@@ -41,7 +41,7 @@
                 "Paiements \u00e0 relancer"
             ],
             "Bookings past their payment deadline. Remind the guest, or release the booking to free its rooms.": [
-                "R\u00e9servations dont le d\u00e9lai de paiement est d\u00e9pass\u00e9. Relancez le client, ou lib\u00e9rez la r\u00e9servation pour lib\u00e9rer ses chambres."
+                "R\u00e9servations dont le d\u00e9lai de paiement est d\u00e9pass\u00e9. Relancez le client, ou lib\u00e9rez la r\u00e9servation pour remettre ses chambres en vente."
             ],
             "Nothing to follow up": [
                 "Rien \u00e0 relancer"

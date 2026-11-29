@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/components\/booking\/RoomTypeResults.jsx",
     "domain": "messages",
@@ -53,10 +53,10 @@
                 "D\u00e9tail du tarif"
             ],
             "Holding a room\u2026": [
-                "R\u00e9servation d\u2019une chambre\u2026"
+                "Chambre en cours de retenue\u2026"
             ],
             "Add more": [
-                "Ajouter"
+                "En ajouter"
             ],
             "Show %d more rate": [
                 "Afficher %d tarif de plus",
@@ -67,7 +67,7 @@
                 "%d chambres dans votre r\u00e9servation"
             ],
             "+%d more": [
-                "+%d autres"
+                "+%d de plus"
             ],
             "Choose your stay": [
                 "Choisissez votre s\u00e9jour"

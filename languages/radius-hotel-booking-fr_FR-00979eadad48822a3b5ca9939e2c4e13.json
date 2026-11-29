@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/components\/booking\/GuestForm.jsx",
     "domain": "messages",
@@ -41,7 +41,7 @@
                 "T\u00e9l\u00e9phone"
             ],
             "Booked with us before?": [
-                "D\u00e9j\u00e0 venu chez nous ?"
+                "Vous avez d\u00e9j\u00e0 r\u00e9serv\u00e9 chez nous ?"
             ],
             "Use express booking": [
                 "Utiliser la r\u00e9servation express"

@@ -15,6 +15,7 @@ use RadiusTheme\RadiusHotelBooking\Repositories\AvailabilityRepository;
 use RadiusTheme\RadiusHotelBooking\Services\Pricing\PriceResolver;
 use RadiusTheme\RadiusHotelBooking\Services\Pricing\RatePlanService;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -506,14 +507,14 @@ class AvailabilityService {
 			$type_id = (int) $row['type_id'];
 			if ( ! isset( $types[ $type_id ] ) ) {
 				$types[ $type_id ] = array(
-					'name'           => (string) $row['type_name'],
+					'name'           => ContentText::text( (string) $row['type_name'], ContentText::TYPE_NAME ),
 					'max_adults'     => (int) $row['max_adults'],
 					'max_children'   => (int) $row['max_children'],
 					'buffer_minutes' => null === $row['buffer_minutes'] ? null : (int) $row['buffer_minutes'],
 					// What the website shows about the type (not used by the engine).
 					'details'        => array(
 						'slug'              => (string) ( $row['type_slug'] ?? '' ),
-						'short_description' => (string) ( $row['short_description'] ?? '' ),
+						'short_description' => ContentText::text( (string) ( $row['short_description'] ?? '' ), ContentText::TYPE_SHORT ),
 						'featured_image_id' => (int) ( $row['featured_image_id'] ?? 0 ),
 						'gallery_ids'       => array_map( 'intval', self::listOf( $row['gallery'] ?? null ) ),
 						'bed_info'          => (string) ( $row['bed_info'] ?? '' ),
@@ -538,7 +539,7 @@ class AvailabilityService {
 			}
 			$types[ $type_id ]['rates'][ $plan_id ] = array(
 				'sold'             => (bool) $sold,
-				'name'             => (string) $row['plan_name'],
+				'name'             => ContentText::text( (string) $row['plan_name'], ContentText::PLAN_NAME ),
 				'type'             => (string) $row['plan_type'],
 				'start_time'       => $row['start_time'],
 				'end_time'         => $row['end_time'],
@@ -547,11 +548,11 @@ class AvailabilityService {
 				'checkin_until'    => $row['checkin_until'],
 				'multi_unit'       => (bool) (int) $row['multi_unit'],
 				// Short tags guests see under the rate (Non-refundable…).
-				'features'         => self::listOf( $row['plan_features'] ?? null ),
+				'features'         => ContentText::list( self::listOf( $row['plan_features'] ?? null ), ContentText::PLAN_FEATURE ),
 				// The plan's rules for its Rate details popup.
-				'policy'           => RatePlanService::policyHtml( (string) ( $row['plan_policy'] ?? '' ) ),
+				'policy'           => RatePlanService::policyHtml( ContentText::text( (string) ( $row['plan_policy'] ?? '' ), ContentText::PLAN_POLICY ) ),
 				// Typed check-in / check-out lines (empty: the form works them out).
-				'checkin_rules'    => RatePlanService::checkinRuleLines( $row['plan_checkin_rules'] ?? null ),
+				'checkin_rules'    => RatePlanService::checkinRuleLines( ContentText::text( (string) ( $row['plan_checkin_rules'] ?? '' ), ContentText::PLAN_RULES ) ),
 				'price'            => (float) $row['price'],
 				'sale_price'       => null === $row['sale_price'] ? null : (float) $row['sale_price'],
 				'min_units'        => max( 1, (int) $row['min_units'] ),
@@ -699,7 +700,7 @@ class AvailabilityService {
 			if ( ! isset( $floors[ $floor_id ] ) ) {
 				$floors[ $floor_id ] = array(
 					'id'    => $floor_id,
-					'name'  => (string) $room['floor_name'],
+					'name'  => ContentText::text( (string) $room['floor_name'], ContentText::FLOOR ),
 					'rooms' => array(),
 				);
 			}

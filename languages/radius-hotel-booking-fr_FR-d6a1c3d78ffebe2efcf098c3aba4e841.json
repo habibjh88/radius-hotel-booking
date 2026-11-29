@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/components\/booking\/AccountBar.jsx",
     "domain": "messages",
@@ -53,7 +53,7 @@
                 "Vos informations sont remplies pour vous. Choisissez ensuite votre chambre."
             ],
             "Your details are filled in for you. Then your room is chosen automatically for you.": [
-                "Vos informations sont remplies pour vous. Choisissez ensuite votre chambre."
+                "Vos informations sont remplies pour vous. Ensuite, votre chambre est choisie automatiquement."
             ],
             "Booked with us before? Book in a few seconds.": [
                 "D\u00e9j\u00e0 venu chez nous ? R\u00e9servez en quelques secondes."

@@ -45,6 +45,7 @@ import {
 	CalendarPlus,
 	Clock,
 	Code,
+	Languages,
 	DoorOpen,
 	Download,
 	LayoutDashboard,
@@ -313,6 +314,19 @@ const baseRoutes = [
 		capability: VIEW,
 		accessKey: 'page.settings',
 		element: lazy( () => import( '@/modules/Shortcodes' ) ),
+	},
+	{
+		path: '/translations',
+		group: 'system',
+		label: __( 'Translations', 'radius-hotel-booking' ),
+		description: __(
+			'Room types, rate plans, amenities and floors in each language',
+			'radius-hotel-booking'
+		),
+		icon: Languages,
+		capability: VIEW,
+		accessKey: 'room_types.translate',
+		element: lazy( () => import( '@/modules/ContentTranslations' ) ),
 	},
 	{
 		path: '/settings',

@@ -343,6 +343,10 @@ final class RadiusHotelBooking {
 
 		RadiusTheme\RadiusHotelBooking\Access\AccessAudit::init();
 		RadiusTheme\RadiusHotelBooking\ActivityLog\CoreEvents::init();
+		// Keeps each activity sentence's English pattern, to show it in the reader's language.
+		RadiusTheme\RadiusHotelBooking\ActivityLog\ActivityText::listen();
+		// Hotel content (room types, amenities, rate plans) translatable with Loco.
+		RadiusTheme\RadiusHotelBooking\Support\ContentText::init();
 
 		// The availability engine answers the pricing seams (M08).
 		RadiusTheme\RadiusHotelBooking\Services\Availability\RateCalendar::init();

@@ -18,6 +18,7 @@ use RadiusTheme\RadiusHotelBooking\Models\RatePlan;
 use RadiusTheme\RadiusHotelBooking\Repositories\RatePlanRepository;
 use RadiusTheme\RadiusHotelBooking\Services\Pricing\RatePlanService;
 use WP_REST_Request;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -137,6 +138,8 @@ class RatePlanController extends BaseController {
 		return array(
 			'id'               => (int) $item->id,
 			'name'             => (string) $item->name,
+			// The name in the reader's language, for lists (edit forms keep `name`).
+			'label'            => ContentText::text( (string) $item->name, ContentText::PLAN_NAME ),
 			'code'             => (string) $item->code,
 			'type'             => (string) $item->type,
 			'start_time'       => $item->start_time,

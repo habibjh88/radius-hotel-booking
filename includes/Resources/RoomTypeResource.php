@@ -8,6 +8,7 @@
 namespace RadiusTheme\RadiusHotelBooking\Resources;
 
 use RadiusTheme\RadiusHotelBooking\Models\RoomType;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,9 +42,13 @@ final class RoomTypeResource {
 		return array(
 			'id'                => (int) $type->id,
 			'name'              => (string) $type->name,
+			// The name in the reader's language, for lists (edit forms keep `name`).
+			'label'             => ContentText::text( (string) $type->name, ContentText::TYPE_NAME ),
 			'slug'              => (string) $type->slug,
 			'description'       => (string) $type->description,
 			'short_description' => (string) $type->short_description,
+			// The short description in the reader's language, for the room type cards.
+			'short_label'       => ContentText::text( (string) $type->short_description, ContentText::TYPE_SHORT ),
 			'gallery'           => array_values( array_filter( $gallery ) ),
 			'featured_image'    => $type->featured_image_id ? self::image( (int) $type->featured_image_id ) : null,
 			'amenities'         => array_values( (array) $type->amenities ),
@@ -56,7 +61,7 @@ final class RoomTypeResource {
 			'is_active'         => (bool) $type->is_active,
 			'sort_order'        => (int) $type->sort_order,
 			'rooms'             => $rooms,
-			'rate_plans'        => array_values( $rate_plans ),
+			'rate_plans'        => ContentText::list( $rate_plans, ContentText::PLAN_NAME ),
 			'readiness'         => $rooms['available'] > 0 ? 'ready' : 'no_rooms',
 		);
 	}

@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/components\/common\/NotesPanel.jsx",
     "domain": "messages",
@@ -25,6 +25,9 @@
             "%1$s \u00b7 %2$s": [
                 "%1$s \u00b7 %2$s"
             ],
+            "Cancel": [
+                "Annuler"
+            ],
             "Note": [
                 "Note"
             ],
@@ -42,9 +45,6 @@
             ],
             "Kind of note": [
                 "Type de note"
-            ],
-            "Cancel": [
-                "Annuler"
             ],
             "Add note": [
                 "Ajouter la note"

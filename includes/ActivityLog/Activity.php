@@ -40,6 +40,11 @@ final class Activity {
 	 * @return array The event, as fired (empty when a filter dropped it).
 	 */
 	public static function emit( string $action, $subject = null, array $context = array() ): array {
+		// First, before anything below translates more text: the sentence's
+		// English pattern and values, so it can be shown in the reader's
+		// language later (only when they rebuild it exactly).
+		$recipe = isset( $context['description'] ) ? ActivityText::recipe( (string) $context['description'] ) : null;
+
 		$actor = self::actor( $context['actor'] ?? null );
 
 		$before  = (array) ( $context['before'] ?? array() );
@@ -61,6 +66,15 @@ final class Activity {
 			'changes'     => $changes,
 			'meta'        => $meta ? ChangeDiff::mask( $meta ) : (object) array(),
 		);
+
+		if ( ! isset( $context['description'] ) ) {
+			// The default description is the action's own name.
+			$recipe = ActivityText::recipe( $event['description'] );
+		}
+		if ( $recipe ) {
+			$event['meta']          = (array) $event['meta'];
+			$event['meta']['_text'] = $recipe;
+		}
 
 		/**
 		 * Filters an activity event before it fires. Return an empty value to

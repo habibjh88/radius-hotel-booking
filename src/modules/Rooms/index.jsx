@@ -384,11 +384,11 @@ function RoomTypeCard( { type } ) {
 			<div className="flex flex-1 flex-col gap-3 p-4">
 				<div className="min-w-0">
 					<h3 className="m-0 truncate p-0 text-base font-semibold text-heading group-hover:text-primary">
-						{ type.name }
+						{ type.label || type.name }
 					</h3>
-					{ type.short_description ? (
+					{ type.short_label || type.short_description ? (
 						<p className="m-0 mt-1 line-clamp-2 text-[13px] leading-5 text-muted-foreground">
-							{ type.short_description }
+							{ type.short_label || type.short_description }
 						</p>
 					) : null }
 				</div>
@@ -487,7 +487,7 @@ function RoomTypeRow( { type } ) {
 				<div className="min-w-0 flex-1">
 					<div className="flex flex-wrap items-center gap-2">
 						<h3 className="m-0 truncate p-0 text-base font-semibold text-heading group-hover:text-primary">
-							{ type.name }
+							{ type.label || type.name }
 						</h3>
 						<StatusBadge domain="readiness" value={ readiness } />
 					</div>

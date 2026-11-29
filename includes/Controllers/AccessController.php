@@ -96,12 +96,14 @@ class AccessController {
 		}
 
 		$names    = wp_roles()->get_names();
+		// The short, translated name ("Manager"), not the one WordPress stores ("Manager - RHB").
+		$labels   = Capabilities::roleLabels();
 		$defaults = Access::role_defaults();
 		$roles    = array();
 		foreach ( Capabilities::manageableRoles() as $slug ) {
 			$roles[] = array(
 				'slug'     => $slug,
-				'name'     => translate_user_role( $names[ $slug ] ?? $slug ),
+				'name'     => isset( $labels[ $slug ] ) ? (string) $labels[ $slug ] : translate_user_role( $names[ $slug ] ?? $slug ),
 				'defaults' => (object) ( $defaults[ $slug ] ?? array() ),
 			);
 		}

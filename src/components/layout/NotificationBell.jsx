@@ -17,7 +17,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, _n, _x, sprintf } from '@wordpress/i18n';
 import {
 	Bell,
 	CheckCircle2,
@@ -189,7 +189,11 @@ export default function NotificationBell() {
 						.join( ' · ' ),
 					duration: 20000,
 					action: {
-						label: __( 'Open', 'radius-hotel-booking' ),
+						label: _x(
+							'Open',
+							'action: open the booking',
+							'radius-hotel-booking'
+						),
 						onClick: () =>
 							navigate( `/bookings/${ item.booking_id }` ),
 					},

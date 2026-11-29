@@ -1,11 +1,14 @@
 /**
  * The room type's Details form: create (no `type`) or edit. Server field
- * errors land on their fields; only changed values are sent on edit.
+ * errors land on their fields; only changed values are sent on edit. The
+ * name and descriptions have a language switch (ContentLanguage): the
+ * translations are saved right after the room type.
  */
 import { useRef } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { __ } from '@wordpress/i18n';
 
+import { useContentFields } from '@/components/common/ContentLanguage';
 import { Field, FormSection } from '@/components/common/Form';
 import GalleryField from '@/components/common/GalleryField';
 import LeaveGuard from '@/components/common/LeaveGuard';
@@ -164,6 +167,18 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 	const amenities = useWatch( { control, name: 'amenities' } );
 	// Set by a save that worked (for "Save and leave").
 	const savedRef = useRef( false );
+	const content = useContentFields(
+		{
+			name: 'room type name',
+			short_description: 'room type short description',
+			description: 'room type description',
+		},
+		{
+			name: type?.name,
+			short_description: type?.short_description,
+			description: type?.description,
+		}
+	);
 
 	const submit = handleSubmit( async ( values ) => {
 		let body = toBody( values );
@@ -184,9 +199,18 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 			);
 		}
 		try {
-			const saved = await save.mutateAsync( {
-				id: type?.id,
-				values: body,
+			// Only translations changed: nothing to send for the room type.
+			const saved =
+				type && ! Object.keys( body ).length
+					? type
+					: await save.mutateAsync( {
+							id: type?.id,
+							values: body,
+					  } );
+			await content.save( {
+				name: saved.name,
+				short_description: saved.short_description,
+				description: saved.description,
 			} );
 			reset( toValues( saved ) );
 			savedRef.current = true;
@@ -207,7 +231,7 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 		<form onSubmit={ submit } noValidate>
 			{ ! readOnly ? (
 				<LeaveGuard
-					when={ isDirty }
+					when={ isDirty || content.dirty }
 					onSave={ async () => {
 						savedRef.current = false;
 						await submit();
@@ -232,15 +256,24 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 							name="name"
 							form={ form }
 							required
+							action={ content.switcher( 'name' ) }
+							description={ content.help( 'name' ) }
 						>
-							<Input
-								{ ...register( 'name' ) }
-								maxLength={ 120 }
-								placeholder={ __(
-									'e.g. Standard Room',
-									'radius-hotel-booking'
-								) }
-							/>
+							{ content.showsOriginal( 'name' ) ? (
+								<Input
+									{ ...register( 'name' ) }
+									maxLength={ 120 }
+									placeholder={ __(
+										'e.g. Standard Room',
+										'radius-hotel-booking'
+									) }
+								/>
+							) : (
+								<Input
+									{ ...content.inputProps( 'name' ) }
+									maxLength={ 120 }
+								/>
+							) }
 						</Field>
 						<Field
 							label={ __(
@@ -249,16 +282,30 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 							) }
 							name="short_description"
 							form={ form }
-							description={ __(
-								'One or two lines for the room list.',
-								'radius-hotel-booking'
+							action={ content.switcher( 'short_description' ) }
+							description={ content.help(
+								'short_description',
+								__(
+									'One or two lines for the room list.',
+									'radius-hotel-booking'
+								)
 							) }
 						>
-							<Textarea
-								{ ...register( 'short_description' ) }
-								rows={ 2 }
-								maxLength={ 500 }
-							/>
+							{ content.showsOriginal( 'short_description' ) ? (
+								<Textarea
+									{ ...register( 'short_description' ) }
+									rows={ 2 }
+									maxLength={ 500 }
+								/>
+							) : (
+								<Textarea
+									{ ...content.inputProps(
+										'short_description'
+									) }
+									rows={ 2 }
+									maxLength={ 500 }
+								/>
+							) }
 						</Field>
 						<Field
 							label={ __(
@@ -267,15 +314,26 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 							) }
 							name="description"
 							form={ form }
-							description={ __(
-								'The full text on the room page. Basic HTML is allowed.',
-								'radius-hotel-booking'
+							action={ content.switcher( 'description' ) }
+							description={ content.help(
+								'description',
+								__(
+									'The full text on the room page. Basic HTML is allowed.',
+									'radius-hotel-booking'
+								)
 							) }
 						>
-							<Textarea
-								{ ...register( 'description' ) }
-								rows={ 6 }
-							/>
+							{ content.showsOriginal( 'description' ) ? (
+								<Textarea
+									{ ...register( 'description' ) }
+									rows={ 6 }
+								/>
+							) : (
+								<Textarea
+									{ ...content.inputProps( 'description' ) }
+									rows={ 6 }
+								/>
+							) }
 						</Field>
 					</FormSection>
 
@@ -528,7 +586,7 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 					) : null }
 					<Button
 						type="submit"
-						disabled={ type && ! isDirty }
+						disabled={ type && ! isDirty && ! content.dirty }
 						loading={ save.isPending }
 					>
 						{ save.isPending

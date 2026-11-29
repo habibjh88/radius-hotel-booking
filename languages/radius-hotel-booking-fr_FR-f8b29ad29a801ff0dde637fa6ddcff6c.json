@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/modules\/Settings\/sections\/Accounts.jsx",
     "domain": "messages",
@@ -71,19 +71,19 @@
                 "Sans code : un num\u00e9ro connu n\u2019affiche qu\u2019un nom, une adresse e-mail et un document masqu\u00e9s, et la r\u00e9servation utilise les informations enregistr\u00e9es, pi\u00e8ce d\u2019identit\u00e9 comprise. La r\u00e9servation n\u2019est pas li\u00e9e \u00e0 leur compte."
             ],
             "Without a code, fill in the details on file": [
-                "Votre code pour renseigner vos coordonn\u00e9es sur notre formulaire de r\u00e9servation est :"
+                "Sans code, remplir les coordonn\u00e9es enregistr\u00e9es"
             ],
             "A known phone number is enough: the booking uses the details on file and is added to that guest. Anyone who knows the number can book in that guest\u2019s name, so keep \u201cMask guest details on public pages\u201d on.": [
-                ""
+                "Un num\u00e9ro connu suffit : la r\u00e9servation reprend les coordonn\u00e9es enregistr\u00e9es et est ajout\u00e9e \u00e0 ce client. Toute personne connaissant le num\u00e9ro peut r\u00e9server au nom de ce client ; gardez donc \u00ab Masquer les coordonn\u00e9es des clients sur les pages publiques \u00bb activ\u00e9."
             ],
             "A known number is recognised, but the visitor types every detail and nothing is taken from the record. Safer; returning guests type a little more.": [
-                ""
+                "Un num\u00e9ro connu est reconnu, mais le visiteur saisit toutes ses informations et rien n\u2019est repris de la fiche. Plus s\u00fbr ; les clients habituels saisissent un peu plus."
             ],
             "Mask guest details on public pages": [
-                ""
+                "Masquer les coordonn\u00e9es des clients sur les pages publiques"
             ],
             "The confirmation page and the guest\u2019s invoice and receipt links show \u201cAlice D.\u201d, \u201ca\u2022\u2022\u2022@gmail.com\u201d and \u201c\u2022\u2022\u2022\u2022 56\u201d. Those pages open with a link only, so this keeps a guest\u2019s details private if someone else books with their phone number or the link is shared. Staff screens and e-mails always show everything.": [
-                ""
+                "La page de confirmation et les liens de facture et de re\u00e7u du client affichent \u00ab Alice D. \u00bb, \u00ab a\u2022\u2022\u2022@gmail.com \u00bb et \u00ab \u2022\u2022\u2022\u2022 56 \u00bb. Ces pages s\u2019ouvrent uniquement par un lien : cela prot\u00e8ge les coordonn\u00e9es d\u2019un client si quelqu\u2019un d\u2019autre r\u00e9serve avec son num\u00e9ro ou si le lien est partag\u00e9. Les \u00e9crans du personnel et les e-mails affichent toujours tout."
             ],
             "New accounts": [
                 "Nouveaux comptes"

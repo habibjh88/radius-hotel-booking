@@ -9,6 +9,7 @@ namespace RadiusTheme\RadiusHotelBooking\Services\Dashboard;
 
 use DateTimeImmutable;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -130,7 +131,7 @@ class DashboardToday {
 				'reference'  => (string) $row['reference'],
 				'guest'      => (string) $row['guest'],
 				'room'       => (string) $row['room_number'],
-				'room_type'  => (string) $row['room_type'],
+				'room_type'  => ContentText::text( (string) $row['room_type'], ContentText::TYPE_NAME ),
 			);
 			// A room move during the stay split it in two lines: the guest neither
 			// arrived in the new room nor left the hotel from the old one.

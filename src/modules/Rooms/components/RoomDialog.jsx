@@ -244,7 +244,7 @@ export default function RoomDialog( {
 											key={ option.id }
 											value={ String( option.id ) }
 										>
-											{ option.name }
+											{ option.label || option.name }
 										</SelectItem>
 									) ) }
 								</SelectContent>

@@ -14,6 +14,7 @@ use RadiusTheme\RadiusHotelBooking\Services\Dashboard\DashboardCounters;
 use RadiusTheme\RadiusHotelBooking\Services\Guests\GuestService;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -360,9 +361,9 @@ class BookingLineList {
 				'name'  => (string) $row['guest_name'],
 				'phone' => (string) $row['guest_phone'],
 			),
-			'room_type'      => (string) $row['room_type'],
-			'rate_plan'      => (string) $row['rate_plan_name'],
-			'floor'          => (string) $row['floor_name'],
+			'room_type'      => ContentText::text( (string) $row['room_type'], ContentText::TYPE_NAME ),
+			'rate_plan'      => ContentText::text( (string) $row['rate_plan_name'], ContentText::PLAN_NAME ),
+			'floor'          => ContentText::text( (string) $row['floor_name'], ContentText::FLOOR ),
 			'room'           => (string) $row['room_number'],
 			'start'          => Dates::to_iso( Dates::from_gmt( (string) $row['start_at_gmt'] ) ),
 			'end'            => Dates::to_iso( Dates::from_gmt( (string) $row['end_at_gmt'] ) ),

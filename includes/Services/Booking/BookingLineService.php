@@ -19,6 +19,7 @@ use RadiusTheme\RadiusHotelBooking\Services\Availability\AvailabilityService;
 use RadiusTheme\RadiusHotelBooking\Services\Availability\HoldService;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -390,7 +391,7 @@ class BookingLineService {
 	private static function describe( BookingRoom $line ): array {
 		return array(
 			'room'      => (string) $line->room_number,
-			'rate_plan' => (string) $line->rate_plan_name,
+			'rate_plan' => ContentText::text( (string) $line->rate_plan_name, ContentText::PLAN_NAME ),
 			// An en dash: the log already puts an arrow between the old and the new value.
 			'stay'      => substr( (string) $line->start_at, 0, 16 ) . ' – ' . substr( (string) $line->end_at, 0, 16 ),
 			'guests'    => (int) $line->adults . ' + ' . (int) $line->children,

@@ -31,6 +31,7 @@ import * as status from '@/lib/status';
 import { queryClient } from '@/lib/query-client';
 import { toast, toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
+import { useContentFields } from '@/components/common/ContentLanguage';
 import CalendarGrid from '@/components/common/CalendarGrid';
 import DateTime from '@/components/common/DateTime';
 import EmptyState from '@/components/common/EmptyState';
@@ -330,6 +331,9 @@ export function publishRuntime() {
 			queryClient,
 			// Put buttons in the top bar from an add-on screen.
 			usePageActions,
+			// Language switch for the hotel's own text (room types, floors…):
+			// see components/common/ContentLanguage.jsx.
+			useContentFields,
 			// react-hook-form + zod are heavy, so they load on demand:
 			// `const { useZodForm, applyServerErrors, z } = await rtbp.lib.loadForms()`,
 			// typically inside the add-on's lazy screen module.

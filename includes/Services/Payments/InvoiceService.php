@@ -21,6 +21,7 @@ use RadiusTheme\RadiusHotelBooking\Services\Booking\BookingTotals;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
 use RadiusTheme\RadiusHotelBooking\Support\Sequence;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -273,8 +274,8 @@ class InvoiceService {
 			}
 			$rows[] = array(
 				'room'      => (string) $line->room_number,
-				'room_type' => $types[ (int) $line->room_type_id ] ?? '',
-				'rate_plan' => (string) $line->rate_plan_name,
+				'room_type' => ContentText::text( (string) ( $types[ (int) $line->room_type_id ] ?? '' ), ContentText::TYPE_NAME ),
+				'rate_plan' => ContentText::text( (string) $line->rate_plan_name, ContentText::PLAN_NAME ),
 				'start'     => Dates::to_iso( Dates::from_gmt( (string) $line->start_at_gmt ) ),
 				'end'       => Dates::to_iso( Dates::from_gmt( (string) $line->end_at_gmt ) ),
 				'units'     => (int) $line->units,

@@ -4,7 +4,7 @@
  * With no e-mail, the server keeps a flagged internal address (9.12).
  */
 import { useState } from 'react';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _x, sprintf } from '@wordpress/i18n';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -202,8 +202,9 @@ export default function AddGuestDialog( {
 									}
 								>
 									<SelectValue
-										placeholder={ __(
+										placeholder={ _x(
 											'None',
+											'identity document: none chosen',
 											'radius-hotel-booking'
 										) }
 									/>

@@ -7,7 +7,7 @@
  */
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, _n, _x, sprintf } from '@wordpress/i18n';
 import { Plus, Users } from 'lucide-react';
 
 import DataTable from '@/components/common/DataTable';
@@ -199,7 +199,11 @@ export default function Guests() {
 							},
 							{
 								value: 'banned',
-								label: __( 'Banned', 'radius-hotel-booking' ),
+								label: _x(
+									'Banned',
+									'tab: the banned guests',
+									'radius-hotel-booking'
+								),
 							},
 						] }
 					/>

@@ -225,6 +225,18 @@ class WebsiteSettings {
 	}
 
 	/**
+	 * The built-in identity document names in English, as defaultIdTypes() has them.
+	 */
+	private const ID_TYPES_EN = array(
+		'cni'            => 'National ID card',
+		'passport'       => 'Passport',
+		'consular_card'  => 'Consular card',
+		'cni_receipt'    => 'National ID receipt',
+		'id_certificate' => 'Identity certificate',
+		'driver_license' => 'Driver license',
+	);
+
+	/**
 	 * The built-in identity document types, in the site's language.
 	 *
 	 * @return array<int, array{key: string, label: string}>
@@ -257,8 +269,15 @@ class WebsiteSettings {
 		$saved = rtbp_setting( 'website', 'idTypes', self::defaultIdTypes() );
 		$rows  = self::idTypesValue( $saved );
 		$out   = array();
+		// A built-in type still under its English name (saved while the site was in
+		// English) is shown in the reader's language; a name the hotel typed stays.
+		$built_in = array_column( self::defaultIdTypes(), 'label', 'key' );
 		foreach ( is_array( $rows ) ? $rows : self::defaultIdTypes() as $row ) {
-			$out[ $row['key'] ] = $row['label'];
+			$label = $row['label'];
+			if ( isset( $built_in[ $row['key'] ], self::ID_TYPES_EN[ $row['key'] ] ) && self::ID_TYPES_EN[ $row['key'] ] === $label ) {
+				$label = $built_in[ $row['key'] ];
+			}
+			$out[ $row['key'] ] = $label;
 		}
 		return $out;
 	}

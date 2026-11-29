@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/admin\/routes.js",
     "domain": "messages",
@@ -128,7 +128,7 @@
                 "Rapports"
             ],
             "Sales and other reports": [
-                "Rapport des ventes"
+                "Ventes et autres rapports"
             ],
             "Export bookings and guests to a spreadsheet": [
                 "Exportez les r\u00e9servations et les clients vers un tableur"
@@ -141,6 +141,12 @@
             ],
             "Shortcodes to place the booking pages on your site": [
                 "Shortcodes pour placer les pages de r\u00e9servation sur votre site"
+            ],
+            "Translations": [
+                "Traductions"
+            ],
+            "Room types, rate plans, amenities and floors in each language": [
+                "Types de chambre, formules tarifaires, \u00e9quipements et \u00e9tages dans chaque langue"
             ],
             "Hotel details, booking rules and appearance": [
                 "Informations de l'h\u00f4tel, r\u00e8gles de r\u00e9servation et apparence"

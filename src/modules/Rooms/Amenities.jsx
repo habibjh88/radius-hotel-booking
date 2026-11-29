@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 
 import ConfirmDialog from '@/components/common/ConfirmDialog';
+import { useContentFields } from '@/components/common/ContentLanguage';
 import EmptyState from '@/components/common/EmptyState';
 import Panel from '@/components/common/Panel';
 import IconField from '@/components/icons/IconField';
@@ -539,17 +540,39 @@ function SectionCard( {
 	const [ editing, setEditing ] = useState( false );
 	const [ name, setName ] = useState( group.name );
 	const [ error, setError ] = useState( '' );
+	// Language switch: the name's translations are saved after it.
+	const content = useContentFields(
+		{ name: 'amenity section' },
+		{ name: group.name }
+	);
 
 	const save = ( event ) => {
 		event.preventDefault();
 		if ( name.trim() === group.name ) {
-			setEditing( false );
+			if ( ! content.dirty ) {
+				setEditing( false );
+				return;
+			}
+			content
+				.save( { name: group.name } )
+				.then( () => {
+					setEditing( false );
+					toast.success(
+						__( 'Translation saved.', 'radius-hotel-booking' )
+					);
+				} )
+				.catch( ( e ) => toastError( e ) );
 			return;
 		}
 		renameSection.mutate(
 			{ id: group.id, name: name.trim() },
 			{
-				onSuccess: () => {
+				onSuccess: async () => {
+					try {
+						await content.save( { name: name.trim() } );
+					} catch ( e ) {
+						toastError( e );
+					}
 					setEditing( false );
 					setError( '' );
 					toast.success(
@@ -611,16 +634,21 @@ function SectionCard( {
 						onSubmit={ save }
 						className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
 					>
+						{ content.switcher( 'name' ) }
 						<Input
-							value={ name }
-							onChange={ ( event ) =>
-								setName( event.target.value )
-							}
+							{ ...( content.showsOriginal( 'name' )
+								? {
+										value: name,
+										onChange: ( event ) =>
+											setName( event.target.value ),
+								  }
+								: content.inputProps( 'name' ) ) }
 							onKeyDown={ ( event ) => {
 								if ( event.key === 'Escape' ) {
 									setEditing( false );
 									setName( group.name );
 									setError( '' );
+									content.reset();
 								}
 							} }
 							maxLength={ 60 }
@@ -653,6 +681,7 @@ function SectionCard( {
 								setEditing( false );
 								setName( group.name );
 								setError( '' );
+								content.reset();
 							} }
 							aria-label={ __(
 								'Cancel',
@@ -1032,17 +1061,39 @@ function AmenityRow( {
 	const [ name, setName ] = useState( amenity.name );
 	const [ error, setError ] = useState( '' );
 	const [ over, setOver ] = useState( false );
+	// Language switch: the name's translations are saved after it.
+	const content = useContentFields(
+		{ name: 'amenity' },
+		{ name: amenity.name }
+	);
 
 	const save = ( event ) => {
 		event.preventDefault();
 		if ( name.trim() === amenity.name ) {
-			setEditing( false );
+			if ( ! content.dirty ) {
+				setEditing( false );
+				return;
+			}
+			content
+				.save( { name: amenity.name } )
+				.then( () => {
+					setEditing( false );
+					toast.success(
+						__( 'Translation saved.', 'radius-hotel-booking' )
+					);
+				} )
+				.catch( ( e ) => toastError( e ) );
 			return;
 		}
 		rename.mutate(
 			{ id: amenity.id, name: name.trim() },
 			{
-				onSuccess: () => {
+				onSuccess: async () => {
+					try {
+						await content.save( { name: name.trim() } );
+					} catch ( e ) {
+						toastError( e );
+					}
 					setEditing( false );
 					setError( '' );
 					toast.success(
@@ -1068,6 +1119,7 @@ function AmenityRow( {
 		setEditing( false );
 		setName( amenity.name );
 		setError( '' );
+		content.reset();
 	};
 
 	const count = amenity.room_types.length;
@@ -1147,9 +1199,15 @@ function AmenityRow( {
 					onSubmit={ save }
 					className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 sm:basis-auto"
 				>
+					{ content.switcher( 'name' ) }
 					<Input
-						value={ name }
-						onChange={ ( event ) => setName( event.target.value ) }
+						{ ...( content.showsOriginal( 'name' )
+							? {
+									value: name,
+									onChange: ( event ) =>
+										setName( event.target.value ),
+							  }
+							: content.inputProps( 'name' ) ) }
 						onKeyDown={ ( event ) =>
 							event.key === 'Escape' && cancel()
 						}

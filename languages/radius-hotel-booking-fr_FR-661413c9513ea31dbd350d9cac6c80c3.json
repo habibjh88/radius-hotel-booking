@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/modules\/Bookings\/moves.js",
     "domain": "messages",
@@ -16,20 +16,26 @@
             "Check out": [
                 "Enregistrer le d\u00e9part"
             ],
-            "No-show": [
-                "Non pr\u00e9sent\u00e9"
-            ],
-            "Cancel": [
-                "Annuler"
-            ],
             "Approve": [
                 "Approuver"
             ],
             "Decline": [
                 "Refuser"
             ],
+            "action: cancel this room\u0004Cancel": [
+                "Annuler la chambre"
+            ],
+            "action: mark the guest as not arrived\u0004No-show": [
+                "Marquer absent"
+            ],
             "Undo check-in": [
                 "Annuler l'arriv\u00e9e"
+            ],
+            "row button: keep it short\u0004Check in": [
+                "Arriv\u00e9e"
+            ],
+            "row button: keep it short\u0004Check out": [
+                "D\u00e9part"
             ],
             "Decline room %s?": [
                 "Refuser la chambre %s ?"
@@ -41,7 +47,7 @@
                 "Enregistrer le d\u00e9part de la chambre %s ?"
             ],
             "Mark room %s as a no-show?": [
-                "Marquer la chambre %s comme non pr\u00e9sent\u00e9e ?"
+                "Marquer le client de la chambre %s comme absent ?"
             ],
             "Undo the check-in of room %s?": [
                 "Annuler l'arriv\u00e9e de la chambre %s ?"

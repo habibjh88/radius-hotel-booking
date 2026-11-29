@@ -60,7 +60,7 @@ export default function MoveRoomDialog( { type, room, onClose } ) {
 							'radius-hotel-booking'
 						),
 						room.number,
-						result.to.name
+						result.to.label || result.to.name
 					)
 				);
 				onClose();
@@ -127,7 +127,7 @@ export default function MoveRoomDialog( { type, room, onClose } ) {
 									'The room leaves %s and is sold under the room type you choose.',
 									'radius-hotel-booking'
 								),
-								type.name
+								type.label || type.name
 							) }
 						</DialogDescription>
 					</DialogHeader>
@@ -161,7 +161,7 @@ export default function MoveRoomDialog( { type, room, onClose } ) {
 										key={ option.id }
 										value={ String( option.id ) }
 									>
-										{ option.name }
+										{ option.label || option.name }
 									</SelectItem>
 								) ) }
 							</SelectContent>

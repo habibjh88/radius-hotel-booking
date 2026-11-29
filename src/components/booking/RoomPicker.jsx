@@ -5,7 +5,7 @@
  * or out of service, and for staff the booking reference of a booked room.
  * Rooms already in this booking for an overlapping time are marked.
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, _x, sprintf } from '@wordpress/i18n';
 import {
 	Ban,
 	Building2,
@@ -205,7 +205,11 @@ export default function RoomPicker( {
 							className="h-3 w-3 rounded bg-primary"
 							aria-hidden="true"
 						/>
-						{ __( 'Selected', 'radius-hotel-booking' ) }
+						{ _x(
+							'Selected',
+							'room state: picked for this booking',
+							'radius-hotel-booking'
+						) }
 					</li>
 					{ closedCodes.map( ( code ) => (
 						<li
@@ -253,8 +257,10 @@ export default function RoomPicker( {
 										<span className="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">
 											{ sprintf(
 												/* translators: %d: rooms selected on this floor. */
-												__(
+												_n(
 													'%d selected',
+													'%d selected',
+													chosen,
 													'radius-hotel-booking'
 												),
 												chosen
@@ -265,8 +271,10 @@ export default function RoomPicker( {
 								<span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
 									{ sprintf(
 										/* translators: 1: free rooms on the floor, 2: rooms on the floor. */
-										__(
+										_n(
 											'%1$d of %2$d free',
+											'%1$d of %2$d free',
+											open,
 											'radius-hotel-booking'
 										),
 										open,
@@ -376,8 +384,9 @@ export default function RoomPicker( {
 														) }
 													>
 														{ on
-															? __(
+															? _x(
 																	'Selected',
+																	'room state: picked for this booking',
 																	'radius-hotel-booking'
 															  )
 															: __(

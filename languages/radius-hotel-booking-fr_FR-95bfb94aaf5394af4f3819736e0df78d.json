@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/lib\/status.js",
     "domain": "messages",
@@ -22,20 +22,11 @@
             "Out of service": [
                 "Hors service"
             ],
-            "Approved": [
-                "Approuv\u00e9"
-            ],
             "Declined": [
                 "Refus\u00e9e"
             ],
             "Cancelled": [
                 "Annul\u00e9e"
-            ],
-            "Checked in": [
-                "Client arriv\u00e9"
-            ],
-            "Checked out": [
-                "Client parti"
             ],
             "Banned": [
                 "Banni"
@@ -53,13 +44,10 @@
                 "Confirm\u00e9e"
             ],
             "No-show": [
-                "Non pr\u00e9sent\u00e9"
+                "Absent"
             ],
             "Unpaid": [
                 "Non pay\u00e9"
-            ],
-            "Partially paid": [
-                "Partiellement pay\u00e9"
             ],
             "Paid": [
                 "Pay\u00e9"
@@ -85,8 +73,17 @@
             "Warning": [
                 "Avertissement"
             ],
+            "stay status badge\u0004Checked in": [
+                "En s\u00e9jour"
+            ],
+            "stay status badge\u0004Checked out": [
+                "Parti"
+            ],
             "On hold": [
                 "En attente"
+            ],
+            "payment status badge\u0004Partially paid": [
+                "Pay\u00e9 en partie"
             ],
             "Overdue": [
                 "En retard"
@@ -120,6 +117,15 @@
             ],
             "Settled": [
                 "R\u00e9gl\u00e9"
+            ],
+            "request status: one request, as decided\u0004Approved": [
+                "Approuv\u00e9e"
+            ],
+            "request status: one request, as decided\u0004Declined": [
+                "Refus\u00e9e"
+            ],
+            "request status: one request, as decided\u0004Cancelled": [
+                "Annul\u00e9e"
             ],
             "Up to date": [
                 "\u00c0 jour"

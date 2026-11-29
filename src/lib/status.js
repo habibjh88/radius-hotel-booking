@@ -8,7 +8,7 @@
  * `pattern` marks availability cells that also need a stripe/hatch so the
  * state is never shown by colour alone.
  */
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 
 export const STATUS = {
 	stay: {
@@ -21,11 +21,19 @@ export const STATUS = {
 			tone: 'info',
 		},
 		checked_in: {
-			label: __( 'Checked in', 'radius-hotel-booking' ),
+			label: _x(
+				'Checked in',
+				'stay status badge',
+				'radius-hotel-booking'
+			),
 			tone: 'success',
 		},
 		checked_out: {
-			label: __( 'Checked out', 'radius-hotel-booking' ),
+			label: _x(
+				'Checked out',
+				'stay status badge',
+				'radius-hotel-booking'
+			),
 			tone: 'neutral',
 		},
 		cancelled: {
@@ -54,7 +62,11 @@ export const STATUS = {
 			tone: 'neutral',
 		},
 		partially_paid: {
-			label: __( 'Partially paid', 'radius-hotel-booking' ),
+			label: _x(
+				'Partially paid',
+				'payment status badge',
+				'radius-hotel-booking'
+			),
 			tone: 'caution',
 		},
 		paid: { label: __( 'Paid', 'radius-hotel-booking' ), tone: 'success' },
@@ -192,16 +204,28 @@ export const STATUS = {
 			tone: 'warning',
 		},
 		approved: {
-			label: __( 'Approved', 'radius-hotel-booking' ),
+			label: _x(
+				'Approved',
+				'request status: one request, as decided',
+				'radius-hotel-booking'
+			),
 			tone: 'success',
 		},
 		declined: {
-			label: __( 'Declined', 'radius-hotel-booking' ),
+			label: _x(
+				'Declined',
+				'request status: one request, as decided',
+				'radius-hotel-booking'
+			),
 			tone: 'danger',
 			outline: true,
 		},
 		cancelled: {
-			label: __( 'Cancelled', 'radius-hotel-booking' ),
+			label: _x(
+				'Cancelled',
+				'request status: one request, as decided',
+				'radius-hotel-booking'
+			),
 			tone: 'neutral',
 			outline: true,
 		},

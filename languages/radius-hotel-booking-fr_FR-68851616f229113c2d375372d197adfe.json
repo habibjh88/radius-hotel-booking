@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/modules\/Bookings\/components\/CheckInDialog.jsx",
     "domain": "messages",
@@ -26,7 +26,7 @@
                 "Annuler"
             ],
             "Check in room %s": [
-                "Enregistrer l'arriv\u00e9e en chambre %s"
+                "Arriv\u00e9e en chambre %s"
             ],
             "Move the guest to another free room of the same type if needed. The price stays the same.": [
                 "D\u00e9placez le client dans une autre chambre libre du m\u00eame type si besoin. Le prix reste le m\u00eame."

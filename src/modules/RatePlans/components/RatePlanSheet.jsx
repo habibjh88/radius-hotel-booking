@@ -9,6 +9,7 @@ import { __ } from '@wordpress/i18n';
 import { Trash2 } from 'lucide-react';
 
 import ConfirmDialog from '@/components/common/ConfirmDialog';
+import { useContentFields } from '@/components/common/ContentLanguage';
 import { Field } from '@/components/common/Form';
 import SegmentedControl from '@/components/common/SegmentedControl';
 import TagInput from '@/components/common/TagInput';
@@ -101,6 +102,31 @@ export default function RatePlanSheet( { plan, readOnly = false, onClose } ) {
 	const [ errors, setErrors ] = useState( {} );
 	const [ confirmDelete, setConfirmDelete ] = useState( false );
 	const times = useMemo( halfHourOptions, [] );
+	// Guest-facing text has a language switch; translations are saved with the plan.
+	const content = useContentFields(
+		{
+			name: 'rate plan name',
+			policy: 'rate plan policy',
+			checkin_rules: 'rate plan check-in rules',
+		},
+		{
+			name: plan?.name,
+			policy: plan?.policy,
+			checkin_rules: plan?.checkin_rules,
+		}
+	);
+	// Each feature tag is translated on its own (field `tag:<text>`).
+	const tagFields = values.features.map( ( tag ) => `tag:${ tag }` );
+	const tags = useContentFields(
+		Object.fromEntries(
+			tagFields.map( ( field ) => [ field, 'rate plan tag' ] )
+		),
+		Object.fromEntries(
+			values.features.map( ( tag ) => [ `tag:${ tag }`, tag ] )
+		)
+	);
+	const tagsTranslated =
+		tagFields.length > 0 && ! tags.showsOriginal( tagFields[ 0 ] );
 
 	const set = ( key ) => ( value ) => {
 		setValues( ( prev ) => ( { ...prev, [ key ]: value } ) );
@@ -131,10 +157,25 @@ export default function RatePlanSheet( { plan, readOnly = false, onClose } ) {
 			return;
 		}
 		try {
-			await save.mutateAsync( {
+			const saved = await save.mutateAsync( {
 				id: plan?.id,
 				values: toBody( values ),
 			} );
+			await content.save( {
+				name: saved?.name ?? values.name.trim(),
+				policy: saved?.policy ?? values.policy,
+				checkin_rules: saved?.checkin_rules ?? values.checkin_rules,
+			} );
+			// Tags kept by the save keep their translations.
+			const kept = saved?.features ?? values.features;
+			await tags.save(
+				Object.fromEntries(
+					values.features.map( ( tag ) => [
+						`tag:${ tag }`,
+						kept.includes( tag ) ? tag : '',
+					] )
+				)
+			);
 			toast.success(
 				plan
 					? __( 'Rate plan saved.', 'radius-hotel-booking' )
@@ -214,18 +255,27 @@ export default function RatePlanSheet( { plan, readOnly = false, onClose } ) {
 							label={ __( 'Name', 'radius-hotel-booking' ) }
 							error={ errors.name }
 							required
+							action={ content.switcher( 'name' ) }
+							description={ content.help( 'name' ) }
 						>
-							<Input
-								value={ values.name }
-								onChange={ ( event ) =>
-									set( 'name' )( event.target.value )
-								}
-								maxLength={ 120 }
-								placeholder={ __(
-									'e.g. Half Day',
-									'radius-hotel-booking'
-								) }
-							/>
+							{ content.showsOriginal( 'name' ) ? (
+								<Input
+									value={ values.name }
+									onChange={ ( event ) =>
+										set( 'name' )( event.target.value )
+									}
+									maxLength={ 120 }
+									placeholder={ __(
+										'e.g. Half Day',
+										'radius-hotel-booking'
+									) }
+								/>
+							) : (
+								<Input
+									{ ...content.inputProps( 'name' ) }
+									maxLength={ 120 }
+								/>
+							) }
 						</Field>
 
 						<div className="space-y-1.5">
@@ -359,34 +409,89 @@ export default function RatePlanSheet( { plan, readOnly = false, onClose } ) {
 						<Field
 							label={ __( 'Features', 'radius-hotel-booking' ) }
 							error={ errors.features }
-							description={ __(
-								'Short tags shown to guests: Non-refundable, Flexible check-in…',
-								'radius-hotel-booking'
+							action={
+								tagFields.length
+									? tags.switcher( tagFields[ 0 ], tagFields )
+									: null
+							}
+							description={ tags.help(
+								tagFields[ 0 ],
+								__(
+									'Short tags shown to guests: Non-refundable, Flexible check-in…',
+									'radius-hotel-booking'
+								)
 							) }
 						>
-							<TagInput
-								value={ values.features }
-								onChange={ set( 'features' ) }
-								max={ 10 }
-								disabled={ readOnly }
-							/>
+							{ tagsTranslated ? (
+								<div className="space-y-2">
+									{ values.features.map( ( tag ) => {
+										const field = `tag:${ tag }`;
+										return (
+											<div
+												key={ tag }
+												className="grid items-center gap-2 sm:grid-cols-[minmax(0,10rem)_1fr]"
+											>
+												<span className="truncate text-sm text-muted-foreground">
+													{ tag }
+												</span>
+												{ tags.showsOriginal(
+													field
+												) ? (
+													<Input
+														value={ tag }
+														readOnly
+														className="bg-muted text-muted-foreground"
+														aria-label={ tag }
+													/>
+												) : (
+													<Input
+														{ ...tags.inputProps(
+															field
+														) }
+														maxLength={ 60 }
+														aria-label={ tag }
+													/>
+												) }
+											</div>
+										);
+									} ) }
+								</div>
+							) : (
+								<TagInput
+									value={ values.features }
+									onChange={ set( 'features' ) }
+									max={ 10 }
+									disabled={ readOnly }
+								/>
+							) }
 						</Field>
 
 						<Field
 							label={ __( 'Policy', 'radius-hotel-booking' ) }
 							error={ errors.policy }
-							description={ __(
-								'Rules guests see in the rate\'s "Rate details" popup. Start a line with * or - for a bullet point.',
-								'radius-hotel-booking'
+							action={ content.switcher( 'policy' ) }
+							description={ content.help(
+								'policy',
+								__(
+									'Rules guests see in the rate\'s "Rate details" popup. Start a line with * or - for a bullet point.',
+									'radius-hotel-booking'
+								)
 							) }
 						>
-							<Textarea
-								value={ values.policy }
-								onChange={ ( event ) =>
-									set( 'policy' )( event.target.value )
-								}
-								rows={ 4 }
-							/>
+							{ content.showsOriginal( 'policy' ) ? (
+								<Textarea
+									value={ values.policy }
+									onChange={ ( event ) =>
+										set( 'policy' )( event.target.value )
+									}
+									rows={ 4 }
+								/>
+							) : (
+								<Textarea
+									{ ...content.inputProps( 'policy' ) }
+									rows={ 4 }
+								/>
+							) }
 						</Field>
 
 						<Field
@@ -395,21 +500,36 @@ export default function RatePlanSheet( { plan, readOnly = false, onClose } ) {
 								'radius-hotel-booking'
 							) }
 							error={ errors.checkin_rules }
-							description={ __(
-								'One rule per line, shown in "Rate details". Leave empty to show the rules worked out from this plan\'s times (shown greyed out).',
-								'radius-hotel-booking'
+							action={ content.switcher( 'checkin_rules' ) }
+							description={ content.help(
+								'checkin_rules',
+								__(
+									'One rule per line, shown in "Rate details". Leave empty to show the rules worked out from this plan\'s times (shown greyed out).',
+									'radius-hotel-booking'
+								)
 							) }
 						>
-							<Textarea
-								value={ values.checkin_rules }
-								onChange={ ( event ) =>
-									set( 'checkin_rules' )( event.target.value )
-								}
-								placeholder={ autoRules.join( '\n' ) }
-								maxLength={ 1000 }
-								rows={ 3 }
-								disabled={ readOnly }
-							/>
+							{ content.showsOriginal( 'checkin_rules' ) ? (
+								<Textarea
+									value={ values.checkin_rules }
+									onChange={ ( event ) =>
+										set( 'checkin_rules' )(
+											event.target.value
+										)
+									}
+									placeholder={ autoRules.join( '\n' ) }
+									maxLength={ 1000 }
+									rows={ 3 }
+									disabled={ readOnly }
+								/>
+							) : (
+								<Textarea
+									{ ...content.inputProps( 'checkin_rules' ) }
+									maxLength={ 1000 }
+									rows={ 3 }
+									disabled={ readOnly }
+								/>
+							) }
 						</Field>
 
 						<label className="flex items-start justify-between gap-4">

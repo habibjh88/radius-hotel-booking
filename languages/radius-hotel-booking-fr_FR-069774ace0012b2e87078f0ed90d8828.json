@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/modules\/Rooms\/components\/RoomTypeForm.jsx",
     "domain": "messages",
@@ -68,7 +68,7 @@
                 "Affich\u00e9 aux clients sur le formulaire de r\u00e9servation."
             ],
             "e.g. Standard Room": [
-                "ex. Chambre standard"
+                "Chambre standard"
             ],
             "Short description": [
                 "Description courte"

@@ -162,7 +162,17 @@ export default function AppShell( { children } ) {
 					richColors
 					closeButton
 					theme="light"
-					toastOptions={ { className: 'rtbp-toast' } }
+					containerAriaLabel={ __(
+						'Notifications',
+						'radius-hotel-booking'
+					) }
+					toastOptions={ {
+						className: 'rtbp-toast',
+						closeButtonAriaLabel: __(
+							'Close',
+							'radius-hotel-booking'
+						),
+					} }
 				/>
 
 				{ paletteLoaded ? (

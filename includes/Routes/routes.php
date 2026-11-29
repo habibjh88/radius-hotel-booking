@@ -28,6 +28,7 @@ use RadiusTheme\RadiusHotelBooking\Controllers\ReportController;
 use RadiusTheme\RadiusHotelBooking\Controllers\NotificationController;
 use RadiusTheme\RadiusHotelBooking\Controllers\FileController;
 use RadiusTheme\RadiusHotelBooking\Controllers\AmenityController;
+use RadiusTheme\RadiusHotelBooking\Controllers\ContentTranslationController;
 use RadiusTheme\RadiusHotelBooking\Controllers\FloorController;
 use RadiusTheme\RadiusHotelBooking\Controllers\BookingController;
 use RadiusTheme\RadiusHotelBooking\Controllers\GuestController;
@@ -99,6 +100,9 @@ $this->router->delete( 'amenities/sections/(?P<section>\d+)', array( AmenityCont
 $this->router->get( 'amenities/common', array( AmenityController::class, 'common' ) );
 $this->router->post( 'amenities/import', array( AmenityController::class, 'import' ) );
 $this->router->resource( 'amenities', AmenityController::class );
+// System → Translations: the hotel's own text in each dashboard language.
+$this->router->get( 'content-translations', array( ContentTranslationController::class, 'index' ) );
+$this->router->put( 'content-translations', array( ContentTranslationController::class, 'update' ) );
 $this->router->put( 'room-types/order', array( RoomTypeController::class, 'order' ) );
 $this->router->resource( 'room-types', RoomTypeController::class );
 $this->router->get( 'room-types/(?P<id>\d+)/rooms', array( RoomController::class, 'ofType' ) );

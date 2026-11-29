@@ -10,6 +10,7 @@ namespace RadiusTheme\RadiusHotelBooking\Resources;
 defined( 'ABSPATH' ) || exit;
 
 use RadiusTheme\RadiusHotelBooking\Frontend\RoomTypePage;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 /**
  * Shapes `AvailabilityService::search()` for its audience.
@@ -119,6 +120,58 @@ final class AvailabilityResource {
 			unset( $floor );
 		}
 		unset( $type );
+		return self::localise( $result );
+	}
+
+	/**
+	 * The hotel's own text in the guest's language (Support\ContentText):
+	 * room type names and short descriptions, amenities, rate plan names and
+	 * tags. Done last, once the amenity icons and sections are matched by
+	 * the names as saved.
+	 *
+	 * @param array $result Public result.
+	 * @return array
+	 */
+	private static function localise( array $result ): array {
+		$rate = static function ( array $rate ): array {
+			if ( isset( $rate['name'] ) ) {
+				$rate['name'] = ContentText::text( (string) $rate['name'], ContentText::PLAN_NAME );
+			}
+			if ( isset( $rate['features'] ) && is_array( $rate['features'] ) ) {
+				$rate['features'] = ContentText::list( $rate['features'], ContentText::PLAN_FEATURE );
+			}
+			return $rate;
+		};
+		foreach ( (array) ( $result['room_types'] ?? array() ) as $index => $type ) {
+			$type['name']  = ContentText::text( (string) ( $type['name'] ?? '' ), ContentText::TYPE_NAME );
+			$type['rates'] = array_map( $rate, (array) ( $type['rates'] ?? array() ) );
+			if ( isset( $type['details'] ) && is_array( $type['details'] ) ) {
+				$details                      = $type['details'];
+				$details['short_description'] = ContentText::text( (string) ( $details['short_description'] ?? '' ), ContentText::TYPE_SHORT );
+				foreach ( array( 'amenities', 'highlights' ) as $key ) {
+					if ( isset( $details[ $key ] ) && is_array( $details[ $key ] ) ) {
+						$details[ $key ] = ContentText::list( $details[ $key ], ContentText::AMENITY );
+					}
+				}
+				// Icons are looked up by the name shown.
+				if ( isset( $details['amenity_icons'] ) ) {
+					$icons = array();
+					foreach ( (array) $details['amenity_icons'] as $name => $icon ) {
+						$icons[ ContentText::text( (string) $name, ContentText::AMENITY ) ] = $icon;
+					}
+					$details['amenity_icons'] = (object) $icons;
+				}
+				$type['details'] = $details;
+			}
+			$result['room_types'][ $index ] = $type;
+		}
+		foreach ( (array) ( $result['other_options'] ?? array() ) as $index => $option ) {
+			$option = $rate( (array) $option );
+			if ( isset( $option['room_type_name'] ) ) {
+				$option['room_type_name'] = ContentText::text( (string) $option['room_type_name'], ContentText::TYPE_NAME );
+			}
+			$result['other_options'][ $index ] = $option;
+		}
 		return $result;
 	}
 }

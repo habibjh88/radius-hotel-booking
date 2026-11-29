@@ -16,6 +16,7 @@ use RadiusTheme\RadiusHotelBooking\Services\Booking\BookingLineService;
 use RadiusTheme\RadiusHotelBooking\Services\Booking\StatusMachine;
 use RadiusTheme\RadiusHotelBooking\Services\Payments\PaymentDeadline;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -142,7 +143,7 @@ final class BookingResource {
 		foreach ( $loaded['lines'] as $line ) {
 			$item               = self::line( $line );
 			$room               = $loaded['rooms'][ (int) $line->room_id ] ?? null;
-			$item['room_type']  = (string) ( $loaded['room_types'][ (int) $line->room_type_id ] ?? '' );
+			$item['room_type']  = ContentText::text( (string) ( $loaded['room_types'][ (int) $line->room_type_id ] ?? '' ), ContentText::TYPE_NAME );
 			$item['room_state'] = $room ? ( $room['removed'] ? 'removed' : $room['state'] ) : 'removed';
 			$item['checked_in_at']  = $line->checked_in_at ? Dates::to_iso( Dates::local( (string) $line->checked_in_at ) ) : null;
 			$item['checked_out_at'] = $line->checked_out_at ? Dates::to_iso( Dates::local( (string) $line->checked_out_at ) ) : null;
@@ -271,10 +272,10 @@ final class BookingResource {
 			'id'             => (int) $line->id,
 			'room_id'        => (int) $line->room_id,
 			'room_number'    => (string) $line->room_number,
-			'floor_name'     => (string) $line->floor_name,
+			'floor_name'     => ContentText::text( (string) $line->floor_name, ContentText::FLOOR ),
 			'room_type_id'   => (int) $line->room_type_id,
 			'rate_plan_id'   => (int) $line->rate_plan_id,
-			'rate_plan_name' => (string) $line->rate_plan_name,
+			'rate_plan_name' => ContentText::text( (string) $line->rate_plan_name, ContentText::PLAN_NAME ),
 			'start'          => Dates::to_iso( Dates::from_gmt( (string) $line->start_at_gmt ) ),
 			'end'            => Dates::to_iso( Dates::from_gmt( (string) $line->end_at_gmt ) ),
 			'units'          => (int) $line->units,

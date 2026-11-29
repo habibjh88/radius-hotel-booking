@@ -18,6 +18,7 @@ use RadiusTheme\RadiusHotelBooking\Services\Booking\BookingTotals;
 use RadiusTheme\RadiusHotelBooking\Settings\PaymentSettings;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -110,7 +111,7 @@ class GuestBookingView {
 		return array_map(
 			static fn( $method ) => array(
 				'key'          => (string) $method['key'],
-				'label'        => (string) $method['label'],
+				'label'        => PaymentSettings::display_text( (string) $method['label'] ),
 				'icon'         => PaymentSettings::icon( $method ),
 				'instructions' => strtr( (string) $method['instructions'], $tags ),
 				'account'      => (string) $method['account'],
@@ -219,7 +220,7 @@ class GuestBookingView {
 		foreach ( ( new BookingRoomRepository() )->forBooking( (int) $booking->id ) as $line ) {
 			$rooms[] = array(
 				'room'      => (string) $line->room_number,
-				'rate_plan' => (string) $line->rate_plan_name,
+				'rate_plan' => ContentText::text( (string) $line->rate_plan_name, ContentText::PLAN_NAME ),
 				'start'     => Dates::to_iso( Dates::from_gmt( (string) $line->start_at_gmt ) ),
 				'end'       => Dates::to_iso( Dates::from_gmt( (string) $line->end_at_gmt ) ),
 				'status'    => (string) $line->status,

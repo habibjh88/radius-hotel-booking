@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/modules\/Settings\/sections\/Booking.jsx",
     "domain": "messages",
@@ -46,8 +46,8 @@
             "Cut-off time": [
                 "Heure limite"
             ],
-            "The last time of day guests can book a stay that starts today on the website. After it, the calendar starts from tomorrow. Rates that have already started are never offered, so a late cut-off (such as your last check-in time) is safe. Staff can always book today at the desk.": [
-                "L\u2019heure la plus tardive \u00e0 laquelle les clients peuvent r\u00e9server sur le site un s\u00e9jour commen\u00e7ant aujourd\u2019hui. Apr\u00e8s, le calendrier commence \u00e0 demain. Les tarifs d\u00e9j\u00e0 commenc\u00e9s ne sont jamais propos\u00e9s, une heure limite tardive (comme votre derni\u00e8re heure d\u2019arriv\u00e9e) est donc sans risque. Le personnel peut toujours r\u00e9server pour aujourd\u2019hui \u00e0 la r\u00e9ception."
+            "The last time of day guests can book a stay that starts today on the website. After it, only slots that have already started stay on sale, when Slots that have already started allows it (below), until their own stop time. Staff can always book today at the desk.": [
+                "L\u2019heure limite \u00e0 laquelle les clients peuvent r\u00e9server sur le site un s\u00e9jour commen\u00e7ant aujourd\u2019hui. Ensuite, seuls les cr\u00e9neaux d\u00e9j\u00e0 commenc\u00e9s restent en vente, si \u00ab Cr\u00e9neaux d\u00e9j\u00e0 commenc\u00e9s \u00bb (ci-dessous) l\u2019autorise, jusqu\u2019\u00e0 leur propre heure d\u2019arr\u00eat. Le personnel peut toujours r\u00e9server pour aujourd\u2019hui \u00e0 la r\u00e9ception."
             ],
             "Approve bookings manually": [
                 "Valider les r\u00e9servations manuellement"
@@ -94,17 +94,35 @@
             "The room can be sold again only this long after the previous guest leaves. A room type can override it.": [
                 "La chambre ne peut \u00eatre revendue qu\u2019apr\u00e8s ce d\u00e9lai suivant le d\u00e9part du client pr\u00e9c\u00e9dent. Un type de chambre peut le remplacer."
             ],
+            "Slots that have already started": [
+                "Cr\u00e9neaux d\u00e9j\u00e0 commenc\u00e9s"
+            ],
+            "A slot that has already started is sold at the full price while a room is free from now until the slot ends, up to the stop time below.": [
+                "Un cr\u00e9neau d\u00e9j\u00e0 commenc\u00e9 est vendu au prix plein tant qu\u2019une chambre est libre de maintenant jusqu\u2019\u00e0 la fin du cr\u00e9neau, jusqu\u2019\u00e0 l\u2019heure d\u2019arr\u00eat ci-dessous."
+            ],
+            "Sell them at the front desk": [
+                "Les vendre \u00e0 la r\u00e9ception"
+            ],
+            "Any slot, overnight too: a walk-in at 15:00 can take a Half Day 08:30\u201317:00, one at 22:00 an Overnight 20:00\u201308:00. Off: only within 30 minutes of the start.": [
+                "Tout cr\u00e9neau, nuit\u00e9e comprise : un client de passage \u00e0 15:00 peut prendre une Demi-journ\u00e9e 08:30\u201317:00, un autre \u00e0 22:00 une Nuit\u00e9e 20:00\u201308:00. D\u00e9sactiv\u00e9 : seulement dans les 30 minutes suivant le d\u00e9but."
+            ],
+            "Sell them on the website": [
+                "Les vendre sur le site web"
+            ],
+            "Same-day slots only, such as Half Day: overnight and multi-day stays are never sold online after they start. Same-day bookings (above) must be on; its cut-off time does not apply to started slots.": [
+                "Uniquement les cr\u00e9neaux du jour, comme la Demi-journ\u00e9e : les nuit\u00e9es et s\u00e9jours de plusieurs jours ne sont jamais vendus en ligne une fois commenc\u00e9s. \u00ab R\u00e9servations le jour m\u00eame \u00bb (ci-dessus) doit \u00eatre activ\u00e9 ; son heure limite ne s\u2019applique pas aux cr\u00e9neaux commenc\u00e9s."
+            ],
+            "Stop selling before the slot ends": [
+                "Arr\u00eater la vente avant la fin du cr\u00e9neau"
+            ],
+            "With 30 minutes, a Half Day ending at 17:00 can be booked until 16:30.": [
+                "Avec 30 minutes, une Demi-journ\u00e9e finissant \u00e0 17:00 peut \u00eatre r\u00e9serv\u00e9e jusqu\u2019\u00e0 16:30."
+            ],
             "At the front desk": [
                 "\u00c0 la r\u00e9ception"
             ],
-            "What staff can sell. Online bookings never offer a slot that has already started.": [
-                "Ce que le personnel peut vendre. Les r\u00e9servations en ligne ne proposent jamais un cr\u00e9neau d\u00e9j\u00e0 commenc\u00e9."
-            ],
-            "Sell slots that have already started": [
-                "Vendre les cr\u00e9neaux d\u00e9j\u00e0 commenc\u00e9s"
-            ],
-            "A walk-in at 14:00 can still take a Half Day 08:30\u201317:00, at its full price, until the slot ends, when a room is free now. Off: only within 30 minutes of the start.": [
-                "Un client de passage \u00e0 14:00 peut encore prendre une Demi-journ\u00e9e 08:30\u201317:00, au prix plein, jusqu'\u00e0 la fin du cr\u00e9neau, si une chambre est libre. D\u00e9sactiv\u00e9 : seulement dans les 30 minutes suivant le d\u00e9but."
+            "How the New booking screen works for staff.": [
+                "Le fonctionnement de l'\u00e9cran Nouvelle r\u00e9servation pour le personnel."
             ],
             "New booking layout (front desk)": [
                 "Disposition de Nouvelle r\u00e9servation (r\u00e9ception)"

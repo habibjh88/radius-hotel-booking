@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/modules\/Reports\/tabs\/Sales.jsx",
     "domain": "messages",
@@ -74,7 +74,7 @@
                 "Chambres r\u00e9serv\u00e9es sur des r\u00e9servations enti\u00e8rement pay\u00e9es"
             ],
             "Cancelled, declined or refunded \u00b7 %d no-shows apart": [
-                "Annul\u00e9es, refus\u00e9es ou rembours\u00e9es \u00b7 %d non pr\u00e9sent\u00e9s \u00e0 part"
+                "Annul\u00e9es, refus\u00e9es ou rembours\u00e9es \u00b7 absences \u00e0 part : %d"
             ],
             "For the day": [
                 "Pour la journ\u00e9e"
@@ -95,13 +95,13 @@
                 "Aucun s\u00e9jour commen\u00e7ant \u00e0 ces dates n'a \u00e9t\u00e9 vendu. Essayez d'autres dates, ou passez \u00e0 la date de r\u00e9servation."
             ],
             "A booking counts under its latest payment.": [
-                "Une r\u00e9servation est compt\u00e9e \u00e0 la date de son dernier paiement."
+                "Une r\u00e9servation est class\u00e9e sous le mode de son dernier paiement."
             ],
             "Nothing to show for this period.": [
                 "Rien \u00e0 afficher pour cette p\u00e9riode."
             ],
             "Sales are the prices frozen on the booked rooms, never re-priced. Cancelled, declined and no-show rooms, and refunded bookings, are left out.": [
-                "Les ventes sont les prix fig\u00e9s sur les chambres r\u00e9serv\u00e9es, jamais recalcul\u00e9s. Les chambres annul\u00e9es, refus\u00e9es ou non pr\u00e9sent\u00e9es, et les r\u00e9servations rembours\u00e9es, sont exclues."
+                "Les ventes sont les prix fig\u00e9s sur les chambres r\u00e9serv\u00e9es, jamais recalcul\u00e9s. Les chambres annul\u00e9es, refus\u00e9es ou marqu\u00e9es absentes, et les r\u00e9servations rembours\u00e9es, sont exclues."
             ],
             "Prices include the tax; net sales are the sales without it, at the tax rate set now in Settings \u2192 Invoices.": [
                 "Les prix incluent la taxe ; les ventes nettes sont les ventes hors taxe, au taux d\u00e9fini actuellement dans R\u00e9glages \u2192 Factures."

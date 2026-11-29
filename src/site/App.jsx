@@ -59,6 +59,13 @@ function Booking( { options = {} } ) {
 				richColors
 				closeButton
 				theme="light"
+				containerAriaLabel={ __(
+					'Notifications',
+					'radius-hotel-booking'
+				) }
+				toastOptions={ {
+					closeButtonAriaLabel: __( 'Close', 'radius-hotel-booking' ),
+				} }
 			/>
 		</QueryClientProvider>
 	);

@@ -247,6 +247,36 @@ class PaymentSettings {
 	}
 
 	/**
+	 * A saved method text in the reader's language when it is still one of the
+	 * plugin's English defaults. Settings keep the defaults as plain text in the
+	 * language active when they were first saved, so a site set up in English
+	 * shows "Bank transfer" to a French user; a text the hotel typed is kept as
+	 * it is. Add-ons add their own defaults on `rtbp_payment_default_texts`
+	 * (`English text => translated text`).
+	 *
+	 * @param string $text Saved text.
+	 * @return string
+	 */
+	public static function display_text( string $text ): string {
+		static $known = null;
+		if ( null === $known ) {
+			$known = apply_filters(
+				'rtbp_payment_default_texts',
+				array(
+					'Cash at the desk' => __( 'Cash at the desk', 'radius-hotel-booking' ),
+					'Cash'             => __( 'Cash', 'radius-hotel-booking' ),
+					'Card at the desk' => __( 'Card at the desk', 'radius-hotel-booking' ),
+					'Card'             => __( 'Card', 'radius-hotel-booking' ),
+					'Bank transfer'    => __( 'Bank transfer', 'radius-hotel-booking' ),
+					'Reference'        => __( 'Reference', 'radius-hotel-booking' ),
+				)
+			);
+			$known = is_array( $known ) ? $known : array();
+		}
+		return isset( $known[ $text ] ) && is_string( $known[ $text ] ) ? $known[ $text ] : $text;
+	}
+
+	/**
 	 * Whether a method asks staff for a reference, and under what name (R3-T3).
 	 * A method saved before the rule existed asks for an optional one.
 	 *
@@ -260,7 +290,7 @@ class PaymentSettings {
 				$label = trim( (string) ( $method['reference_label'] ?? '' ) );
 				return array(
 					'rule'  => in_array( $rule, self::REFERENCE_RULES, true ) ? $rule : 'optional',
-					'label' => '' !== $label ? $label : __( 'Reference', 'radius-hotel-booking' ),
+					'label' => '' !== $label ? self::display_text( $label ) : __( 'Reference', 'radius-hotel-booking' ),
 				);
 			}
 		}
@@ -280,23 +310,33 @@ class PaymentSettings {
 		$rule = self::reference_rule( (string) $method['key'] );
 		return array(
 			'key'             => (string) $method['key'],
-			'label'           => (string) $method['label'],
+			'label'           => self::display_text( (string) $method['label'] ),
 			'reference'       => $rule['rule'],
 			'reference_label' => $rule['label'],
 		);
 	}
 
 	/**
-	 * A method's name from its key; the key itself when the method was removed since.
+	 * A method's name from its key. When the method was removed since, a
+	 * built-in method (cash, card, bank transfer) keeps its translated name;
+	 * any other key is shown as it is.
 	 *
 	 * @param string $key   Method key.
 	 * @param bool   $short The short name when it has one (the dashboard); guests get the full name.
 	 * @return string
 	 */
 	public static function method_label( string $key, bool $short = false ): string {
+		$pick = static function ( array $method ) use ( $short ): string {
+			return self::display_text( $short && '' !== (string) ( $method['short'] ?? '' ) ? (string) $method['short'] : (string) ( $method['label'] ?? '' ) );
+		};
 		foreach ( (array) rtbp_setting( 'payments', 'methods', array() ) as $method ) {
-			if ( ( $method['key'] ?? '' ) === $key ) {
-				return $short && '' !== (string) ( $method['short'] ?? '' ) ? (string) $method['short'] : (string) $method['label'];
+			if ( is_array( $method ) && ( $method['key'] ?? '' ) === $key ) {
+				return $pick( $method );
+			}
+		}
+		foreach ( self::default_methods() as $method ) {
+			if ( $method['key'] === $key ) {
+				return $pick( $method );
 			}
 		}
 		return $key;

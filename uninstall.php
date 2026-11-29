@@ -96,6 +96,13 @@ function rtbp_uninstall_site(): void {
 		}
 	}
 
+	// The hotel-content translation template the plugin wrote (Support\ContentText).
+	// Translations saved by the hotel (Loco's .po/.mo files) are kept.
+	$content_pot = WP_LANG_DIR . '/plugins/radius-hotel-booking-content.pot';
+	if ( is_file( $content_pot ) ) {
+		wp_delete_file( $content_pot );
+	}
+
 	// Options and transients last, so the steps above could still read them.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	$wpdb->query(

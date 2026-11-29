@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/components\/booking\/GuestStep.jsx",
     "domain": "messages",
@@ -32,7 +32,7 @@
                 "Ce client est banni"
             ],
             "A booking cannot be made for them. The guest record says why.": [
-                "Aucune r\u00e9servation ne peut \u00eatre faite pour lui. La fiche client en indique la raison."
+                "Aucune r\u00e9servation n'est possible pour ce client. Sa fiche en indique la raison."
             ],
             "%d stay": [
                 "%d s\u00e9jour",
@@ -64,7 +64,7 @@
                 "Derni\u00e8res r\u00e9servations"
             ],
             "Due %s": [
-                "D\u00fb %s"
+                "Reste d\u00fb : %s"
             ],
             "Open the guest record": [
                 "Ouvrir la fiche client"
@@ -73,7 +73,7 @@
                 "Pour la confirmation. Facultatif."
             ],
             "Not shown": [
-                "Non affich\u00e9"
+                "Non pr\u00e9cis\u00e9e"
             ],
             "If this phone or e-mail is already on file, the booking goes to that guest.": [
                 "Si ce t\u00e9l\u00e9phone ou cet e-mail est d\u00e9j\u00e0 en dossier, la r\u00e9servation est rattach\u00e9e \u00e0 ce client."
@@ -99,8 +99,8 @@
             "No guest found. Add them as a new guest.": [
                 "Aucun client trouv\u00e9. Ajoutez-le comme nouveau client."
             ],
-            "New": [
-                "Nouvelle"
+            "guest badge: no stay yet\u0004New": [
+                "Nouveau"
             ],
             "New guest": [
                 "Nouveau client"

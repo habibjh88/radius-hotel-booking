@@ -15,6 +15,7 @@ use RadiusTheme\RadiusHotelBooking\Services\Booking\BookingTotals;
 use RadiusTheme\RadiusHotelBooking\Services\Booking\StatusMachine;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -91,7 +92,7 @@ abstract class GuestBookingEmail extends BaseEmail {
 			}
 			$rooms[] = array(
 				'room'  => (string) $line->room_number,
-				'rate'  => (string) $line->rate_plan_name,
+				'rate'  => ContentText::text( (string) $line->rate_plan_name, ContentText::PLAN_NAME ),
 				'start' => Dates::format( Dates::from_gmt( (string) $line->start_at_gmt ), 'datetime' ),
 				'end'   => Dates::format( Dates::from_gmt( (string) $line->end_at_gmt ), 'datetime' ),
 				'total' => Money::format( (float) $line->total ),

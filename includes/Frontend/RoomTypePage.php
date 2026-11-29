@@ -7,6 +7,7 @@
 
 namespace RadiusTheme\RadiusHotelBooking\Frontend;
 
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 use RadiusTheme\RadiusHotelBooking\Assets\LoadAssets;
 use RadiusTheme\RadiusHotelBooking\Repositories\AvailabilityRepository;
 use RadiusTheme\RadiusHotelBooking\Support\Icons;
@@ -274,7 +275,7 @@ class RoomTypePage {
 				$price = (float) $row['sale_price'];
 			}
 			$rates[] = array(
-				'name'  => (string) $row['plan_name'],
+				'name'  => ContentText::text( (string) $row['plan_name'], ContentText::PLAN_NAME ),
 				'when'  => self::window( $row ),
 				'from'  => Money::format( $price ),
 				'price' => $price,
@@ -285,10 +286,11 @@ class RoomTypePage {
 		$results = (string) ( Embeds::rules()['resultsUrl'] ?? '' );
 		return array(
 			'id'                => (int) $type['id'],
-			'name'              => (string) $type['name'],
+			// The hotel's text in the reader's language (ContentText; as typed when untranslated).
+			'name'              => ContentText::text( (string) $type['name'], ContentText::TYPE_NAME ),
 			'slug'              => (string) $type['slug'],
-			'short_description' => (string) $type['short_description'],
-			'description'       => (string) $type['description'],
+			'short_description' => ContentText::text( (string) $type['short_description'], ContentText::TYPE_SHORT ),
+			'description'       => ContentText::text( (string) $type['description'], ContentText::TYPE_DESCRIPTION ),
 			'images'            => $images,
 			'amenities'         => array_values( array_filter( array_map( 'strval', self::listOf( $type['amenities'] ) ) ) ),
 			// The amenity library's sections and, per amenity (lower-case name), its icon and section.
@@ -348,7 +350,7 @@ class RoomTypePage {
 		$groups  = array();
 		foreach ( (array) ( $library['sections'] ?? array() ) as $section ) {
 			$groups[ (int) $section['id'] ] = array(
-				'name'  => (string) $section['name'],
+				'name'  => ContentText::text( (string) $section['name'], ContentText::SECTION ),
 				'items' => array(),
 			);
 		}
@@ -359,7 +361,7 @@ class RoomTypePage {
 		foreach ( $names as $name ) {
 			$section = (int) ( $library['amenities'][ mb_strtolower( (string) $name ) ]['section'] ?? 0 );
 			$item    = array(
-				'name' => (string) $name,
+				'name' => ContentText::text( (string) $name, ContentText::AMENITY ),
 				'icon' => $icons[ (string) $name ],
 			);
 			if ( isset( $groups[ $section ] ) ) {

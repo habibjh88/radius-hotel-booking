@@ -262,6 +262,7 @@ final class AccessRegistry {
 			'rooms.note_edit'        => array( $open, __( 'Edit a room note', 'radius-hotel-booking' ), '' ),
 			'rooms.note_remove'      => array( $open, __( 'Remove a room note', 'radius-hotel-booking' ), '' ),
 			'room_types.manage'      => array( $locked, __( 'Manage room types', 'radius-hotel-booking' ), '' ),
+			'room_types.translate'   => array( $locked, __( 'Translate room types, rate plans, amenities and floors', 'radius-hotel-booking' ), '' ),
 			'rates.manage'           => array( $locked, __( 'Manage rate plans', 'radius-hotel-booking' ), '' ),
 			'pricing.manage'         => array( $locked, __( 'Manage prices', 'radius-hotel-booking' ), '' ),
 			'availability.manage'    => array( $locked, __( 'Manage availability and blocks', 'radius-hotel-booking' ), '' ),
@@ -313,6 +314,9 @@ final class AccessRegistry {
 			'website'       => __( 'Change public booking settings', 'radius-hotel-booking' ),
 			'exports'       => __( 'Change export settings', 'radius-hotel-booking' ),
 			'phone'         => __( 'Change phone number settings', 'radius-hotel-booking' ),
+			'payments'      => __( 'Change payment settings', 'radius-hotel-booking' ),
+			'invoices'      => __( 'Change invoice settings', 'radius-hotel-booking' ),
+			'accounts'      => __( 'Change guest account settings', 'radius-hotel-booking' ),
 		);
 		foreach ( array_keys( SettingsHelper::all() ) as $section ) {
 			// Sections guarded by another key (the permission map) get none.

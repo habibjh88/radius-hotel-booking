@@ -66,7 +66,7 @@ import {
 import ProBadge from '@/modules/ProLocked/ProBadge';
 import ProLockedDialog from '@/modules/ProLocked/ProLockedDialog';
 import RecordPaymentDialog from './components/RecordPaymentDialog';
-import { actionLabel, lineQuestion } from './moves';
+import { actionLabel, lineQuestion, shortActionLabel } from './moves';
 
 const PER_PAGE = 20;
 // Page sizes the desk can pick under the list; the server caps at 100.
@@ -454,7 +454,12 @@ export function BookingList( { withPageActions = true } ) {
 		} );
 		const primary = [ 'check_in', 'check_out' ].find( can );
 		return [
-			primary ? moveAction( primary, { primary: true } ) : null,
+			primary
+				? moveAction( primary, {
+						primary: true,
+						label: shortActionLabel( primary ),
+				  } )
+				: null,
 			can( 'approve' ) ? moveAction( 'approve' ) : null,
 			// Add-on actions on the room (Pro: Extend stay, Move to another room).
 			...extraLineActions()

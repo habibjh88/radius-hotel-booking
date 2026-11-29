@@ -482,6 +482,28 @@ Changed: the same-day cut-off no longer stops started slots the website still se
 Changed: the front desk can sell any started slot, overnight too; the website only same-day ones.
 New: when guests do not choose their room, a popup asks how many rooms to book.
 Add-ons can now show a panel in the account menu, such as a check-in card.
+Completed and corrected the French translation; every interface string is now translated.
+Payments made with a removed built-in method now show its translated name, not its key.
+Built-in payment methods and ID types saved in English now show in the staff member's language.
+French: New booking plurals and wording fixed, e.g. "4 libres sur 7", "Nouveau" guest badge.
+Bookings list: in French the Status column is no longer hidden behind the Action buttons.
+Record payment dialog: the received date shows in full instead of being cut off.
+French: Guests wording made consistent ("Bannir", "Bannis"); ID document "Aucune" agrees correctly.
+French: Payments to follow up wording clarified for releasing unpaid bookings.
+French: Sales report explains payment-method grouping correctly; no-shows worded consistently.
+French: Exports and restore messages reworded; File library named correctly.
+Activity log: dashboard language changes show an action name instead of a code.
+Activity log: new entries keep their sentence pattern, so they show in each reader's language.
+Request statuses (approved, declined, cancelled) agree with "demande" in French.
+Permissions: payment, invoice and guest account settings rows named; role columns use translated names.
+Settings: the reset-to-defaults question reads correctly in French on every tab.
+Room types, amenities and rate plans can be translated in Loco Translate ("Content" set).
+New System → Translations screen: translate room types, rate plans and amenities, typed in any language.
+Room type and rate plan forms: language switch beside the name and descriptions.
+Rate plans: language switch on features, policy and check-in/check-out rules.
+Translated room type and rate plan names show across the dashboard, e-mails and invoices.
+Amenities and amenity sections: language switch when renaming them.
+Floor names can be translated and show in each reader's language.
 
 = 1.0.0 =
 Initial release.

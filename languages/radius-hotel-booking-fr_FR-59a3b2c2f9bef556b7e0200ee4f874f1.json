@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/components\/booking\/GuestParts.jsx",
     "domain": "messages",
@@ -10,6 +10,9 @@
                 "lang": "fr_FR",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
+            "Number of rooms": [
+                "Nombre de chambres"
+            ],
             "Check-in": [
                 "Arriv\u00e9e"
             ],
@@ -36,6 +39,9 @@
             "%1$s Arrival between %2$s and %3$s.": [
                 "%1$s Arriv\u00e9e entre %2$s et %3$s."
             ],
+            "Close": [
+                "Fermer"
+            ],
             "Holding a room for you\u2026": [
                 "Retenue de votre chambre\u2026"
             ],
@@ -59,6 +65,29 @@
             ],
             "Continue my booking": [
                 "Poursuivre ma r\u00e9servation"
+            ],
+            "How many rooms?": [
+                "Combien de chambres ?"
+            ],
+            "One room less": [
+                "Une chambre de moins"
+            ],
+            "One room more": [
+                "Une chambre de plus"
+            ],
+            "Up to %d room.": [
+                "Jusqu\u2019\u00e0 %d chambre.",
+                "Jusqu\u2019\u00e0 %d chambres."
+            ],
+            "Each room: %s.": [
+                "Chaque chambre : %s."
+            ],
+            "Cancel": [
+                "Annuler"
+            ],
+            "Book %d room": [
+                "R\u00e9server %d chambre",
+                "R\u00e9server %d chambres"
             ]
         }
     }

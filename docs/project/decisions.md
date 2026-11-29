@@ -351,6 +351,19 @@ translations. It lists English plus the languages installed on the site, and an 
 the list with `rtbp_dashboard_languages` (Residence TATA: English 🇬🇧 and Français 🇫🇷, reading
 the old `hbfwc_dash_locale` through `rtbp_user_language`). Still no per-language fields.
 
+*Amended 2026-11-29 (French review):* the owner decided the hotel's own **content** can be
+translated inside the plugin. Room type names and descriptions, rate plan names and tags,
+amenities, amenity sections and floors keep one plain column (the original); translations live apart
+in the `rtbp_content_translations` option, keyed by context and original text, and each text
+records the language it is typed in (`rtbp_content_sources`, default: site language). They are
+filled on **System → Translations** or with the language switch beside each field of the room
+type and rate plan forms and when renaming an amenity, section or floor (Pro gets it as
+`rtbp.lib.useContentFields`) (languages = the dashboard Language menu, so any hotel gets
+its own). `Support\ContentText::text()` shows the reader's language everywhere the text is
+read: guest pages, the dashboard's read-only screens, guest e-mails and invoices. Edit fields
+always hold the original. Everything else (interface strings, settings text) still goes through
+Loco or a translation plugin, and WPML / Polylang support can later read the same store.
+
 ## ADR-021: The free plugin seeds generic rate plans, not the client's — Accepted (2026-09-29, M07)
 
 The owner decided that a fresh install of the free plugin gets a small **generic starter set**

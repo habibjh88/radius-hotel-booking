@@ -6,7 +6,7 @@
  * is already on file is matched to that guest when the booking is made.
  */
 import { useEffect, useRef, useState } from 'react';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, _n, _x, sprintf } from '@wordpress/i18n';
 import {
 	AlertTriangle,
 	Ban,
@@ -787,8 +787,9 @@ export default function GuestStep( {
 															),
 															guest.stays_count
 													  )
-													: __(
+													: _x(
 															'New',
+															'guest badge: no stay yet',
 															'radius-hotel-booking'
 													  ) }
 											</span>

@@ -266,6 +266,7 @@ export default function RecordPaymentDialog( {
 						</Field>
 						{ 'none' !== referenceRule || values.reference ? (
 							<Field
+								className="sm:col-span-2"
 								label={
 									chosen?.reference_label ||
 									__( 'Reference', 'radius-hotel-booking' )
@@ -288,7 +289,9 @@ export default function RecordPaymentDialog( {
 								/>
 							</Field>
 						) : null }
+						{ /* Full rows: the date and time pickers need the width in long-month languages. */ }
 						<Field
+							className="sm:col-span-2"
 							label={ __( 'Received', 'radius-hotel-booking' ) }
 							error={ errors.received_at }
 						>

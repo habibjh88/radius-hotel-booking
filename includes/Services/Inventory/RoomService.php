@@ -15,6 +15,7 @@ use RadiusTheme\RadiusHotelBooking\Repositories\RoomRepository;
 use RadiusTheme\RadiusHotelBooking\Repositories\RoomTypeRepository;
 use RadiusTheme\RadiusHotelBooking\Support\Db;
 use RadiusTheme\RadiusHotelBooking\Support\NaturalSort;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -93,7 +94,7 @@ class RoomService {
 		foreach ( $this->floors->ordered() as $floor ) {
 			$groups[ (int) $floor->id ] = array(
 				'id'    => (int) $floor->id,
-				'name'  => (string) $floor->name,
+				'name'  => ContentText::text( (string) $floor->name, ContentText::FLOOR ),
 				'rooms' => array(),
 			);
 		}
@@ -399,7 +400,7 @@ class RoomService {
 			$out[] = array(
 				'number' => $number,
 				'status' => $owner->deleted_at ? 'restore' : 'taken',
-				'owner'  => '' !== (string) $owner->room_type_name ? (string) $owner->room_type_name : __( 'another room type', 'radius-hotel-booking' ),
+				'owner'  => '' !== (string) $owner->room_type_name ? ContentText::text( (string) $owner->room_type_name, ContentText::TYPE_NAME ) : __( 'another room type', 'radius-hotel-booking' ),
 			) + ( $owner->deleted_at ? array( 'id' => (int) $owner->id ) : array() );
 		}
 
@@ -646,11 +647,11 @@ class RoomService {
 			array(
 				'before'      => array(
 					'room_type_id' => $from_id,
-					'room_type'    => $answer['from']['name'],
+					'room_type'    => ContentText::text( (string) $answer['from']['name'], ContentText::TYPE_NAME ),
 				),
 				'after'       => array(
 					'room_type_id'    => $to_id,
-					'room_type'       => $answer['to']['name'],
+					'room_type'       => ContentText::text( (string) $answer['to']['name'], ContentText::TYPE_NAME ),
 					'future_bookings' => $bookings['count'],
 				),
 				'description' => sprintf(
@@ -829,8 +830,8 @@ class RoomService {
 			static function ( $row ) use ( $types, $floors ) {
 				$room = Room::hydrate( $row );
 				return self::shape( $room ) + array(
-					'room_type_name' => $types[ (int) $room->room_type_id ] ?? '',
-					'floor_name'     => $floors[ (int) $room->floor_id ] ?? '',
+					'room_type_name' => ContentText::text( (string) ( $types[ (int) $room->room_type_id ] ?? '' ), ContentText::TYPE_NAME ),
+					'floor_name'     => ContentText::text( (string) ( $floors[ (int) $room->floor_id ] ?? '' ), ContentText::FLOOR ),
 				);
 			},
 			$rows
@@ -939,8 +940,9 @@ class RoomService {
 
 		return $result + array(
 			'to' => array(
-				'id'   => $to_id,
-				'name' => (string) $to->name,
+				'id'    => $to_id,
+				'name'  => (string) $to->name,
+				'label' => ContentText::text( (string) $to->name, ContentText::TYPE_NAME ),
 			),
 		);
 	}
@@ -1157,7 +1159,7 @@ class RoomService {
 		}
 		// The stored spelling ("A3"), not what was typed ("a3").
 		$number  = (string) $owner->number;
-		$type    = '' !== (string) $owner->room_type_name ? (string) $owner->room_type_name : __( 'another room type', 'radius-hotel-booking' );
+		$type    = '' !== (string) $owner->room_type_name ? ContentText::text( (string) $owner->room_type_name, ContentText::TYPE_NAME ) : __( 'another room type', 'radius-hotel-booking' );
 		$message = $owner->deleted_at
 			/* translators: 1: room number, 2: room type name. */
 			? sprintf( __( 'Room %1$s is a removed room of %2$s. Add it as a new room to bring it back.', 'radius-hotel-booking' ), $number, $type )

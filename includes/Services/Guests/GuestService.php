@@ -16,6 +16,7 @@ use RadiusTheme\RadiusHotelBooking\Settings\WebsiteSettings;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
 use RadiusTheme\RadiusHotelBooking\Support\Phone;
 use RadiusTheme\RadiusHotelBooking\Support\Sequence;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -305,7 +306,7 @@ class GuestService {
 					static fn( $line ) => array(
 						'id'             => (int) $line['id'],
 						'room_number'    => (string) $line['room_number'],
-						'rate_plan_name' => (string) $line['rate_plan_name'],
+						'rate_plan_name' => ContentText::text( (string) $line['rate_plan_name'], ContentText::PLAN_NAME ),
 						'start_at'       => substr( (string) $line['start_at'], 0, 16 ),
 						'end_at'         => substr( (string) $line['end_at'], 0, 16 ),
 						'status'         => (string) $line['status'],

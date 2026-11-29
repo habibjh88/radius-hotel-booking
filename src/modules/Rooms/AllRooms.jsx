@@ -678,7 +678,7 @@ function FilterSelect( { label, anyLabel, value, onChange, options } ) {
 				<SelectItem value={ ANY }>{ anyLabel }</SelectItem>
 				{ options.map( ( option ) => (
 					<SelectItem key={ option.id } value={ String( option.id ) }>
-						{ option.name }
+						{ option.label || option.name }
 					</SelectItem>
 				) ) }
 			</SelectContent>
@@ -955,7 +955,7 @@ function BulkMoveDialog( { count, types, busy, onClose, onSave } ) {
 										key={ option.id }
 										value={ String( option.id ) }
 									>
-										{ option.name }
+										{ option.label || option.name }
 									</SelectItem>
 								) ) }
 							</SelectContent>

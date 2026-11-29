@@ -17,6 +17,7 @@ use RadiusTheme\RadiusHotelBooking\Core\Permissions\Capabilities;
 use RadiusTheme\RadiusHotelBooking\Repositories\FloorRepository;
 use RadiusTheme\RadiusHotelBooking\Services\Inventory\FloorService;
 use WP_REST_Request;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -83,6 +84,8 @@ class FloorController extends BaseController {
 		return array(
 			'id'         => (int) $item->id,
 			'name'       => (string) $item->name,
+			// The name in the reader's language, for lists (edit forms keep `name`).
+			'label'      => ContentText::text( (string) $item->name, ContentText::FLOOR ),
 			'sort_order' => (int) $item->sort_order,
 		);
 	}

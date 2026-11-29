@@ -50,6 +50,7 @@ final class ActionCatalog {
 			'auth.login'                 => array( self::AUTH, __( 'Signed in', 'radius-hotel-booking' ) ),
 			'auth.logout'                => array( self::AUTH, __( 'Signed out', 'radius-hotel-booking' ) ),
 			'auth.failed'                => array( self::AUTH, __( 'Failed sign-in', 'radius-hotel-booking' ) ),
+			'user.language'              => array( self::DATA, __( 'Changed dashboard language', 'radius-hotel-booking' ) ),
 			'page.view'                  => array( self::VIEW, __( 'Opened a page', 'radius-hotel-booking' ) ),
 
 			// Security (14.17).
@@ -96,6 +97,7 @@ final class ActionCatalog {
 			'amenities.delete'           => array( self::DATA, __( 'Deleted an amenity', 'radius-hotel-booking' ) ),
 			'amenities.reorder'          => array( self::DATA, __( 'Reordered the amenities', 'radius-hotel-booking' ) ),
 			'amenities.section'          => array( self::DATA, __( 'Changed an amenity section', 'radius-hotel-booking' ) ),
+			'content.translate'          => array( self::DATA, __( 'Translated the hotel content', 'radius-hotel-booking' ) ),
 			'rooms.create'               => array( self::DATA, __( 'Added a room', 'radius-hotel-booking' ) ),
 			'rooms.update'               => array( self::DATA, __( 'Changed a room', 'radius-hotel-booking' ) ),
 			'rooms.note_add'             => array( self::DATA, __( 'Added a room note', 'radius-hotel-booking' ) ),

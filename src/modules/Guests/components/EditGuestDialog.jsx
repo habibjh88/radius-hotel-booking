@@ -8,7 +8,7 @@
  * on file into the field (logged, as on the guest page) and correct it.
  */
 import { useState } from 'react';
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import { Eye, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -253,8 +253,9 @@ export default function EditGuestDialog( { guest, idTypes, onClose } ) {
 										}
 									>
 										<SelectValue
-											placeholder={ __(
+											placeholder={ _x(
 												'None',
+												'identity document: none chosen',
 												'radius-hotel-booking'
 											) }
 										/>

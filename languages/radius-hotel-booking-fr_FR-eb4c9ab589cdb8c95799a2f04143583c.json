@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-11-23T10:19:31+00:00",
+    "translation-revision-date": "2026-11-29 07:57+0000",
     "generator": "WP-CLI\/2.12.0",
     "source": "src\/components\/booking\/RoomPicker.jsx",
     "domain": "messages",
@@ -34,20 +34,22 @@
             "Unavailable": [
                 "Indisponible"
             ],
-            "Selected": [
-                "S\u00e9lectionn\u00e9"
-            ],
             "Cleaning": [
                 "M\u00e9nage"
             ],
             "This room type has no rooms yet.": [
                 "Ce type de chambre n'a pas encore de chambres."
             ],
+            "room state: picked for this booking\u0004Selected": [
+                "S\u00e9lectionn\u00e9e"
+            ],
             "%d selected": [
-                "%d s\u00e9lectionn\u00e9e(s)"
+                "%d s\u00e9lectionn\u00e9e",
+                "%d s\u00e9lectionn\u00e9es"
             ],
             "%1$d of %2$d free": [
-                "%1$d libre(s) sur %2$d"
+                "%1$d libre sur %2$d",
+                "%1$d libres sur %2$d"
             ],
             "In this booking": [
                 "Dans cette r\u00e9servation"

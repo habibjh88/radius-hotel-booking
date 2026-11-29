@@ -91,6 +91,7 @@ const errorAt = ( errors, name ) =>
  * @param {string}      props.description Help text under the control.
  * @param {boolean}     props.required    Show the required marker.
  * @param {string}      props.className   Extra classes.
+ * @param {JSX.Element} props.action      Shown at the end of the label row (e.g. a language switch).
  * @param {JSX.Element} props.children    The control (one element).
  * @return {JSX.Element} Field.
  */
@@ -102,6 +103,7 @@ export function Field( {
 	description,
 	required = false,
 	className,
+	action,
 	children,
 } ) {
 	const autoId = useId();
@@ -137,26 +139,34 @@ export function Field( {
 
 	return (
 		<div className={ cn( 'min-w-0 space-y-1.5', className ) }>
-			{ label ? (
-				<Label
-					htmlFor={ id }
-					className="block text-sm font-semibold text-heading"
-				>
-					{ label }
-					{ required ? (
-						<span
-							className="ml-0.5 text-destructive"
-							aria-hidden="true"
+			{ label || action ? (
+				<div className="flex min-w-0 items-center justify-between gap-2">
+					{ label ? (
+						<Label
+							htmlFor={ id }
+							className="block text-sm font-semibold text-heading"
 						>
-							*
-						</span>
+							{ label }
+							{ required ? (
+								<span
+									className="ml-0.5 text-destructive"
+									aria-hidden="true"
+								>
+									*
+								</span>
+							) : null }
+							{ required ? (
+								<span className="sr-only">
+									{ __(
+										'(required)',
+										'radius-hotel-booking'
+									) }
+								</span>
+							) : null }
+						</Label>
 					) : null }
-					{ required ? (
-						<span className="sr-only">
-							{ __( '(required)', 'radius-hotel-booking' ) }
-						</span>
-					) : null }
-				</Label>
+					{ action || null }
+				</div>
 			) : null }
 			{ control }
 			{ description && ! message ? (
