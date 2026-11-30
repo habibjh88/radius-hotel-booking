@@ -8,6 +8,7 @@
 namespace RadiusTheme\RadiusHotelBooking\Services\Dashboard;
 
 use RadiusTheme\RadiusHotelBooking\Repositories\ReportRepository;
+use RadiusTheme\RadiusHotelBooking\Settings\PaymentSettings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -137,10 +138,10 @@ class DashboardOverview {
 		);
 		// phpcs:enable
 
-		$methods = (array) rtbp_setting( 'payments', 'methods', array() );
+		// Guests have instructions for at least one method they are offered.
 		$written = false !== get_option( 'rtbp_payments_settings', false ) && (bool) array_filter(
-			$methods,
-			static fn( $method ) => ! empty( $method['enabled'] ) && '' !== trim( (string) ( $method['instructions'] ?? '' ) )
+			PaymentSettings::guest_methods(),
+			static fn( $method ) => '' !== trim( (string) ( $method['instructions'] ?? '' ) )
 		);
 
 		return array(

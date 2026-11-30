@@ -4,6 +4,11 @@
  * shown on the confirmation page and e-mail. The instructions may use merge
  * tags, replaced per booking. A method's key is made from its name on the
  * server the first time it is saved, and never changes (payments store it).
+ * Each method is offered on the dashboard and the website, or on the
+ * dashboard only (cash taken at reception): staff always see every enabled
+ * method, guests only those offered on both. A built-in method that was
+ * removed can be added back with its original key, so past payments, reports
+ * and the cash register keep counting it.
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
@@ -24,11 +29,20 @@ const TAGS = [ '{amount}', '{reference}', '{deadline}', '{hotel_name}' ];
  * @param {Object}   props.value    Section values.
  * @param {Function} props.setField `setField( key )( value )`.
  * @param {Object}   props.errors   Key => server message.
+ * @param {Object}   props.schema   Section schema (`methods.default`: the built-in methods).
  * @return {JSX.Element} Tab.
  */
-export default function Payments( { value, setField, errors } ) {
+export default function Payments( { value, setField, errors, schema } ) {
 	const methods = Array.isArray( value.methods ) ? value.methods : [];
 	const save = setField( 'methods' );
+	// The built-in methods no longer in the list, to add back with their own key.
+	const builtIns = Array.isArray( schema?.methods?.default )
+		? schema.methods.default
+		: [];
+	const removed = builtIns.filter(
+		( item ) =>
+			item?.key && ! methods.some( ( method ) => method.key === item.key )
+	);
 
 	const change = ( index, fields ) =>
 		save(
@@ -47,7 +61,7 @@ export default function Payments( { value, setField, errors } ) {
 		<SettingsSection
 			title={ __( 'Payment methods', 'radius-hotel-booking' ) }
 			description={ __(
-				'How guests can pay you, in the order they see them. Guests get these instructions on the confirmation page and e-mail; staff pick the method when recording a payment.',
+				'How guests can pay you, in the order they see them. Guests get these instructions on the confirmation page and e-mail; staff pick the method when recording a payment. A method offered on the dashboard only is never shown to guests.',
 				'radius-hotel-booking'
 			) }
 		>
@@ -96,7 +110,7 @@ export default function Payments( { value, setField, errors } ) {
 									aria-label={ sprintf(
 										/* translators: %s: payment method name. */
 										__(
-											'Offer %s to guests',
+											'Offer %s',
 											'radius-hotel-booking'
 										),
 										method.label ||
@@ -111,6 +125,15 @@ export default function Payments( { value, setField, errors } ) {
 								{ ! method.enabled ? (
 									<span className="text-xs font-normal text-muted-foreground">
 										{ __( 'off', 'radius-hotel-booking' ) }
+									</span>
+								) : null }
+								{ method.enabled &&
+								'desk' === method.show_on ? (
+									<span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+										{ __(
+											'Dashboard only',
+											'radius-hotel-booking'
+										) }
 									</span>
 								) : null }
 							</label>
@@ -224,43 +247,93 @@ export default function Payments( { value, setField, errors } ) {
 							) }
 						</p>
 						<Field
-							label={ __(
-								'Instructions for the guest',
-								'radius-hotel-booking'
-							) }
+							label={ __( 'Offered on', 'radius-hotel-booking' ) }
+							description={
+								'desk' === method.show_on
+									? __(
+											'Staff can record payments with it; guests never see it on the website or in e-mails.',
+											'radius-hotel-booking'
+									  )
+									: __(
+											'Staff can record payments with it, and guests see it with its instructions.',
+											'radius-hotel-booking'
+									  )
+							}
 						>
-							<Textarea
-								rows={ 3 }
-								className="!min-h-[96px]"
-								maxLength={ 2000 }
-								value={ method.instructions ?? '' }
-								onChange={ ( e ) =>
-									change( index, {
-										instructions: e.target.value,
-									} )
+							<SegmentedControl
+								label={ __(
+									'Offered on',
+									'radius-hotel-booking'
+								) }
+								value={
+									'desk' === method.show_on ? 'desk' : 'both'
 								}
+								onChange={ ( showOn ) =>
+									change( index, { show_on: showOn } )
+								}
+								options={ [
+									{
+										value: 'both',
+										label: __(
+											'Dashboard and website',
+											'radius-hotel-booking'
+										),
+									},
+									{
+										value: 'desk',
+										label: __(
+											'Dashboard only',
+											'radius-hotel-booking'
+										),
+									},
+								] }
 							/>
 						</Field>
-						<Field
-							label={ __(
-								'Account details',
-								'radius-hotel-booking'
-							) }
-							description={ __(
-								'The number or account to pay into, shown under the instructions. Optional.',
-								'radius-hotel-booking'
-							) }
-						>
-							<Textarea
-								rows={ 2 }
-								className="!min-h-[64px]"
-								maxLength={ 500 }
-								value={ method.account ?? '' }
-								onChange={ ( e ) =>
-									change( index, { account: e.target.value } )
-								}
-							/>
-						</Field>
+						{ /* Instructions and account details only reach guests. */ }
+						{ 'desk' !== method.show_on ? (
+							<>
+								<Field
+									label={ __(
+										'Instructions for the guest',
+										'radius-hotel-booking'
+									) }
+								>
+									<Textarea
+										rows={ 3 }
+										className="!min-h-[96px]"
+										maxLength={ 2000 }
+										value={ method.instructions ?? '' }
+										onChange={ ( e ) =>
+											change( index, {
+												instructions: e.target.value,
+											} )
+										}
+									/>
+								</Field>
+								<Field
+									label={ __(
+										'Account details',
+										'radius-hotel-booking'
+									) }
+									description={ __(
+										'The number or account to pay into, shown under the instructions. Optional.',
+										'radius-hotel-booking'
+									) }
+								>
+									<Textarea
+										rows={ 2 }
+										className="!min-h-[64px]"
+										maxLength={ 500 }
+										value={ method.account ?? '' }
+										onChange={ ( e ) =>
+											change( index, {
+												account: e.target.value,
+											} )
+										}
+									/>
+								</Field>
+							</>
+						) : null }
 						{ /* The transaction number staff type when they record a payment (R3-T3). */ }
 						<div className="grid gap-4 sm:grid-cols-2">
 							<Field
@@ -353,6 +426,7 @@ export default function Payments( { value, setField, errors } ) {
 							account: '',
 							reference: 'optional',
 							reference_label: '',
+							show_on: 'both',
 							enabled: true,
 						},
 					] )
@@ -361,6 +435,34 @@ export default function Payments( { value, setField, errors } ) {
 				<Plus className="h-4 w-4" aria-hidden="true" />
 				{ __( 'Add a method', 'radius-hotel-booking' ) }
 			</Button>
+			{ removed.length ? (
+				<div className="flex flex-wrap items-center gap-2">
+					<span className="text-sm text-muted-foreground">
+						{ __( 'Add back:', 'radius-hotel-booking' ) }
+					</span>
+					{ removed.map( ( item ) => (
+						<Button
+							key={ item.key }
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={ () =>
+								save( [
+									...methods,
+									{
+										show_on: 'both',
+										...item,
+										enabled: true,
+									},
+								] )
+							}
+						>
+							<Plus className="h-4 w-4" aria-hidden="true" />
+							{ item.label }
+						</Button>
+					) ) }
+				</div>
+			) : null }
 		</SettingsSection>
 	);
 }

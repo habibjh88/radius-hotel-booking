@@ -12,14 +12,13 @@ import {
 	CalendarDays,
 	Clock,
 	Loader2,
-	Minus,
-	Plus,
 	Users,
 	X,
 } from 'lucide-react';
 
 import { TimePicker } from '@/components/common/DatePicker';
 import { Button } from '@/components/ui/button';
+import { NumberStepper } from '@/components/ui/number-stepper';
 import { formatDate, formatTime } from '@/lib/format';
 
 /**
@@ -403,8 +402,6 @@ export function RoomCountPrompt( {
 		event.preventDefault();
 		onConfirm( fit( count ) );
 	};
-	const stepClass =
-		'flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border bg-white p-0 text-heading shadow-none transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 	return (
 		<div
@@ -432,7 +429,7 @@ export function RoomCountPrompt( {
 				>
 					<X className="h-4 w-4" aria-hidden="true" />
 				</button>
-				<div className="space-y-1.5 pr-8">
+				<div className="space-y-1.5 px-8 text-center">
 					<h2
 						id="rtbp-count-title"
 						className="m-0 text-lg font-bold text-heading"
@@ -446,47 +443,31 @@ export function RoomCountPrompt( {
 						{ type.name } · { rate.name }
 					</p>
 				</div>
-				<div className="mt-5 flex items-center justify-center gap-3">
-					<button
-						type="button"
-						className={ stepClass }
-						onClick={ () => setCount( fit( Number( count ) - 1 ) ) }
-						disabled={ fit( count ) <= 1 }
-						aria-label={ __(
-							'One room less',
-							'radius-hotel-booking'
-						) }
-					>
-						<Minus className="h-4 w-4" aria-hidden="true" />
-					</button>
-					<label htmlFor="rtbp-room-count" className="sr-only">
-						{ __( 'Number of rooms', 'radius-hotel-booking' ) }
-					</label>
-					<input
+				<div className="mt-5 flex justify-center">
+					<NumberStepper
 						ref={ inputRef }
 						id="rtbp-room-count"
-						type="number"
-						inputMode="numeric"
 						min={ 1 }
 						max={ most }
 						step={ 1 }
 						value={ count }
-						onChange={ ( event ) => setCount( event.target.value ) }
-						onBlur={ () => setCount( fit( count ) ) }
-						className="h-12 w-20 rounded-lg border border-border bg-white px-2 text-center text-xl font-bold text-heading [appearance:textfield] focus-visible:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus-visible:ring-2 focus-visible:ring-ring"
-					/>
-					<button
-						type="button"
-						className={ stepClass }
-						onClick={ () => setCount( fit( Number( count ) + 1 ) ) }
-						disabled={ fit( count ) >= most }
 						aria-label={ __(
+							'Number of rooms',
+							'radius-hotel-booking'
+						) }
+						decrementLabel={ __(
+							'One room less',
+							'radius-hotel-booking'
+						) }
+						incrementLabel={ __(
 							'One room more',
 							'radius-hotel-booking'
 						) }
-					>
-						<Plus className="h-4 w-4" aria-hidden="true" />
-					</button>
+						onChange={ ( event ) => setCount( event.target.value ) }
+						onBlur={ () => setCount( fit( count ) ) }
+						className="h-12"
+						inputClassName="w-20 text-xl font-bold"
+					/>
 				</div>
 				<p className="m-0 mt-3 text-center text-sm text-muted-foreground">
 					{ sprintf(
@@ -505,7 +486,7 @@ export function RoomCountPrompt( {
 						partyLabel( search )
 					) }
 				</p>
-				<div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+				<div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center">
 					<Button
 						type="button"
 						variant="outline"

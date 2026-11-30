@@ -10,10 +10,11 @@
  */
 import { useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { Minus, Plus, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 
 import { DatePicker, TimePicker } from '@/components/common/DatePicker';
 import { Button } from '@/components/ui/button';
+import { NumberStepper } from '@/components/ui/number-stepper';
 import {
 	Popover,
 	PopoverContent,
@@ -56,7 +57,7 @@ function Cell( { label, hint, error, children } ) {
 }
 
 /**
- * One row of the guests popover: a label and − n + (44 px targets).
+ * One row of the guests popover: a label and the − | n | + stepper.
  *
  * @param {Object}   props          Props.
  * @param {string}   props.label    Label.
@@ -80,44 +81,31 @@ function CountRow( { label, hint, value, min, max, onChange } ) {
 					</span>
 				) : null }
 			</div>
-			<div className="flex items-center gap-2">
-				<Button
-					type="button"
-					variant="outline"
-					size="icon"
-					className="h-10 w-10 rounded-full"
-					disabled={ value <= min }
-					onClick={ () => onChange( Math.max( min, value - 1 ) ) }
-					aria-label={ sprintf(
-						/* translators: %s: field name, e.g. Adults. */
-						__( 'Fewer %s', 'radius-hotel-booking' ),
-						label
-					) }
-				>
-					<Minus className="h-4 w-4" aria-hidden="true" />
-				</Button>
-				<span
-					className="w-6 text-center text-base font-semibold tabular-nums text-heading"
-					aria-live="polite"
-				>
-					{ value }
-				</span>
-				<Button
-					type="button"
-					variant="outline"
-					size="icon"
-					className="h-10 w-10 rounded-full"
-					disabled={ value >= max }
-					onClick={ () => onChange( Math.min( max, value + 1 ) ) }
-					aria-label={ sprintf(
-						/* translators: %s: field name, e.g. Adults. */
-						__( 'More %s', 'radius-hotel-booking' ),
-						label
-					) }
-				>
-					<Plus className="h-4 w-4" aria-hidden="true" />
-				</Button>
-			</div>
+			<NumberStepper
+				className="shrink-0"
+				min={ min }
+				max={ max }
+				value={ value }
+				aria-label={ label }
+				decrementLabel={ sprintf(
+					/* translators: %s: field name, e.g. Adults. */
+					__( 'Fewer %s', 'radius-hotel-booking' ),
+					label
+				) }
+				incrementLabel={ sprintf(
+					/* translators: %s: field name, e.g. Adults. */
+					__( 'More %s', 'radius-hotel-booking' ),
+					label
+				) }
+				onChange={ ( event ) => {
+					const next = parseInt( event.target.value, 10 );
+					onChange(
+						Number.isNaN( next )
+							? min
+							: Math.min( max, Math.max( min, next ) )
+					);
+				} }
+			/>
 		</div>
 	);
 }

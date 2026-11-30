@@ -67,10 +67,11 @@ export default function RateList( {
 				className={ cn(
 					! compact && 'space-y-4',
 					compact && wide && 'space-y-[30px]',
-					// Two columns only where each still fits a rate card.
+					// Two columns only where each still fits a rate card,
+					// measured on the space the list has (not the window).
 					compact &&
 						! wide &&
-						'grid items-start gap-[30px] min-[1400px]:grid-cols-2'
+						'grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] items-start gap-[30px]'
 				) }
 				role={ compact ? 'radiogroup' : undefined }
 				aria-label={

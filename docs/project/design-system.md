@@ -115,7 +115,7 @@ as `window.rtbp.ui` so Pro and the client add-on reuse them. Composites built in
 
 | Component | Built in | Purpose |
 |---|---|---|
-| `PageHeader` | M00 | Title, description, primary action, secondary actions menu |
+| `PageHeader` | M00 | Replaced by the shell: title and description in the top bar; a page's buttons go through `usePageActions()` into the white toolbar at the top of the body (`PageToolbar`), never the top bar, so a long title cannot push them off screen |
 | `DataTable` | M00 | Server-driven table (built in-house, not TanStack: every list is paged, sorted and filtered on the server, so an in-browser engine would add ~50 KB for nothing): toolbar (debounced search + filters), sortable headers, pager, row actions (primary button + ⋯ menu), loading/empty/error states, and cards below `md` |
 | `FilterTabs` | M00 | Quick-filter tabs with counts (All · Awaiting · Arriving · Leaving) |
 | `DateRangePicker` | M00 | Range picker with presets (Today, Tomorrow, This week, This month) and an arrival/creation mode switch |

@@ -16,6 +16,7 @@ import {
 import SettingsSection from '@/components/common/SettingsSection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NumberStepper } from '@/components/ui/number-stepper';
 
 const NEW_CODE = { label: '', code: '', minDigits: 8, maxDigits: 10 };
 
@@ -124,7 +125,7 @@ export default function Phone( { value, setField, errors } ) {
 				) : null }
 				{ codes.length ? (
 					<div className="space-y-3">
-						<div className="hidden grid-cols-[minmax(0,2fr)_7rem_6rem_6rem_2.5rem] gap-3 px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:grid">
+						<div className="hidden grid-cols-[minmax(0,2fr)_7rem_8.5rem_8.5rem_2.5rem] gap-3 px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:grid">
 							<span>
 								{ __( 'Name', 'radius-hotel-booking' ) }
 							</span>
@@ -147,7 +148,7 @@ export default function Phone( { value, setField, errors } ) {
 						{ codes.map( ( code, index ) => (
 							<div
 								key={ index }
-								className="grid grid-cols-2 gap-3 rounded-lg border border-border p-3 md:grid-cols-[minmax(0,2fr)_7rem_6rem_6rem_2.5rem] md:items-center md:border-0 md:p-0"
+								className="grid grid-cols-2 gap-3 rounded-lg border border-border p-3 md:grid-cols-[minmax(0,2fr)_7rem_8.5rem_8.5rem_2.5rem] md:items-center md:border-0 md:p-0"
 							>
 								<Input
 									className="col-span-2 md:col-span-1"
@@ -187,11 +188,11 @@ export default function Phone( { value, setField, errors } ) {
 										}
 									/>
 								</div>
-								<Input
-									type="number"
+								<NumberStepper
 									min={ 4 }
 									max={ 14 }
-									className="tabular-nums"
+									className="w-full"
+									inputClassName="tabular-nums"
 									value={ code.minDigits }
 									aria-label={ __(
 										'Fewest digits',
@@ -203,11 +204,11 @@ export default function Phone( { value, setField, errors } ) {
 										} )
 									}
 								/>
-								<Input
-									type="number"
+								<NumberStepper
 									min={ 4 }
 									max={ 14 }
-									className="tabular-nums"
+									className="w-full"
+									inputClassName="tabular-nums"
 									value={ code.maxDigits }
 									aria-label={ __(
 										'Most digits',

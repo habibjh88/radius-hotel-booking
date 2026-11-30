@@ -5,7 +5,7 @@
  */
 import { useId } from 'react';
 
-import { Input } from '@/components/ui/input';
+import { NumberStepper } from '@/components/ui/number-stepper';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 
@@ -45,10 +45,8 @@ export function NumberInput( {
 } ) {
 	return (
 		<div className="flex items-center gap-2">
-			<Input
+			<NumberStepper
 				id={ id }
-				type="number"
-				inputMode="numeric"
 				step="1"
 				min={ limits.min }
 				max={ limits.max }
@@ -58,7 +56,7 @@ export function NumberInput( {
 				}
 				aria-invalid={ ariaInvalid }
 				aria-describedby={ ariaDescribedBy }
-				className={ cn( 'w-28', className ) }
+				className={ cn( 'w-36', className ) }
 			/>
 			{ unit ? (
 				<span className="text-sm text-muted-foreground">{ unit }</span>

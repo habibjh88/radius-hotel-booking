@@ -22,6 +22,7 @@ import { toast, toastError } from '@/lib/toast';
 import { useSaveRoomType } from '../api';
 import AmenityPicker from './AmenityPicker';
 import HighlightPicker from './HighlightPicker';
+import { NumberStepper } from '@/components/ui/number-stepper';
 
 /**
  * A whole number typed in a text box: '' allowed when `optional`.
@@ -393,10 +394,8 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 								form={ form }
 								required
 							>
-								<Input
+								<NumberStepper
 									{ ...register( 'max_adults' ) }
-									type="number"
-									inputMode="numeric"
 									min={ 1 }
 									max={ 20 }
 								/>
@@ -409,10 +408,8 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 								name="max_children"
 								form={ form }
 							>
-								<Input
+								<NumberStepper
 									{ ...register( 'max_children' ) }
-									type="number"
-									inputMode="numeric"
 									min={ 0 }
 									max={ 20 }
 								/>
@@ -555,17 +552,15 @@ export default function RoomTypeForm( { type, readOnly = false, onSaved } ) {
 								'radius-hotel-booking'
 							) }
 						>
-							<Input
+							<NumberStepper
 								{ ...register( 'buffer_minutes' ) }
-								type="number"
-								inputMode="numeric"
 								min={ 0 }
 								max={ 720 }
 								placeholder={ __(
 									'Default',
 									'radius-hotel-booking'
 								) }
-								className="w-32"
+								className="w-44"
 							/>
 						</Field>
 					</FormSection>

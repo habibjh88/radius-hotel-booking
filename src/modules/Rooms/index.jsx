@@ -24,7 +24,6 @@ import {
 import EmptyState from '@/components/common/EmptyState';
 import Panel from '@/components/common/Panel';
 import StatusBadge from '@/components/common/StatusBadge';
-import { usePageActions } from '@/components/layout/PageActions';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAccess } from '@/lib/access';
@@ -114,49 +113,6 @@ export default function RoomTypes() {
 	};
 	const canOrder = canManage && ( types?.length || 0 ) > 1;
 
-	usePageActions(
-		<div className="flex items-center gap-2">
-			<Button asChild variant="outline">
-				<Link to="/rooms/all">
-					<List className="h-4 w-4" aria-hidden="true" />
-					<span className="sr-only sm:not-sr-only">
-						{ __( 'All rooms', 'radius-hotel-booking' ) }
-					</span>
-				</Link>
-			</Button>
-			<Button asChild variant="outline">
-				<Link to="/rooms/amenities">
-					<Sparkles className="h-4 w-4" aria-hidden="true" />
-					<span className="sr-only sm:not-sr-only">
-						{ __( 'Amenities', 'radius-hotel-booking' ) }
-					</span>
-				</Link>
-			</Button>
-			{ floorsPage && canSee( floorsPage ) ? (
-				<Button asChild variant="outline">
-					<Link to="/rooms/floors">
-						<Layers className="h-4 w-4" aria-hidden="true" />
-						<span className="sr-only sm:not-sr-only">
-							{ __( 'Floors', 'radius-hotel-booking' ) }
-						</span>
-						{ floorsPage.locked ? <ProBadge /> : null }
-					</Link>
-				</Button>
-			) : null }
-			{ canManage ? (
-				<Button asChild>
-					<Link to="/rooms/new">
-						<Plus className="h-4 w-4" aria-hidden="true" />
-						<span className="sr-only sm:not-sr-only">
-							{ __( 'Add room type', 'radius-hotel-booking' ) }
-						</span>
-					</Link>
-				</Button>
-			) : null }
-		</div>,
-		[ canManage ]
-	);
-
 	if ( isPending ) {
 		return (
 			<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -220,10 +176,12 @@ export default function RoomTypes() {
 		);
 	}
 
-	// Above the list: how many, the grid/list switch and Reorder.
+	// Above the list: how many, the page links, the grid/list switch,
+	// Reorder and Add room type. Nothing sits in the page header, so a long
+	// translated title never pushes a button off screen.
 	const toolbar = (
-		<div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-			<p className="m-0 text-sm text-muted-foreground">
+		<div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-l-4 border-border border-l-primary bg-card px-4 py-3 shadow-sm">
+			<p className="m-0 text-sm font-medium text-heading">
 				{ sprintf(
 					/* translators: %d: number of room types. */
 					_n(
@@ -235,7 +193,34 @@ export default function RoomTypes() {
 					types?.length || 0
 				) }
 			</p>
-			<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center gap-2">
+				<Button asChild variant="outline">
+					<Link to="/rooms/all">
+						<List className="h-4 w-4" aria-hidden="true" />
+						<span className="sr-only sm:not-sr-only">
+							{ __( 'All rooms', 'radius-hotel-booking' ) }
+						</span>
+					</Link>
+				</Button>
+				<Button asChild variant="outline">
+					<Link to="/rooms/amenities">
+						<Sparkles className="h-4 w-4" aria-hidden="true" />
+						<span className="sr-only sm:not-sr-only">
+							{ __( 'Amenities', 'radius-hotel-booking' ) }
+						</span>
+					</Link>
+				</Button>
+				{ floorsPage && canSee( floorsPage ) ? (
+					<Button asChild variant="outline">
+						<Link to="/rooms/floors">
+							<Layers className="h-4 w-4" aria-hidden="true" />
+							<span className="sr-only sm:not-sr-only">
+								{ __( 'Floors', 'radius-hotel-booking' ) }
+							</span>
+							{ floorsPage.locked ? <ProBadge /> : null }
+						</Link>
+					</Button>
+				) : null }
 				{ ! ordering && types?.length ? (
 					<div
 						className="inline-flex rounded-md border border-border bg-card p-0.5"
@@ -299,6 +284,19 @@ export default function RoomTypes() {
 								? __( 'Done', 'radius-hotel-booking' )
 								: __( 'Reorder', 'radius-hotel-booking' ) }
 						</span>
+					</Button>
+				) : null }
+				{ canManage ? (
+					<Button asChild>
+						<Link to="/rooms/new">
+							<Plus className="h-4 w-4" aria-hidden="true" />
+							<span className="sr-only sm:not-sr-only">
+								{ __(
+									'Add room type',
+									'radius-hotel-booking'
+								) }
+							</span>
+						</Link>
 					</Button>
 				) : null }
 			</div>

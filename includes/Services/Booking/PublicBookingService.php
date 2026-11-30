@@ -296,10 +296,14 @@ class PublicBookingService {
 				$typed['id_number'] = $on_file['id_number'];
 			}
 		} elseif ( $on_file ) {
-			// What the visitor left empty comes from the record (the form hides
-			// the document fields when one is on file). A document stays whole.
+			// Signed in. With a guest record, what it has is shown locked, so it
+			// wins over what is sent; a detail it lacks (an e-mail) is taken as
+			// typed. Without one, the account's profile only fills what the
+			// visitor left empty. The form hides the document fields when one is
+			// on file; a document stays whole.
 			foreach ( array( 'first_name', 'last_name', 'phone', 'email' ) as $key ) {
-				if ( '' === trim( (string) ( $typed[ $key ] ?? '' ) ) ) {
+				$has = '' !== trim( (string) $on_file[ $key ] );
+				if ( ( $linked && $has ) || '' === trim( (string) ( $typed[ $key ] ?? '' ) ) ) {
 					$typed[ $key ] = $on_file[ $key ];
 				}
 			}
@@ -347,6 +351,9 @@ class PublicBookingService {
 		// The signed-in visitor's own guest record; otherwise a guest already on
 		// file is used only when the details agree with it (and is then linked).
 		$known = $linked ? self::bookable( $linked, $guest['fields'] ) : $this->knownGuest( $guest['fields'] );
+		if ( $linked ) {
+			self::completeEmail( $linked, (string) $guest['fields']['email'] );
+		}
 		if ( $known ) {
 			$booking_input['guest_id'] = $known;
 		} else {
@@ -423,6 +430,33 @@ class PublicBookingService {
 			self::refuse( (int) $guest->id, $fields, 'banned' );
 		}
 		return (int) $guest->id;
+	}
+
+	/**
+	 * Save the e-mail a signed-in (or code-verified) guest typed when their
+	 * record had none, so the confirmation and invoice reach them and the
+	 * next booking has it. Never replaces a real e-mail on file. One used by
+	 * another guest is refused on the field.
+	 *
+	 * @param Guest  $guest The visitor's own guest record.
+	 * @param string $email What they typed (validated).
+	 * @return void
+	 * @throws DomainException 422 `email`.
+	 */
+	private static function completeEmail( Guest $guest, string $email ): void {
+		$email = trim( $email );
+		if ( '' === $email || ! is_email( $email ) || ( ! $guest->email_is_placeholder && '' !== trim( (string) $guest->email ) ) ) {
+			return;
+		}
+		try {
+			Container::resolve( GuestService::class )->update( (int) $guest->id, array( 'email' => $email ) );
+		} catch ( DomainException $e ) {
+			if ( 'guest_exists' !== $e->getErrorCode() ) {
+				throw $e;
+			}
+			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
+			throw DomainException::invalid( array( 'email' => __( 'This e-mail is already used by another guest. Use your own, or contact the hotel.', 'radius-hotel-booking' ) ) );
+		}
 	}
 
 	/**

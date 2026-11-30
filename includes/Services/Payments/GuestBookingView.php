@@ -116,7 +116,7 @@ class GuestBookingView {
 				'instructions' => strtr( (string) $method['instructions'], $tags ),
 				'account'      => (string) $method['account'],
 			),
-			PaymentSettings::enabled_methods()
+			PaymentSettings::guest_methods()
 		);
 	}
 

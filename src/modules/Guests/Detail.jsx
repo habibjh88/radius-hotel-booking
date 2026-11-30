@@ -1,7 +1,8 @@
 /**
  * One guest (`#/guests/:id`, features 9.3, 9.5–9.7): a header card with the
  * name, reference and standing; contact details and the identity document
- * (masked, *Show number* with `guests.view_id`); *Edit* with `guests.edit`.
+ * (masked, *Show number* with `guests.view_id`); the website account that
+ * books as this guest (`guests.link_account`); *Edit* with `guests.edit`.
  * The right column hosts the panels: Stays, Notes, and those add-ons register
  * on `rtbp.guest.panels` (Pro: History).
  */
@@ -34,6 +35,7 @@ import { useGuest, useSetStanding } from './api';
 import EditGuestDialog from './components/EditGuestDialog';
 import GuestStays from './components/GuestStays';
 import IdDocument from './components/IdDocument';
+import WebsiteAccount from './components/WebsiteAccount';
 
 /**
  * @return {JSX.Element} Screen.
@@ -327,6 +329,18 @@ export default function GuestDetail() {
 					>
 						<IdDocument guest={ guest } />
 					</Panel>
+
+					{ /* The login that books as this guest (`guests.link_account`). */ }
+					{ guest.can_link_account ? (
+						<Panel
+							title={ __(
+								'Website account',
+								'radius-hotel-booking'
+							) }
+						>
+							<WebsiteAccount guest={ guest } />
+						</Panel>
+					) : null }
 
 					<p className="m-0 px-1 text-xs text-muted-foreground">
 						{ guest.created_at

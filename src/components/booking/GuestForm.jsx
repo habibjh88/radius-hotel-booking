@@ -31,6 +31,7 @@ import { invalidPhoneMessage, isPhoneValid } from '@/lib/phone';
 import { accountSettings, useAccount } from './AccountBar';
 
 import {
+	CONTACT_FIELDS,
 	RECORD_FIELDS,
 	knownPatch,
 	recognisedPatch,
@@ -56,9 +57,28 @@ export const EMPTY_GUEST_FORM = {
 	// Express booking without a code: `{ name, first_name, last_name, email,
 	// document }` masked; shown read-only, the server uses the record's own.
 	express_hint: null,
-	// The name, phone and e-mail are a guest record's: shown, not edited.
+	// The booking goes to a guest record: what it has (`locked_fields`) is
+	// shown, not edited; what it lacks (an e-mail) is typed and saved to it.
 	details_locked: false,
+	locked_fields: [],
 };
+
+/**
+ * Whether a contact field shows a guest record's value, read-only: one it
+ * has (signed in, or Express booking with a code), or one recognised without
+ * a code (masked). A field the record lacks stays open.
+ *
+ * @param {Object} value Form values.
+ * @param {string} key   Field key.
+ * @return {boolean} Read-only.
+ */
+export const isFixed = ( value, key ) =>
+	value.details_locked
+		? ( Array.isArray( value.locked_fields )
+				? value.locked_fields
+				: CONTACT_FIELDS
+		  ).includes( key )
+		: !! value.express_hint?.[ key ];
 
 // How each guest field is asked (Settings → Website), when the page has no rules.
 export const GUEST_FIELD_DEFAULTS = {
@@ -103,15 +123,11 @@ export function guestFormErrors( value, fields ) {
 			'radius-hotel-booking'
 		);
 	}
-	if ( value.details_locked ) {
-		// The record's own details: the server uses them as they are.
-		return extra;
-	}
 	const errors = {};
-	// Recognised without a code: what the record has is shown masked and
-	// comes from the record; only what it lacks is asked.
+	// A guest record's details (signed in, or Express booking): what it has
+	// comes from the record as it is; only what it lacks is asked.
 	const hint = value.express_hint;
-	const onFile = ( key ) => !! hint?.[ key ];
+	const onFile = ( key ) => isFixed( value, key );
 	if ( ! onFile( 'first_name' ) && ! value.first_name.trim() ) {
 		errors.first_name = __(
 			'Enter your first name.',
@@ -129,8 +145,8 @@ export function guestFormErrors( value, fields ) {
 		);
 	}
 	const digits = value.phone.replace( /\D/g, '' ).length;
-	if ( 'hidden' === modes.phone || hint ) {
-		// Not asked, or the number the record was found by.
+	if ( 'hidden' === modes.phone || hint || onFile( 'phone' ) ) {
+		// Not asked, the number the record was found by, or the record's own.
 	} else if ( ( digits || 'required' === modes.phone ) && digits < 8 ) {
 		errors.phone = __(
 			'Enter a phone number we can reach you on.',
@@ -262,9 +278,9 @@ export default function GuestForm( {
 		);
 	const hint = value.express_hint;
 	const locked = value.details_locked;
-	// Read-only: a guest record's details, or what a recognised record has (masked).
-	const fixed = ( key ) => locked || !! hint?.[ key ];
-	const phoneFixed = locked || !! hint;
+	// Read-only: what a guest record has, or what a recognised record has (masked).
+	const fixed = ( key ) => isFixed( value, key );
+	const phoneFixed = locked ? isFixed( value, 'phone' ) : !! hint;
 
 	// A field is checked as soon as the guest leaves it, then live while
 	// they fix it — not only on Continue.

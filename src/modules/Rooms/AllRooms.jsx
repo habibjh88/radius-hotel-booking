@@ -27,7 +27,6 @@ import EmptyState from '@/components/common/EmptyState';
 import FilterTabs from '@/components/common/FilterTabs';
 import Panel from '@/components/common/Panel';
 import StatusBadge from '@/components/common/StatusBadge';
-import { usePageActions } from '@/components/layout/PageActions';
 import { Button } from '@/components/ui/button';
 import {
 	Dialog,
@@ -86,18 +85,19 @@ export default function AllRooms() {
 	// Rooms the last bulk action could not change: `{ id, number, message }`.
 	const [ failed, setFailed ] = useState( [] );
 
-	usePageActions(
-		<div className="flex items-center gap-2">
-			<Button asChild variant="outline">
-				<Link to="/rooms">
-					<ArrowLeft className="h-4 w-4" aria-hidden="true" />
-					<span className="sr-only sm:not-sr-only">
-						{ __( 'Room types', 'radius-hotel-booking' ) }
-					</span>
-				</Link>
-			</Button>
+	// Back to the room types and the room actions sit above the list, not in
+	// the page header, so a long translated header never cuts them off.
+	const toolbar = (
+		<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-l-4 border-border border-l-primary bg-card px-4 py-3 shadow-sm">
+			<Link
+				to="/rooms"
+				className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground no-underline hover:text-heading"
+			>
+				<ArrowLeft className="h-4 w-4" aria-hidden="true" />
+				{ __( 'Room types', 'radius-hotel-booking' ) }
+			</Link>
 			{ canManage ? (
-				<>
+				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						variant="outline"
 						onClick={ () => setDialog( 'bulkAdd' ) }
@@ -113,10 +113,9 @@ export default function AllRooms() {
 							{ __( 'Add room', 'radius-hotel-booking' ) }
 						</span>
 					</Button>
-				</>
+				</div>
 			) : null }
-		</div>,
-		[ canManage ]
+		</div>
 	);
 
 	const shown = useMemo( () => {
@@ -237,27 +236,34 @@ export default function AllRooms() {
 
 	if ( error ) {
 		return (
-			<Panel>
-				<EmptyState
-					icon={ DoorOpen }
-					title={ __(
-						'The rooms could not be loaded',
-						'radius-hotel-booking'
-					) }
-					description={ error.message }
-					action={
-						<Button variant="outline" onClick={ () => refetch() }>
-							{ __( 'Try again', 'radius-hotel-booking' ) }
-						</Button>
-					}
-					className="border-0"
-				/>
-			</Panel>
+			<div className="space-y-4">
+				{ toolbar }
+				<Panel>
+					<EmptyState
+						icon={ DoorOpen }
+						title={ __(
+							'The rooms could not be loaded',
+							'radius-hotel-booking'
+						) }
+						description={ error.message }
+						action={
+							<Button
+								variant="outline"
+								onClick={ () => refetch() }
+							>
+								{ __( 'Try again', 'radius-hotel-booking' ) }
+							</Button>
+						}
+						className="border-0"
+					/>
+				</Panel>
+			</div>
 		);
 	}
 
 	return (
 		<div className="space-y-4">
+			{ toolbar }
 			<Panel
 				title={ __( 'All rooms', 'radius-hotel-booking' ) }
 				description={

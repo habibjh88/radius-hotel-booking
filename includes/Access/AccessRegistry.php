@@ -251,6 +251,8 @@ final class AccessRegistry {
 			'guests.edit'            => array( $open, __( 'Edit a guest', 'radius-hotel-booking' ), 'edit-customer' ),
 			'guests.view_id'         => array( $open, __( 'See identity documents', 'radius-hotel-booking' ), '' ),
 			'guests.ban'             => array( $open, __( 'Ban a guest', 'radius-hotel-booking' ), 'ban-users' ),
+			// Which website login books as this guest (its document fills in): administrators only by default.
+			'guests.link_account'    => array( $locked, __( 'Link a guest to a website account', 'radius-hotel-booking' ), '' ),
 			'guests.note_add'        => array( $open, __( 'Add a guest note', 'radius-hotel-booking' ), 'add-customer-note' ),
 			'guests.note_edit'       => array( $open, __( 'Edit a guest note', 'radius-hotel-booking' ), 'edit-customer-note' ),
 			'guests.note_remove'     => array( $open, __( 'Remove a guest note', 'radius-hotel-booking' ), 'remove-customer-note' ),

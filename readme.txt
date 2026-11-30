@@ -504,6 +504,16 @@ Rate plans: language switch on features, policy and check-in/check-out rules.
 Translated room type and rate plan names show across the dashboard, e-mails and invoices.
 Amenities and amenity sections: language switch when renaming them.
 Floor names can be translated and show in each reader's language.
+Every dashboard page: page buttons moved from the header into a toolbar, so none are cut off.
+New booking: guest steppers and rate cards no longer squeeze or overflow in narrow layouts.
+Number fields for guests, rooms and minutes use a new joined − | value | + stepper.
+Room selection: the Hold rooms bar stays pinned on screen until rooms are held or cleared.
+Payment methods can be offered on the dashboard only, hidden from guests' pages and e-mails.
+Settings → Payments: removed built-in methods such as Cash can be added back.
+Booking form: the "How many rooms?" popup now centres its title, stepper and buttons.
+Fixed: signed-in guests whose profile phone lacks a country code got "Enter a valid phone number".
+Guest page: new Website account card links, changes or unlinks the login that books as this guest.
+Booking form: signed-in guests without an e-mail on file can type one; it is saved.
 
 = 1.0.0 =
 Initial release.

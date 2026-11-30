@@ -58,6 +58,8 @@ final class GuestResource {
 	public static function detail( Guest $guest ): array {
 		$banned_by = $guest->banned_by ? get_userdata( (int) $guest->banned_by ) : null;
 		$created   = $guest->created_by ? get_userdata( (int) $guest->created_by ) : null;
+		$can_link  = Access::LOCKED !== Access::level( 'guests.link_account' );
+		$account   = $can_link && $guest->wp_user_id ? get_userdata( (int) $guest->wp_user_id ) : null;
 		return array_merge(
 			self::summary( $guest ),
 			array(
@@ -72,6 +74,9 @@ final class GuestResource {
 					'name' => (string) $banned_by->display_name,
 				) : null,
 				'wp_user_id'  => $guest->wp_user_id ? (int) $guest->wp_user_id : null,
+				// The website login that books as this guest, for staff who may change it (`guests.link_account`).
+				'can_link_account' => $can_link,
+				'account'     => $can_link && $account instanceof \WP_User ? GuestService::account( $account ) : null,
 				'created_by'  => $created ? array(
 					'id'   => (int) $created->ID,
 					'name' => (string) $created->display_name,

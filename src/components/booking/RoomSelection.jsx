@@ -8,12 +8,13 @@
  * on success the ticks are cleared, on failure the room that was taken is
  * unticked and the rest stay.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { BedDouble, Loader2, X } from 'lucide-react';
 
 import Money from '@/components/common/Money';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 import RoomPicker, { freeRooms } from './RoomPicker';
 
@@ -67,6 +68,45 @@ export default function RoomSelection( {
 	const count = picked.length;
 	const each = rate.price?.total;
 	const full = count >= left;
+
+	// While rooms are ticked the bar is pinned to the bottom of the window
+	// (lined up with this list) until they are held or cleared: a long floor
+	// plan would otherwise scroll it away. The anchor keeps its place and
+	// height in the page, so the end of the list is never covered.
+	const anchorRef = useRef( null );
+	const barRef = useRef( null );
+	const [ pin, setPin ] = useState( null );
+	useLayoutEffect( () => {
+		if ( ! count ) {
+			setPin( null );
+			return undefined;
+		}
+		const measure = () => {
+			const anchor = anchorRef.current;
+			const bar = barRef.current;
+			if ( ! anchor || ! bar ) {
+				return;
+			}
+			const box = anchor.getBoundingClientRect();
+			setPin( {
+				left: box.left,
+				width: box.width,
+				height: bar.offsetHeight,
+			} );
+		};
+		measure();
+		const observer =
+			typeof ResizeObserver === 'undefined'
+				? null
+				: new ResizeObserver( measure );
+		observer?.observe( anchorRef.current );
+		observer?.observe( barRef.current );
+		window.addEventListener( 'resize', measure );
+		return () => {
+			observer?.disconnect();
+			window.removeEventListener( 'resize', measure );
+		};
+	}, [ count ] );
 
 	return (
 		<div className="space-y-4">
@@ -137,92 +177,111 @@ export default function RoomSelection( {
 			) : null }
 
 			{ count || skip ? (
-				<div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/95 p-3 shadow-lg backdrop-blur">
-					<div className="min-w-0 text-sm">
-						{ count ? (
-							<>
-								<span className="block font-semibold text-heading">
+				<div
+					ref={ anchorRef }
+					style={ pin ? { height: pin.height } : undefined }
+				>
+					<div
+						ref={ barRef }
+						className={ cn(
+							'z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-lg',
+							count
+								? // Above the phone tab bar in the dashboard (--rtbp-tabbar, set by the shell).
+								  'fixed bottom-[calc(var(--rtbp-tabbar,0px)+12px)] z-40'
+								: 'sticky bottom-3'
+						) }
+						style={
+							count && pin
+								? { left: pin.left, width: pin.width }
+								: undefined
+						}
+					>
+						<div className="min-w-0 text-sm">
+							{ count ? (
+								<>
+									<span className="block font-semibold text-heading">
+										{ sprintf(
+											/* translators: %d: number of rooms. */
+											_n(
+												'%d room selected',
+												'%d rooms selected',
+												count,
+												'radius-hotel-booking'
+											),
+											count
+										) }
+									</span>
+									{ each !== undefined && each !== null ? (
+										<span className="block text-muted-foreground">
+											{ sprintf(
+												/* translators: %d: number of rooms. */
+												__(
+													'%d ×',
+													'radius-hotel-booking'
+												),
+												count
+											) }{ ' ' }
+											<Money value={ each } />
+										</span>
+									) : null }
+								</>
+							) : (
+								<span className="text-muted-foreground">
+									{ __(
+										'Tap rooms to select them.',
+										'radius-hotel-booking'
+									) }
+								</span>
+							) }
+						</div>
+						<div className="flex flex-wrap items-center gap-2">
+							{ count ? (
+								<Button
+									type="button"
+									variant="ghost"
+									size="sm"
+									onClick={ () => setPicked( [] ) }
+									disabled={ pending }
+								>
+									<X aria-hidden="true" />
+									{ __( 'Clear', 'radius-hotel-booking' ) }
+								</Button>
+							) : null }
+							{ count ? (
+								<Button
+									type="button"
+									className="h-11 min-w-[9rem]"
+									onClick={ hold }
+									disabled={ pending }
+								>
+									{ pending ? (
+										<Loader2
+											className="animate-spin"
+											aria-hidden="true"
+										/>
+									) : null }
 									{ sprintf(
 										/* translators: %d: number of rooms. */
 										_n(
-											'%d room selected',
-											'%d rooms selected',
+											'Hold %d room',
+											'Hold %d rooms',
 											count,
 											'radius-hotel-booking'
 										),
 										count
 									) }
-								</span>
-								{ each !== undefined && each !== null ? (
-									<span className="block text-muted-foreground">
-										{ sprintf(
-											/* translators: %d: number of rooms. */
-											__(
-												'%d ×',
-												'radius-hotel-booking'
-											),
-											count
-										) }{ ' ' }
-										<Money value={ each } />
-									</span>
-								) : null }
-							</>
-						) : (
-							<span className="text-muted-foreground">
-								{ __(
-									'Tap rooms to select them.',
-									'radius-hotel-booking'
-								) }
-							</span>
-						) }
-					</div>
-					<div className="flex flex-wrap items-center gap-2">
-						{ count ? (
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								onClick={ () => setPicked( [] ) }
-								disabled={ pending }
-							>
-								<X aria-hidden="true" />
-								{ __( 'Clear', 'radius-hotel-booking' ) }
-							</Button>
-						) : null }
-						{ count ? (
-							<Button
-								type="button"
-								className="h-11 min-w-[9rem]"
-								onClick={ hold }
-								disabled={ pending }
-							>
-								{ pending ? (
-									<Loader2
-										className="animate-spin"
-										aria-hidden="true"
-									/>
-								) : null }
-								{ sprintf(
-									/* translators: %d: number of rooms. */
-									_n(
-										'Hold %d room',
-										'Hold %d rooms',
-										count,
-										'radius-hotel-booking'
-									),
-									count
-								) }
-							</Button>
-						) : (
-							<Button
-								type="button"
-								variant="outline"
-								className="h-11"
-								onClick={ skip.onClick }
-							>
-								{ skip.label }
-							</Button>
-						) }
+								</Button>
+							) : (
+								<Button
+									type="button"
+									variant="outline"
+									className="h-11"
+									onClick={ skip.onClick }
+								>
+									{ skip.label }
+								</Button>
+							) }
+						</div>
 					</div>
 				</div>
 			) : null }

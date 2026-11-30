@@ -40,6 +40,7 @@ import { AVAILABILITY_KEY, searchIsValid, useAvailability } from './api';
 import GuestBookingOnePage from './GuestBookingOnePage';
 import GuestBookingSteps from './GuestBookingSteps';
 import { EMPTY_GUEST_FORM } from './GuestForm';
+import { lockedFieldsOf } from './expressPatch';
 import {
 	guestDateLimits,
 	searchFromUrl,
@@ -168,11 +169,16 @@ export default function BookingFlow( {
 			// A guest record: the booking goes to it as it is, so its details
 			// replace anything typed and are shown locked.
 			const locked = !! details.on_file;
-			const next = { ...prev, details_locked: locked };
+			const next = {
+				...prev,
+				details_locked: locked,
+				// Only what the record has is locked; an e-mail it lacks is typed.
+				locked_fields: locked ? lockedFieldsOf( details ) : [],
+			};
 			[ 'first_name', 'last_name', 'phone', 'email' ].forEach(
 				( key ) => {
-					if ( locked ) {
-						next[ key ] = details[ key ] || '';
+					if ( locked && details[ key ] ) {
+						next[ key ] = details[ key ];
 					} else if ( ! next[ key ] && details[ key ] ) {
 						next[ key ] = details[ key ];
 					}

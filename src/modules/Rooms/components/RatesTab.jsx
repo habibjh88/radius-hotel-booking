@@ -25,6 +25,7 @@ import { toast, toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { useSaveTypeRates, useTypeRates } from '../api';
 import PriceSimulator from './PriceSimulator';
+import { NumberStepper } from '@/components/ui/number-stepper';
 
 /**
  * Editable values of a server row (numbers as input strings).
@@ -296,9 +297,7 @@ export default function RatesTab( { type } ) {
 				<span className="block text-xs font-medium text-muted-foreground md:sr-only">
 					{ label }
 				</span>
-				<Input
-					type="number"
-					inputMode="numeric"
+				<NumberStepper
 					min={ 1 }
 					step={ 1 }
 					value={ draft[ index ][ key ] }
@@ -314,9 +313,10 @@ export default function RatesTab( { type } ) {
 							: ''
 					}
 					className={ cn(
-						'tabular-nums',
+						'w-full',
 						message && '!border-destructive'
 					) }
+					inputClassName="tabular-nums"
 				/>
 				{ message ? (
 					<span
@@ -331,7 +331,7 @@ export default function RatesTab( { type } ) {
 	};
 
 	const columns =
-		'md:grid-cols-[2.5rem_3rem_minmax(0,1fr)_8.5rem_8.5rem_5rem_5rem]';
+		'md:grid-cols-[2.5rem_3rem_minmax(0,1fr)_8.5rem_8.5rem_8rem_8rem]';
 
 	return (
 		<div className="space-y-4">

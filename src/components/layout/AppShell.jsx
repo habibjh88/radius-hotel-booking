@@ -22,7 +22,8 @@ import { Toaster } from 'sonner';
 import MobileTabBar from './MobileTabBar';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
-import { PageActionsProvider } from './PageActions';
+import { PageActionsProvider, PageToolbar } from './PageActions';
+import { matchRoute } from '@/admin/routes';
 import useSidebarState from './useSidebarState';
 import { useCommandShortcut } from './shortcuts';
 
@@ -72,6 +73,7 @@ function useScrollTopOnNavigate( shellRef ) {
  * @return {JSX.Element} Shell.
  */
 export default function AppShell( { children } ) {
+	const { pathname } = useLocation();
 	const { collapsed, toggleCollapsed, mobileOpen, setMobileOpen, isDesktop } =
 		useSidebarState();
 	const [ paletteOpen, setPaletteOpen ] = useState( false );
@@ -94,6 +96,8 @@ export default function AppShell( { children } ) {
 			<div
 				ref={ shellRef }
 				className="rtbp-root rtbp-shell flex bg-app text-foreground"
+				// Phones: bars pinned to the bottom sit above the tab bar (h-16).
+				style={ isDesktop ? undefined : { '--rtbp-tabbar': '64px' } }
 			>
 				{ isDesktop ? (
 					<Sidebar
@@ -143,7 +147,14 @@ export default function AppShell( { children } ) {
 								: 'min-w-0 flex-1 p-4 pb-24'
 						}
 					>
-						<div className="w-full">{ children }</div>
+						<div className="w-full">
+							<PageToolbar
+								description={
+									matchRoute( pathname )?.description
+								}
+							/>
+							{ children }
+						</div>
 					</main>
 				</div>
 

@@ -14,6 +14,7 @@ use RadiusTheme\RadiusHotelBooking\Core\Api\Middleware\AuthMiddleware;
 use RadiusTheme\RadiusHotelBooking\Core\Api\Middleware\PermissionMiddleware;
 use RadiusTheme\RadiusHotelBooking\Core\Container\Container;
 use RadiusTheme\RadiusHotelBooking\Core\Permissions\Capabilities;
+use RadiusTheme\RadiusHotelBooking\Exceptions\DomainException;
 use RadiusTheme\RadiusHotelBooking\Repositories\GuestRepository;
 use RadiusTheme\RadiusHotelBooking\Resources\GuestResource;
 use RadiusTheme\RadiusHotelBooking\Services\Guests\GuestService;
@@ -29,7 +30,9 @@ defined( 'ABSPATH' ) || exit;
  * - `PUT guests/{id}` (`guests.edit`);
  * - `POST guests/{id}/ban` · `/unban` `{ reason }` (`guests.ban`);
  * - `GET guests/{id}/stays` (`page.guests`);
- * - `GET guests/{id}/id-number` (`guests.view_id`, logged): the only way to the full number.
+ * - `GET guests/{id}/id-number` (`guests.view_id`, logged): the only way to the full number;
+ * - `GET guests/accounts?q=` and `PUT guests/{id}/account` `{ user_id, move? }` (`guests.link_account`):
+ *   the website login that books as this guest (0 unlinks).
  */
 class GuestController extends BaseController {
 
@@ -59,6 +62,8 @@ class GuestController extends BaseController {
 				'ban'      => 'guests.ban',
 				'unban'    => 'guests.ban',
 				'idNumber' => 'guests.view_id',
+				'accounts' => 'guests.link_account',
+				'account'  => 'guests.link_account',
 			)
 		);
 	}
@@ -220,6 +225,46 @@ class GuestController extends BaseController {
 		return $this->respond(
 			$request,
 			fn( $request ) => ApiResponse::success( $this->service->revealId( (int) $request->get_param( 'id' ) ) )
+		);
+	}
+
+	/**
+	 * GET /guests/accounts?q=: website accounts to link a guest to.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return mixed
+	 */
+	public function accounts( WP_REST_Request $request ) {
+		return $this->respond(
+			$request,
+			fn( $request ) => ApiResponse::success(
+				array( 'accounts' => $this->service->searchAccounts( (string) $request->get_param( 'q' ) ) )
+			)
+		);
+	}
+
+	/**
+	 * PUT /guests/{id}/account `{ user_id, move? }`: link, move or unlink (user_id 0).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return mixed
+	 */
+	public function account( WP_REST_Request $request ) {
+		return $this->respond(
+			$request,
+			function ( $request ) {
+				$body    = (array) $request->get_json_params();
+				$user_id = isset( $body['user_id'] ) && is_numeric( $body['user_id'] ) ? max( 0, (int) $body['user_id'] ) : -1;
+				if ( $user_id < 0 ) {
+					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
+					throw DomainException::invalid( array( 'user_id' => __( 'Choose an account.', 'radius-hotel-booking' ) ) );
+				}
+				$guest = $this->service->linkAccount( (int) $request->get_param( 'id' ), $user_id, ! empty( $body['move'] ) && 'false' !== $body['move'] );
+				return ApiResponse::success(
+					array( 'guest' => GuestResource::detail( $guest ) ),
+					$user_id ? __( 'Website account linked.', 'radius-hotel-booking' ) : __( 'Website account unlinked.', 'radius-hotel-booking' )
+				);
+			}
 		);
 	}
 

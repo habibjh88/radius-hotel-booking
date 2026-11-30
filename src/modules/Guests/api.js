@@ -129,3 +129,50 @@ export function useSetStanding( id ) {
 		},
 	} );
 }
+
+/**
+ * Website accounts to link a guest to (`guests.link_account`), by username,
+ * e-mail or name; nothing is asked under 2 characters.
+ *
+ * @param {string} q Search text.
+ * @return {Object} React Query result; data is the accounts array
+ *                  `{ id, login, name, email, roles, guest }`.
+ */
+export function useAccountSearch( q ) {
+	const text = String( q || '' ).trim();
+	return useQuery( {
+		queryKey: [ ...GUESTS_KEY, 'accounts', text ],
+		queryFn: () =>
+			get( 'guests/accounts', { q: text } ).then(
+				( { data } ) => data.accounts
+			),
+		enabled: text.length >= 2,
+		placeholderData: ( previous ) => previous,
+	} );
+}
+
+/**
+ * Link the guest to a website account, move one from another guest, or
+ * unlink (`user_id` 0). An account linked elsewhere rejects with
+ * `code: 'account_in_use'` and that guest in `error.data.guest`.
+ *
+ * @param {number} id Guest id.
+ * @return {Object} Mutation; `mutateAsync( { user_id, move } )` resolves with the guest.
+ */
+export function useLinkAccount( id ) {
+	const client = useQueryClient();
+	return useMutation( {
+		mutationFn: ( body ) =>
+			put( `guests/${ id }/account`, body ).then(
+				( { data } ) => data.guest
+			),
+		onSuccess: ( guest ) => {
+			client.setQueryData(
+				[ ...GUESTS_KEY, 'one', Number( id ) ],
+				( old ) => ( old ? { ...old, guest } : old )
+			);
+			// A moved account leaves another guest; the searches show links too.
+			client.invalidateQueries( { queryKey: GUESTS_KEY } );
+		},
+	} );
+}

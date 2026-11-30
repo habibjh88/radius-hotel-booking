@@ -283,7 +283,11 @@ class GuestAccount {
 		$number = preg_replace( '/[^A-Za-z0-9]/', '', $fields['id_number'] );
 		$guest  = self::guest( $user );
 		// E.164 when the record has it: an older `01 92…` is read in the wrong country.
-		$phone = $guest && '' !== (string) $guest->phone_e164 && (string) $guest->phone === $fields['phone'] ? (string) $guest->phone_e164 : $fields['phone'];
+		// Otherwise (an account's own phone, typed without a code) placed by the
+		// site's rules: the form stores E.164 and refuses a bare `07 77…` on submit.
+		$phone = $guest && '' !== (string) $guest->phone_e164 && (string) $guest->phone === $fields['phone']
+			? (string) $guest->phone_e164
+			: ( Phone::toE164( $fields['phone'] ) ?? $fields['phone'] );
 		return array(
 			'first_name' => $fields['first_name'],
 			'last_name'  => $fields['last_name'],

@@ -60,6 +60,7 @@ import {
 	CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { NumberStepper } from '@/components/ui/number-stepper';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -303,6 +304,8 @@ export function publishRuntime() {
 			...PriceBreakdownParts,
 			// Settings field rows (a number with its unit; an on/off row).
 			NumberInput,
+			// A − | value | + number (counts, minutes); not for money.
+			NumberStepper,
 			ToggleRow,
 			Panel,
 			SegmentedControl,

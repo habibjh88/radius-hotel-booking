@@ -27,6 +27,7 @@ import { toast, toastError } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import RoomTypeField from './RoomTypeField';
 import { previewBulkRooms, useBulkAddRooms } from '../api';
+import { NumberStepper } from '@/components/ui/number-stepper';
 
 /**
  * The server's field messages as `{ field: message }`.
@@ -259,10 +260,8 @@ export default function BulkAddDialog( {
 						{ field(
 							'from',
 							__( 'From', 'radius-hotel-booking' ),
-							<Input
+							<NumberStepper
 								id="rtbp-bulk-from"
-								type="number"
-								inputMode="numeric"
 								min={ 0 }
 								value={ values.from }
 								onChange={ ( event ) =>
@@ -273,10 +272,8 @@ export default function BulkAddDialog( {
 						{ field(
 							'to',
 							__( 'To', 'radius-hotel-booking' ),
-							<Input
+							<NumberStepper
 								id="rtbp-bulk-to"
-								type="number"
-								inputMode="numeric"
 								min={ 0 }
 								value={ values.to }
 								onChange={ ( event ) =>

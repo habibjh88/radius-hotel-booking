@@ -37,6 +37,7 @@ import { describeWindow, halfHourOptions, stayRules } from '@/lib/stayWindow';
 import { toast, toastError } from '@/lib/toast';
 import { usageText } from '../usage';
 import { useDeleteRatePlan, useSaveRatePlan } from '../api';
+import { NumberStepper } from '@/components/ui/number-stepper';
 
 /**
  * Form values from a plan (or the defaults for a new one).
@@ -340,8 +341,7 @@ export default function RatePlanSheet( { plan, readOnly = false, onClose } ) {
 										'radius-hotel-booking'
 									) }
 								>
-									<Input
-										type="number"
+									<NumberStepper
 										inputMode="decimal"
 										min={ 0.5 }
 										max={ 168 }
@@ -350,7 +350,7 @@ export default function RatePlanSheet( { plan, readOnly = false, onClose } ) {
 										onChange={ ( event ) =>
 											set( 'hours' )( event.target.value )
 										}
-										className="w-32"
+										className="w-40"
 									/>
 								</Field>
 								<div className="grid grid-cols-2 gap-3">

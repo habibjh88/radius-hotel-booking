@@ -169,11 +169,13 @@ $this->router->get( 'public/bookings/(?P<token>[a-f0-9]{32})', array( PublicBook
 
 // Guests (M09). `guests/lookup` before the resource: it is not an id.
 $this->router->get( 'guests/lookup', array( GuestController::class, 'lookup' ) );
+$this->router->get( 'guests/accounts', array( GuestController::class, 'accounts' ) );
 $this->router->resource( 'guests', GuestController::class );
 $this->router->post( 'guests/(?P<id>\d+)/ban', array( GuestController::class, 'ban' ) );
 $this->router->post( 'guests/(?P<id>\d+)/unban', array( GuestController::class, 'unban' ) );
 $this->router->get( 'guests/(?P<id>\d+)/stays', array( GuestController::class, 'stays' ) );
 $this->router->get( 'guests/(?P<id>\d+)/id-number', array( GuestController::class, 'idNumber' ) );
+$this->router->put( 'guests/(?P<id>\d+)/account', array( GuestController::class, 'account' ) );
 // Notes on guests (and, later, bookings and staff): `rtbp_note_types`.
 $this->router->resource( 'notes', NoteController::class );
 

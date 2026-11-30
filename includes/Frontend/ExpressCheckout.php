@@ -363,7 +363,10 @@ class ExpressCheckout {
 		return array(
 			'first_name' => $fields['first_name'],
 			'last_name'  => $fields['last_name'],
-			'phone'      => $fields['phone'],
+			// E.164, like the form stores it (a record's phone may be saved without a code).
+			'phone'      => $guest && '' !== (string) $guest->phone_e164 && (string) $guest->phone === $fields['phone']
+				? (string) $guest->phone_e164
+				: ( Phone::toE164( (string) $fields['phone'] ) ?? $fields['phone'] ),
 			'email'      => $fields['email'],
 			'id_type'    => $fields['id_type'],
 			'id_on_file' => '' !== $number && '' !== $fields['id_type'],

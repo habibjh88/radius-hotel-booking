@@ -254,6 +254,153 @@ class GuestService {
 	}
 
 	/**
+	 * Most website accounts one search returns (Website account → Link).
+	 */
+	public const ACCOUNT_SEARCH_LIMIT = 10;
+
+	/**
+	 * Website accounts staff may link a guest to (`guests.link_account`):
+	 * matched by username, e-mail or display name (`q`, 2+ characters). Each
+	 * says which guest it is linked to already, so staff see a move coming.
+	 *
+	 * @param string $q Search text.
+	 * @return array[] `{ id, login, name, email, roles, guest: { id, name, reference }|null }`.
+	 */
+	public function searchAccounts( string $q ): array {
+		$q = trim( sanitize_text_field( $q ) );
+		if ( mb_strlen( $q ) < 2 || mb_strlen( $q ) > 100 ) {
+			return array();
+		}
+		$users = get_users(
+			array(
+				'search'         => '*' . $q . '*',
+				'search_columns' => array( 'user_login', 'user_email', 'display_name' ),
+				'number'         => self::ACCOUNT_SEARCH_LIMIT,
+				'orderby'        => 'display_name',
+				'fields'         => 'all',
+			)
+		);
+		return array_map( array( self::class, 'account' ), $users );
+	}
+
+	/**
+	 * A website account as the guest page shows it.
+	 *
+	 * @param \WP_User $user Account.
+	 * @return array `{ id, login, name, email, roles, guest }`.
+	 */
+	public static function account( \WP_User $user ): array {
+		$names  = wp_roles()->get_names();
+		$linked = ( new GuestRepository() )->findByUser( (int) $user->ID );
+		return array(
+			'id'    => (int) $user->ID,
+			'login' => (string) $user->user_login,
+			'name'  => (string) $user->display_name,
+			'email' => (string) $user->user_email,
+			'roles' => array_values( array_map( static fn( $role ) => translate_user_role( $names[ $role ] ?? $role ), (array) $user->roles ) ),
+			'guest' => $linked ? array(
+				'id'        => (int) $linked->id,
+				'name'      => $linked->fullName(),
+				'reference' => (string) $linked->reference,
+			) : null,
+		);
+	}
+
+	/**
+	 * Link a guest to a website account, change it, or unlink it (`$user_id`
+	 * 0). A guest has one account and an account one guest: an account
+	 * already linked to another guest is refused with 409 `account_in_use`
+	 * (`{ guest }`) unless `$move`, which takes it from that guest. Signed in
+	 * with it, the booking form then fills in this guest's details, document
+	 * included (GuestAccount::details()). The account's roles never change.
+	 *
+	 * @param int  $id      Guest id.
+	 * @param int  $user_id Account id; 0 unlinks.
+	 * @param bool $move    Take the account from the guest it is linked to.
+	 * @return Guest
+	 * @throws DomainException 404, 409 `no_change` / `account_in_use`, 422 `user_id`.
+	 */
+	public function linkAccount( int $id, int $user_id, bool $move = false ): Guest {
+		// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
+		$guest   = $this->get( $id );
+		$current = (int) $guest->wp_user_id;
+		$user    = $user_id > 0 ? get_userdata( $user_id ) : null;
+		if ( $user_id > 0 && ! $user instanceof \WP_User ) {
+			throw DomainException::invalid( array( 'user_id' => __( 'This account does not exist.', 'radius-hotel-booking' ) ) );
+		}
+		if ( $current === $user_id ) {
+			throw DomainException::conflict(
+				'no_change',
+				$user_id ? __( 'This guest is already linked to this account.', 'radius-hotel-booking' ) : __( 'This guest has no website account.', 'radius-hotel-booking' )
+			);
+		}
+		$other = $user_id ? $this->guests->findByUser( $user_id ) : null;
+		if ( $other && (int) $other->id !== $id && ! $move ) {
+			throw DomainException::conflict(
+				'account_in_use',
+				/* translators: %s: the other guest's name. */
+				sprintf( __( 'This account is linked to %s. Move it to this guest?', 'radius-hotel-booking' ), $other->fullName() ),
+				array(
+					'guest' => array(
+						'id'        => (int) $other->id,
+						'name'      => $other->fullName(),
+						'reference' => (string) $other->reference,
+					),
+				)
+			);
+		}
+		// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+
+		Transaction::run(
+			function () use ( $id, $guest, $current, $user, $user_id, $other ) {
+				// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
+				if ( ! $this->guests->lock( $id ) ) {
+					throw DomainException::notFound( __( 'This guest does not exist.', 'radius-hotel-booking' ) );
+				}
+				// Read again under the locks: another link may have landed since.
+				$fresh = $this->guests->find( $id );
+				if ( ! $fresh instanceof Guest || (int) $fresh->wp_user_id !== $current ) {
+					throw DomainException::conflict( 'changed', __( 'This guest was changed meanwhile. Reload and try again.', 'radius-hotel-booking' ) );
+				}
+				if ( $other && (int) $other->id !== $id ) {
+					if ( ! $this->guests->lock( (int) $other->id ) ) {
+						throw DomainException::conflict( 'changed', __( 'This guest was changed meanwhile. Reload and try again.', 'radius-hotel-booking' ) );
+					}
+					$this->guests->update( (int) $other->id, array( 'wp_user_id' => null ) );
+					rtbp_activity(
+						'guests.account_unlinked',
+						$other,
+						array(
+							'before'      => array( 'wp_user_id' => $user_id ),
+							'after'       => array( 'wp_user_id' => null ),
+							/* translators: 1: guest name, 2: account username, 3: the guest it moved to. */
+							'description' => sprintf( __( 'Unlinked %1$s from the website account %2$s (moved to %3$s)', 'radius-hotel-booking' ), $other->fullName(), $user->user_login, $guest->fullName() ),
+						)
+					);
+				}
+				// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				$this->guests->update( $id, array( 'wp_user_id' => $user_id ? $user_id : null ) );
+				$old = $current ? get_userdata( $current ) : null;
+				$was = $old instanceof \WP_User ? $old->user_login : ( $current ? '#' . $current : '' );
+				rtbp_activity(
+					$user_id ? 'guests.account_linked' : 'guests.account_unlinked',
+					$guest,
+					array(
+						'before'      => array( 'wp_user_id' => $current ? $current : null ),
+						'after'       => array( 'wp_user_id' => $user_id ? $user_id : null ),
+						'description' => $user_id
+							/* translators: 1: guest name, 2: account username. */
+							? sprintf( __( 'Linked %1$s to the website account %2$s', 'radius-hotel-booking' ), $guest->fullName(), $user->user_login )
+							/* translators: 1: guest name, 2: account username. */
+							: sprintf( __( 'Unlinked %1$s from the website account %2$s', 'radius-hotel-booking' ), $guest->fullName(), $was ),
+					)
+				);
+			}
+		);
+		return $this->get( $id );
+	}
+
+	/**
 	 * The full identity document number (9.6), for a viewer allowed
 	 * `guests.view_id` (the controller checks). Every reveal is logged as a
 	 * sensitive read, without the number.

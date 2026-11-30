@@ -1,6 +1,7 @@
 /**
- * Top bar: page title and description (from the route table), the page's own
- * actions, and today's date in the hotel's time zone. Add-ons put buttons
+ * Top bar: page title and description (from the route table) and today's
+ * date in the hotel's time zone. A page's own buttons sit in the body
+ * toolbar (`PageToolbar`), which then also carries the description. Add-ons put buttons
  * next to the bell on `rtbp.topbar.actions` (`{ key, Component }`; Pro's
  * *Scan a booking*).
  */
@@ -73,7 +74,8 @@ export default function Topbar( { onOpenMenu, onOpenSearch, isDesktop } ) {
 				<h1 className="m-0 truncate p-0 text-base font-bold leading-6 text-heading sm:text-lg">
 					{ title }
 				</h1>
-				{ route?.description ? (
+				{ /* With page actions the description moves to the body toolbar. */ }
+				{ route?.description && ! actions ? (
 					<p className="m-0 mt-0.5 hidden truncate text-[13px] text-muted-foreground sm:block">
 						{ route.description }
 					</p>
@@ -110,12 +112,6 @@ export default function Topbar( { onOpenMenu, onOpenSearch, isDesktop } ) {
 					<Component key={ key } />
 				) ) }
 				<NotificationBell />
-				{ actions ? (
-					// Phones: the page's button ("+") as compact as the others.
-					<div className="flex items-center max-sm:[&>*]:h-9 max-sm:[&>*]:min-w-[36px] max-sm:[&>*]:px-2.5">
-						{ actions }
-					</div>
-				) : null }
 				<UserMenu />
 			</div>
 		</header>

@@ -35,6 +35,13 @@ class PaymentSettings {
 	public const REFERENCE_RULES = array( 'none', 'optional', 'required' );
 
 	/**
+	 * Where an enabled method is offered: `both` (the dashboard and the guests' pages and e-mails)
+	 * or `desk` (the dashboard only, e.g. cash taken at reception). Staff always see every enabled
+	 * method, since payments are only recorded on the dashboard.
+	 */
+	public const SHOW_ON = array( 'both', 'desk' );
+
+	/**
 	 * Merge tags the instructions may use, replaced per booking.
 	 */
 	public const MERGE_TAGS = array( '{amount}', '{reference}', '{deadline}', '{hotel_name}' );
@@ -47,7 +54,7 @@ class PaymentSettings {
 	public static function payments(): array {
 		return array(
 			// The methods guests may pay with, in display order: `{ key, label, short, instructions, account, reference,
-			// reference_label, enabled }` (17.12); `short` is the dashboard's abbreviation (OM, Cash), the full label is what
+			// reference_label, show_on, enabled }` (17.12); `show_on` is both|desk (SHOW_ON); `short` is the dashboard's abbreviation (OM, Cash), the full label is what
 			// guests see; `reference` is whether staff are asked for the transaction number (R3-T3).
 			'methods' => array(
 				'type'     => 'array',
@@ -116,6 +123,7 @@ class PaymentSettings {
 				'instructions' => __( 'Pay {amount} in cash at reception, quoting booking {reference}.', 'radius-hotel-booking' ),
 				'account'      => '',
 				'reference'    => 'none',
+				'show_on'      => 'both',
 				'enabled'      => true,
 			),
 			array(
@@ -126,6 +134,7 @@ class PaymentSettings {
 				/* translators: Keep the {…} merge tags as they are. */
 				'instructions' => __( 'Pay {amount} by card at reception, quoting booking {reference}.', 'radius-hotel-booking' ),
 				'account'      => '',
+				'show_on'      => 'both',
 				'enabled'      => true,
 			),
 			array(
@@ -135,6 +144,7 @@ class PaymentSettings {
 				/* translators: Keep the {…} merge tags as they are. */
 				'instructions' => __( 'Transfer {amount} to the account below before {deadline}, with {reference} as the transfer reference.', 'radius-hotel-booking' ),
 				'account'      => '',
+				'show_on'      => 'both',
 				'enabled'      => false,
 			),
 		);
@@ -190,6 +200,7 @@ class PaymentSettings {
 				'account'      => mb_substr( sanitize_textarea_field( (string) ( $method['account'] ?? '' ) ), 0, 500 ),
 				'reference'    => in_array( $method['reference'] ?? '', self::REFERENCE_RULES, true ) ? (string) $method['reference'] : 'optional',
 				'reference_label' => mb_substr( sanitize_text_field( (string) ( $method['reference_label'] ?? '' ) ), 0, 40 ),
+				'show_on'      => in_array( $method['show_on'] ?? '', self::SHOW_ON, true ) ? (string) $method['show_on'] : 'both',
 				'enabled'      => ! empty( $method['enabled'] ) && 'false' !== $method['enabled'],
 			);
 		}
@@ -237,13 +248,25 @@ class PaymentSettings {
 	}
 
 	/**
-	 * The enabled methods, in order (for the record dialog, e-mails and the confirmation page).
+	 * The enabled methods, in order: what staff may record a payment with (the record dialog,
+	 * *Paid now*, reports, the cash register). Guests get guest_methods().
 	 *
 	 * @return array[]
 	 */
 	public static function enabled_methods(): array {
 		$methods = rtbp_setting( 'payments', 'methods', array() );
-		return array_values( array_filter( is_array( $methods ) ? $methods : array(), static fn( $method ) => ! empty( $method['enabled'] ) ) );
+		return array_values( array_filter( is_array( $methods ) ? $methods : array(), static fn( $method ) => is_array( $method ) && ! empty( $method['enabled'] ) ) );
+	}
+
+	/**
+	 * The enabled methods guests are told about (the confirmation page and e-mails): every
+	 * enabled one except those offered on the dashboard only. A method saved before the
+	 * choice existed is offered on both.
+	 *
+	 * @return array[]
+	 */
+	public static function guest_methods(): array {
+		return array_values( array_filter( self::enabled_methods(), static fn( $method ) => 'desk' !== ( $method['show_on'] ?? 'both' ) ) );
 	}
 
 	/**

@@ -5,12 +5,10 @@
  * it does not read as a limit on which days can be booked.
  */
 import { __, sprintf } from '@wordpress/i18n';
-import { Minus, Plus } from 'lucide-react';
+import { NumberStepper } from '@/components/ui/number-stepper';
 
 import { DatePicker, TimePicker } from '@/components/common/DatePicker';
 import { Field } from '@/components/common/Form';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { addDaysYmd, siteToday, ymdToDate } from '@/lib/format';
 
 /**
@@ -27,53 +25,30 @@ import { addDaysYmd, siteToday, ymdToDate } from '@/lib/format';
 export function Stepper( { label, value, min, max, onChange } ) {
 	return (
 		<Field label={ label }>
-			<div className="flex items-center gap-2">
-				<Button
-					type="button"
-					variant="outline"
-					size="icon"
-					disabled={ value <= min }
-					onClick={ () => onChange( Math.max( min, value - 1 ) ) }
-					aria-label={ sprintf(
-						/* translators: %s: field name, e.g. Adults. */
-						__( 'Fewer %s', 'radius-hotel-booking' ),
-						label
-					) }
-				>
-					<Minus className="h-4 w-4" aria-hidden="true" />
-				</Button>
-				<Input
-					type="number"
-					inputMode="numeric"
-					min={ min }
-					max={ max }
-					value={ value }
-					aria-label={ label }
-					onChange={ ( e ) => {
-						const next = parseInt( e.target.value, 10 );
-						onChange(
-							Number.isNaN( next )
-								? min
-								: Math.min( max, Math.max( min, next ) )
-						);
-					} }
-					className="w-16 text-center"
-				/>
-				<Button
-					type="button"
-					variant="outline"
-					size="icon"
-					disabled={ value >= max }
-					onClick={ () => onChange( Math.min( max, value + 1 ) ) }
-					aria-label={ sprintf(
-						/* translators: %s: field name, e.g. Adults. */
-						__( 'More %s', 'radius-hotel-booking' ),
-						label
-					) }
-				>
-					<Plus className="h-4 w-4" aria-hidden="true" />
-				</Button>
-			</div>
+			<NumberStepper
+				min={ min }
+				max={ max }
+				value={ value }
+				aria-label={ label }
+				decrementLabel={ sprintf(
+					/* translators: %s: field name, e.g. Adults. */
+					__( 'Fewer %s', 'radius-hotel-booking' ),
+					label
+				) }
+				incrementLabel={ sprintf(
+					/* translators: %s: field name, e.g. Adults. */
+					__( 'More %s', 'radius-hotel-booking' ),
+					label
+				) }
+				onChange={ ( e ) => {
+					const next = parseInt( e.target.value, 10 );
+					onChange(
+						Number.isNaN( next )
+							? min
+							: Math.min( max, Math.max( min, next ) )
+					);
+				} }
+			/>
 		</Field>
 	);
 }
@@ -98,13 +73,9 @@ export default function DatesBar( {
 	const badSpan = search.departure && search.departure < search.arrival;
 
 	return (
-		<div
-			className={
-				showChildren
-					? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4'
-					: 'grid gap-4 sm:grid-cols-3'
-			}
-		>
+		// Columns follow the space this bar has, not the window: in the
+		// staff booking form it sits in a narrow card beside the summary.
+		<div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10.5rem),1fr))] gap-4">
 			<Field label={ __( 'Arrival', 'radius-hotel-booking' ) } required>
 				<DatePicker
 					min={ first }

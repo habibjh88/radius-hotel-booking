@@ -24,6 +24,7 @@ import {
 import { formatDate, siteToday } from '@/lib/format';
 import { describeWindow, halfHourOptions, minutesOf } from '@/lib/stayWindow';
 import { useQuote } from '../api';
+import { NumberStepper } from '@/components/ui/number-stepper';
 
 /**
  * @param {Object}   props       Props.
@@ -174,10 +175,8 @@ export default function PriceSimulator( { type, rates, dirty } ) {
 						? field(
 								'rtbp-sim-units',
 								__( 'Nights or days', 'radius-hotel-booking' ),
-								<Input
+								<NumberStepper
 									id="rtbp-sim-units"
-									type="number"
-									inputMode="numeric"
 									min={ 1 }
 									max={ 365 }
 									value={ values.units }
