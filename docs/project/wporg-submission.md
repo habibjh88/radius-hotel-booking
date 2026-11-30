@@ -20,11 +20,12 @@ the owner's choice first.
   and after (never hide for review and restore later). New Settings → Display
   → "Show Pro features" (default on) hides every lock and badge; readme says so.
   If the reviewer still objects, change it in their thread and keep it.
-- [ ] **Region-specific field in Free: CNPS number** (Côte d'Ivoire social
-  security) in `CoreSettings.php:139`, the invoice template and
-  `DocumentService` / `InvoiceService`. Replace it with a generic
-  "Registration numbers" field (label + value) and let the TATA add-on label it
-  CNPS. Also re-word the XOF-only code comments to be generic.
+- [x] **CNPS field** (checked 2026-11-30): not an issue. Everything Free shows
+  is generic ("Social security number", "Social security no. %s"); the TATA
+  add-on relabels it "CNPS" (`CnpsLabels`). Only the internal keys
+  (`cnpsNumber`, `cnps_number`) carry the name; renaming them would need a
+  data migration on every site and Pro template changes for no visible gain,
+  so they stay. XOF appears only as an example in code comments.
 - [ ] **Changelog for a first release.** The `1.0.0.1 ( UNRELEASE )` block is
   internal history (removed Docker env, PHPUnit…). For the first submission:
   one `= 1.0.0 =` block, "Initial release." **[Decide]** the version (1.0.0)
