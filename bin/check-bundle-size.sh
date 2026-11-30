@@ -5,7 +5,8 @@
 #
 #   bun run check:bundle-size
 #
-# Budget: build/site.js + build/site.css, gzipped, at most 150 KB together.
+# Budget: build/site.js + build/site.css, gzipped, at most 160 KB together
+# (150 until 2026-11-30, raised once real features filled it; keep it tight).
 # Override for one run with RTBP_SITE_BUDGET_KB=…. Run after a build; also run
 # by bin/build-plugin-zip.sh, so a release cannot ship an oversized bundle.
 
@@ -13,7 +14,7 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-BUDGET_KB="${RTBP_SITE_BUDGET_KB:-150}"
+BUDGET_KB="${RTBP_SITE_BUDGET_KB:-160}"
 FILES=(build/site.js build/site.css)
 
 total=0

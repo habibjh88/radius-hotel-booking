@@ -56,6 +56,15 @@ plugin keeps them. To erase everything when the plugin is deleted, add
 Radius Hotel Booking Pro adds features for larger teams, such as the activity
 log. This plugin is fully usable without it.
 
+Administrators see Pro's pages, settings and actions marked with a PRO badge.
+To hide them all, turn off Settings → Display → "Show Pro features".
+
+= Source code and build =
+
+The JavaScript and CSS in `build/` are compiled. Their full source is in the
+`src/` folder, with `package.json` and the build configuration. To rebuild:
+`bun install && bun run build` (or `npm install && npm run build`).
+
 == Installation ==
 
 1. In wp-admin, go to Plugins → Add New and search for "Radius Hotel Booking",
@@ -521,6 +530,8 @@ Express booking: a filter lets a site greet phone-recognised guests by full name
 Dashboard: the logo and hotel name in the sidebar now open the Dashboard.
 Focus outlines on links, buttons and fields now use the brand colour, not blue.
 Sidebar: after a reload, the menu scrolls so the open page stays visible.
+Fixed: booking form vanished when GTranslate or Google Translate translated the page.
+New Settings → Display → "Show Pro features" hides every PRO badge and locked Pro item.
 
 = 1.0.0 =
 Initial release.

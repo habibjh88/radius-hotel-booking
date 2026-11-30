@@ -10,6 +10,7 @@ payroll. It has 18 modules, the ones the client signed off in `requiremetnt/clie
 | Read | When |
 |---|---|
 | [`project/roadmap.md`](project/roadmap.md) | The build order and the **tracker**. What is done and what is next |
+| [`project/wporg-submission.md`](project/wporg-submission.md) | The **wordpress.org submission** to-do list: blockers, checks, listing, submit |
 | [`project/booking-engine.md`](project/booking-engine.md) | **The core.** How time-based room booking works: rate plans, stay windows, overlap, holds, locking, pricing |
 | [`project/architecture.md`](project/architecture.md) | Layers, code layout, request lifecycle, the whole data model, hooks, performance, security |
 | [`project/design-system.md`](project/design-system.md) | UI decisions: shell, tokens, status colours, composites, screen patterns |

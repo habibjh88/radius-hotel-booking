@@ -143,7 +143,11 @@ export default function ExpressCheckout( {
 
 	return createPortal(
 		// Utilities are scoped *under* .rtbp-root, so the overlay is its child.
-		<div className="rtbp-root" data-rtbp-nested-dialog>
+		<div
+			className="rtbp-root notranslate"
+			translate="no"
+			data-rtbp-nested-dialog
+		>
 			<div
 				className="fixed inset-0 z-[100020] flex items-end justify-center bg-black/60 duration-200 animate-in fade-in-0 motion-reduce:animate-none sm:items-center sm:p-6"
 				onMouseDown={ ( event ) => {

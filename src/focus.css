@@ -1,29 +1,13 @@
 /*
  * Focus outlines in the hotel's primary colour, not wp-admin's or a theme's blue.
  *
- * wp-admin draws `box-shadow: 0 0 0 2px #2271b1` on every focused link and
- * colours focused fields' borders. These rules out-rank those selectors inside
+ * wp-admin draws `box-shadow: 0 0 0 2px #2271b1` on every focused link (fields:
+ * see index.css, admin only). These rules out-rank those selectors inside
  * `.rtbp-root`; a component's own `focus:` / `focus-visible:ring` utilities are
  * more specific still, so they keep winning.
  */
-.rtbp-root {
-	--wp-admin-theme-color: var(--ring);
-}
-
 .rtbp-root :where(a, [role='button'], summary):focus {
 	box-shadow: 0 0 0 2px var(--ring);
-	outline: 2px solid transparent;
-}
-
-/*
- * Same weight as wp-admin's `input[type='text']:focus`; this sheet loads after
- * wp-admin's, so it wins the tie. Ring utilities on a field still win.
- */
-.rtbp-root input:focus,
-.rtbp-root select:focus,
-.rtbp-root textarea:focus {
-	border-color: var(--ring);
-	box-shadow: 0 0 0 1px var(--ring);
 	outline: 2px solid transparent;
 }
 

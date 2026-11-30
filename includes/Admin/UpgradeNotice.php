@@ -73,21 +73,27 @@ final class UpgradeNotice {
 	/**
 	 * Data for the Settings screen.
 	 *
-	 * `locked`: Pro is not active and the user is an administrator, so the
-	 * dashboard lists Pro's pages and Settings tabs with a lock and a PRO badge
-	 * (names and descriptions only; no Pro code ships here).
+	 * `locked`: Pro is not active, the user is an administrator and Settings →
+	 * Display → "Show Pro features" is on, so the dashboard lists Pro's pages,
+	 * Settings tabs and actions with a lock and a PRO badge (names and
+	 * descriptions only; no Pro code ships here).
+	 *
+	 * `teasers`: that setting's value, so the Settings screen can tell when a
+	 * save changed it.
 	 *
 	 * `carryover`: blocks and date prices / closures made with Pro that the
 	 * engine still applies (counted only for the locked pages).
 	 *
-	 * @return array{show:bool,url:string,locked:bool,carryover:array{blocks:int,dates:int}}
+	 * @return array{show:bool,url:string,locked:bool,teasers:bool,carryover:array{blocks:int,dates:int}}
 	 */
 	public static function params(): array {
-		$locked = ! rtbp_addon_active() && current_user_can( 'manage_options' );
+		$teasers = (bool) rtbp_setting( 'display', 'showProFeatures' );
+		$locked  = $teasers && ! rtbp_addon_active() && current_user_can( 'manage_options' );
 		return array(
 			'show'      => self::should_show(),
 			'url'       => esc_url_raw( self::url(), array( 'https', 'http' ) ),
 			'locked'    => $locked,
+			'teasers'   => $teasers,
 			'carryover' => $locked ? self::carryover() : array(
 				'blocks' => 0,
 				'dates'  => 0,

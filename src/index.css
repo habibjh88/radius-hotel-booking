@@ -26,6 +26,24 @@
 }
 
 /* wp-admin resets so the app can own the full page. */
+/* WordPress components inside the app take the brand colour (focus rings too). */
+.rtbp-root {
+	--wp-admin-theme-color: var(--ring);
+}
+
+/*
+ * Fields: wp-admin colours their focus border and shadow blue. Same weight as
+ * its `input[type='text']:focus`; this sheet loads after wp-admin's, so it wins.
+ * Ring utilities on a field are more specific and still win.
+ */
+.rtbp-root input:focus,
+.rtbp-root select:focus,
+.rtbp-root textarea:focus {
+	border-color: var(--ring);
+	box-shadow: 0 0 0 1px var(--ring);
+	outline: 2px solid transparent;
+}
+
 /* Horizontal scrollers that are swiped, not dragged (filter tabs): no bar. */
 .rtbp-root .rtbp-no-scrollbar {
 	scrollbar-width: none;

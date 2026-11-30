@@ -12,7 +12,7 @@ const TooltipTrigger = TooltipPrimitive.Trigger;
 const TooltipContent = React.forwardRef(
 	( { className, sideOffset = 4, ...props }, ref ) => (
 		<TooltipPrimitive.Portal>
-			<div className="rtbp-root">
+			<div className="rtbp-root notranslate" translate="no">
 				<TooltipPrimitive.Content
 					ref={ ref }
 					sideOffset={ sideOffset }

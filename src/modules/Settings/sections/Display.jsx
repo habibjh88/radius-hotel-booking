@@ -1,12 +1,13 @@
 /**
- * Settings → Display: the brand colour and the room type page's width.
+ * Settings → Display: the brand colour, the room type page's width and, while
+ * Pro is not active, whether Pro's features are listed with a PRO badge.
  */
 import { __ } from '@wordpress/i18n';
 
 import { Field } from '@/components/common/Form';
 import SettingsSection from '@/components/common/SettingsSection';
 import BrandColorField from '../BrandColorField';
-import { NumberInput } from './fields';
+import { NumberInput, ToggleRow } from './fields';
 
 /**
  * @param {Object}   props          Props.
@@ -58,6 +59,30 @@ export default function Display( { value, setField, errors, schema } ) {
 					/>
 				</Field>
 			</SettingsSection>
+			{ /* With Pro active there is nothing to list. */ }
+			{ ! window.radius_hotel_booking_param?.is_addon ? (
+				<SettingsSection
+					title={ __( 'Pro features', 'radius-hotel-booking' ) }
+					description={ __(
+						'What the Pro version adds, shown to administrators only.',
+						'radius-hotel-booking'
+					) }
+				>
+					<ToggleRow
+						label={ __(
+							'Show Pro features',
+							'radius-hotel-booking'
+						) }
+						description={ __(
+							'List Pro pages, settings and actions with a PRO badge. Turn off to hide them all.',
+							'radius-hotel-booking'
+						) }
+						checked={ value.showProFeatures }
+						onChange={ setField( 'showProFeatures' ) }
+						error={ errors.showProFeatures }
+					/>
+				</SettingsSection>
+			) : null }
 		</>
 	);
 }

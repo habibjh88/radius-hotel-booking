@@ -30,6 +30,18 @@
             ],
             "px": [
                 "px"
+            ],
+            "Pro features": [
+                "Fonctionnalit\u00e9s Pro"
+            ],
+            "What the Pro version adds, shown to administrators only.": [
+                "Ce qu'ajoute la version Pro, visible uniquement par les administrateurs."
+            ],
+            "Show Pro features": [
+                "Afficher les fonctionnalit\u00e9s Pro"
+            ],
+            "List Pro pages, settings and actions with a PRO badge. Turn off to hide them all.": [
+                "Liste les pages, r\u00e9glages et actions Pro avec un badge PRO. D\u00e9sactivez pour tout masquer."
             ]
         }
     }

@@ -29,7 +29,7 @@ restaurant shop.
 | — | Room choice by the guest: a setting (`guestPicksRoom`, default **on** as in the legacy system). When off, the system assigns the lowest `number_sort` free room | T2 |
 | 4.7 | Kept out of the shop: nothing to do by construction (ADR-001); verify there is no product, feed or search leak | T4 |
 | 4.8, 4.9 | Same-day cut-off and the booking window enforced on the server (and reflected in the date picker) | T2 |
-| 4.10 | Mobile-first: a stepper on small screens (Dates → Rate → Room → Details → Review), sticky summary + CTA, tap targets ≥ 44 px, fast on 3G (the site bundle stays under 150 KB gzip for this route) | T2, T4 |
+| 4.10 | Mobile-first: a stepper on small screens (Dates → Rate → Room → Details → Review), sticky summary + CTA, tap targets ≥ 44 px, fast on 3G (the site bundle stays under 160 KB gzip for this route; 150 until 2026-11-30) | T2, T4 |
 | — | Confirmation page `/booking/confirmation/{public_token}`: reference, lines, total, instructions, deadline countdown, invoice download | T3 |
 | — | Returning guests are **not** looked up publicly (the legacy PII leak). A guest simply types their details; the server matches `phone_e164` to the existing guest record silently | T2 |
 | — | Banned guests: the server refuses with a generic message and the attempt is logged | T2 |

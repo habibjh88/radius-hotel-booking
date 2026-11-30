@@ -28,7 +28,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 const DialogContent = React.forwardRef(
 	( { className, children, ...props }, ref ) => (
 		<DialogPortal>
-			<div className="rtbp-root">
+			<div className="rtbp-root notranslate" translate="no">
 				<DialogOverlay />
 				<DialogPrimitive.Content
 					ref={ ref }

@@ -12,7 +12,7 @@ const PopoverAnchor = PopoverPrimitive.Anchor;
 const PopoverContent = React.forwardRef(
 	( { className, align = 'center', sideOffset = 4, ...props }, ref ) => (
 		<PopoverPrimitive.Portal>
-			<div className="rtbp-root">
+			<div className="rtbp-root notranslate" translate="no">
 				<PopoverPrimitive.Content
 					ref={ ref }
 					align={ align }

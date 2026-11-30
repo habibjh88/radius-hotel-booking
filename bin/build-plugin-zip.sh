@@ -22,6 +22,13 @@ COLOR_RESET='\033[0m'
 status () { echo -e "\n${BLUE_BOLD}$1${COLOR_RESET}\n"; }
 success () { echo -e "\n${GREEN_BOLD}$1${COLOR_RESET}\n"; }
 
+# Stage and zip inside dist/ (git-ignored) so the plugin root stays clean.
+DIST="dist"
+
+# Remove the last zip first: if a check below fails, no stale zip is left that
+# looks like a fresh build and gets uploaded by mistake.
+rm -rf "$DIST/$SLUG" "$DIST/$SLUG.zip"
+
 status "Checking for WooCommerce dependencies…"
 bash ./bin/check-woocommerce-free.sh
 
@@ -39,14 +46,22 @@ bash ./bin/check-bundle-size.sh
 find build -name "*.map" -type f -delete
 
 status "Creating archive…"
-# Stage and zip inside dist/ (git-ignored) so the plugin root stays clean.
-DIST="dist"
 mkdir -p "$DIST"
-rm -rf "$DIST/$SLUG" "$DIST/$SLUG.zip"
 STAGE="$DIST/$SLUG"
 mkdir "$STAGE"
 
-cp "$SLUG.php" uninstall.php readme.txt README.md composer.json "$STAGE/"
+# README.md is the developer guide (it names the client and the add-ons); the
+# Plugin Directory reads readme.txt only.
+cp "$SLUG.php" uninstall.php readme.txt LICENSE.txt composer.json "$STAGE/"
+
+# Human-readable source of build/ (Plugin Directory guideline 4): the React
+# source and everything needed to rebuild it with `bun install && bun run build`
+# (or npm). readme.txt → "Source code and build" says so.
+cp -r src "$STAGE/"
+cp package.json bun.lock webpack.config.js tailwind.config.js tailwind.site.config.js postcss.config.js jsconfig.json "$STAGE/"
+# postcss.config.js loads this plugin; the other bin/ scripts are dev tools.
+mkdir -p "$STAGE/bin"
+cp bin/postcss-theme-proof-colors.js "$STAGE/bin/"
 cp -r includes languages views build templates vendor "$STAGE/"
 [ -d assets ] && cp -r assets "$STAGE/"
 

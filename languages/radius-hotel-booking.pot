@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T09:20:52+00:00\n"
+"POT-Creation-Date: 2026-11-30T12:03:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: radius-hotel-booking\n"
@@ -866,7 +866,7 @@ msgstr ""
 
 #: includes/ActivityLog/ActionCatalog.php:239
 #: src/admin/routes.js:294
-#: src/modules/Settings/sections/index.js:226
+#: src/modules/Settings/sections/index.js:238
 msgid "Permissions"
 msgstr ""
 
@@ -895,7 +895,7 @@ msgstr ""
 msgid "Choose the time zone"
 msgstr ""
 
-#: includes/Admin/UpgradeNotice.php:128
+#: includes/Admin/UpgradeNotice.php:134
 #: src/modules/Settings/UpgradeNotice.jsx:45
 #: src/modules/Settings/UpgradeNotice.jsx:68
 msgid "Upgrade"
@@ -3593,7 +3593,7 @@ msgstr ""
 #: templates/booking/room-type.php:141
 #: src/admin/routes.js:217
 #: src/admin/routes.js:237
-#: src/components/booking/RoomDetailsDialog.jsx:299
+#: src/components/booking/RoomDetailsDialog.jsx:303
 #: src/modules/ContentTranslations/index.jsx:88
 #: src/modules/Rooms/Amenities.jsx:379
 #: src/modules/Rooms/components/RoomTypeForm.jsx:449
@@ -3995,9 +3995,9 @@ msgid "Between 0 and 20 children."
 msgstr ""
 
 #: includes/Services/Inventory/RoomTypeService.php:371
-#: includes/Settings/CoreSettings.php:445
-#: includes/Settings/CoreSettings.php:466
-#: includes/Settings/CoreSettings.php:502
+#: includes/Settings/CoreSettings.php:450
+#: includes/Settings/CoreSettings.php:471
+#: includes/Settings/CoreSettings.php:507
 #: includes/Settings/PaymentSettings.php:163
 #: includes/Settings/PhoneSettings.php:105
 #: includes/Settings/PhoneSettings.php:126
@@ -4651,7 +4651,7 @@ msgid "Use up to 12 letters, digits and - / _ . only."
 msgstr ""
 
 #. translators: %d: the maximum number of characters.
-#: includes/Settings/CoreSettings.php:508
+#: includes/Settings/CoreSettings.php:513
 #: includes/Settings/SettingsValidator.php:225
 #, php-format
 msgid "Use %d characters or fewer."
@@ -5415,8 +5415,8 @@ msgstr ""
 #: src/components/booking/AccountBar.jsx:283
 #: src/components/booking/AccountBar.jsx:460
 #: src/components/booking/SignInDialog.jsx:329
-#: src/components/booking/SignInDialog.jsx:813
-#: src/components/booking/SignInDialog.jsx:870
+#: src/components/booking/SignInDialog.jsx:817
+#: src/components/booking/SignInDialog.jsx:874
 #: src/modules/Settings/sections/Accounts.jsx:78
 msgid "Sign in"
 msgstr ""
@@ -6269,7 +6269,7 @@ msgstr ""
 
 #: src/components/booking/AccountBar.jsx:272
 #: src/components/booking/AccountBar.jsx:373
-#: src/components/booking/ExpressCheckout.jsx:167
+#: src/components/booking/ExpressCheckout.jsx:171
 #: src/modules/Settings/sections/Accounts.jsx:58
 #: src/modules/Settings/sections/Accounts.jsx:118
 msgid "Express booking"
@@ -6278,9 +6278,9 @@ msgstr ""
 #: src/components/booking/AccountBar.jsx:295
 #: src/components/booking/AccountBar.jsx:471
 #: src/components/booking/AccountBar.jsx:477
-#: src/components/booking/SignInDialog.jsx:817
-#: src/components/booking/SignInDialog.jsx:891
-#: src/components/booking/SignInDialog.jsx:912
+#: src/components/booking/SignInDialog.jsx:821
+#: src/components/booking/SignInDialog.jsx:895
+#: src/components/booking/SignInDialog.jsx:916
 #: src/modules/Settings/sections/Accounts.jsx:88
 msgid "Create an account"
 msgstr ""
@@ -6566,8 +6566,8 @@ msgstr ""
 
 #: src/components/booking/ExpressCheckout.jsx:137
 #: src/components/booking/GuestParts.jsx:428
-#: src/components/booking/RateDetailsDialog.jsx:105
-#: src/components/booking/RoomDetailsDialog.jsx:260
+#: src/components/booking/RateDetailsDialog.jsx:109
+#: src/components/booking/RoomDetailsDialog.jsx:264
 #: src/components/booking/SignInDialog.jsx:629
 #: src/components/layout/AppShell.jsx:182
 #: src/components/ui/dialog.jsx:45
@@ -6575,49 +6575,49 @@ msgstr ""
 #: src/gallery/Viewer.jsx:65
 #: src/modules/Settings/sections/RenumberBookings.jsx:188
 #: src/site/App.jsx:67
-#: src/site/BookingModal.jsx:148
+#: src/site/BookingModal.jsx:151
 msgid "Close"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:179
+#: src/components/booking/ExpressCheckout.jsx:183
 msgid "Enter your phone number so we can recognise you and speed up your booking."
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:186
+#: src/components/booking/ExpressCheckout.jsx:190
 #: src/modules/Settings/sections/Accounts.jsx:233
 msgid "Phone number"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:206
+#: src/components/booking/ExpressCheckout.jsx:210
 #: src/components/booking/GuestBookingSteps.jsx:689
 #: src/modules/Rooms/components/MoveRoomDialog.jsx:254
 msgid "Continue"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:213
+#: src/components/booking/ExpressCheckout.jsx:217
 msgid "Fill in my details myself"
 msgstr ""
 
 #. translators: 1: e-mail or SMS, 2: where it went, e.g. "a•••@gmail.com".
-#: src/components/booking/ExpressCheckout.jsx:228
+#: src/components/booking/ExpressCheckout.jsx:232
 #, js-format
 msgid "Welcome back! We sent a 6-digit code by %1$s to %2$s. Enter it to fill in your details."
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:238
+#: src/components/booking/ExpressCheckout.jsx:242
 #: src/modules/Settings/sections/Phone.jsx:133
 msgid "Code"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:266
+#: src/components/booking/ExpressCheckout.jsx:270
 msgid "Fill in my details"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:278
+#: src/components/booking/ExpressCheckout.jsx:282
 msgid "Send a new code"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:291
+#: src/components/booking/ExpressCheckout.jsx:295
 msgid "Use another number"
 msgstr ""
 
@@ -7240,12 +7240,12 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: src/components/booking/RateDetailsDialog.jsx:133
+#: src/components/booking/RateDetailsDialog.jsx:137
 #: src/modules/RatePlans/components/RatePlanSheet.jsx:498
 msgid "Check-in & check-out"
 msgstr ""
 
-#: src/components/booking/RateDetailsDialog.jsx:150
+#: src/components/booking/RateDetailsDialog.jsx:154
 #: src/modules/RatePlans/components/RatePlanSheet.jsx:470
 msgid "Policy"
 msgstr ""
@@ -7380,7 +7380,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/booking/RoomCardParts.jsx:495
-#: src/components/booking/RoomDetailsDialog.jsx:332
+#: src/components/booking/RoomDetailsDialog.jsx:336
 #: src/modules/Settings/sections/Website.jsx:558
 msgid "(opens in a new tab)"
 msgstr ""
@@ -7401,7 +7401,7 @@ msgstr ""
 msgid "%1$d / %2$d"
 msgstr ""
 
-#: src/components/booking/RoomDetailsDialog.jsx:327
+#: src/components/booking/RoomDetailsDialog.jsx:331
 msgid "See the full room page"
 msgstr ""
 
@@ -7625,7 +7625,7 @@ msgid "Signing in…"
 msgstr ""
 
 #: src/components/booking/SignInDialog.jsx:505
-#: src/components/booking/SignInDialog.jsx:782
+#: src/components/booking/SignInDialog.jsx:786
 msgid "Sign in to your account"
 msgstr ""
 
@@ -7647,28 +7647,28 @@ msgstr ""
 msgid "Creating your account…"
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:778
+#: src/components/booking/SignInDialog.jsx:782
 msgid "Create your account"
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:792
+#: src/components/booking/SignInDialog.jsx:796
 msgid "Book faster next time: your details are filled in for you. You stay on this page."
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:796
+#: src/components/booking/SignInDialog.jsx:800
 msgid "Your details are filled in for you, and you stay on this page."
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:805
+#: src/components/booking/SignInDialog.jsx:809
 msgid "Your account"
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:858
+#: src/components/booking/SignInDialog.jsx:862
 msgid "Already have an account?"
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:879
-#: src/components/booking/SignInDialog.jsx:902
+#: src/components/booking/SignInDialog.jsx:883
+#: src/components/booking/SignInDialog.jsx:906
 msgid "New here?"
 msgstr ""
 
@@ -7779,7 +7779,7 @@ msgid "Translation into %s. Left empty, guests see the original text."
 msgstr ""
 
 #: src/components/common/DataTable.jsx:103
-#: src/components/layout/Sidebar.jsx:357
+#: src/components/layout/Sidebar.jsx:380
 #: src/components/layout/Topbar.jsx:98
 msgid "Search…"
 msgstr ""
@@ -8342,7 +8342,7 @@ msgid "Menu"
 msgstr ""
 
 #: src/components/layout/AppShell.jsx:121
-#: src/components/layout/Sidebar.jsx:338
+#: src/components/layout/Sidebar.jsx:361
 msgid "Close menu"
 msgstr ""
 
@@ -8468,15 +8468,15 @@ msgstr ""
 msgid "Manage your hotel"
 msgstr ""
 
-#: src/components/layout/Sidebar.jsx:326
+#: src/components/layout/Sidebar.jsx:349
 msgid "Hotel navigation"
 msgstr ""
 
-#: src/components/layout/Sidebar.jsx:368
+#: src/components/layout/Sidebar.jsx:391
 msgid "Expand menu"
 msgstr ""
 
-#: src/components/layout/Sidebar.jsx:369
+#: src/components/layout/Sidebar.jsx:392
 msgid "Collapse menu"
 msgstr ""
 
@@ -12098,32 +12098,48 @@ msgstr ""
 msgid "Example: %s"
 msgstr ""
 
-#: src/modules/Settings/sections/Display.jsx:23
+#: src/modules/Settings/sections/Display.jsx:24
 msgid "Appearance"
 msgstr ""
 
-#: src/modules/Settings/sections/Display.jsx:24
+#: src/modules/Settings/sections/Display.jsx:25
 msgid "How the dashboard and the booking pages look."
 msgstr ""
 
-#: src/modules/Settings/sections/Display.jsx:39
+#: src/modules/Settings/sections/Display.jsx:40
 msgid "Room type page"
 msgstr ""
 
-#: src/modules/Settings/sections/Display.jsx:40
+#: src/modules/Settings/sections/Display.jsx:41
 msgid "The page each room type gets on the website (/rooms/…)."
 msgstr ""
 
-#: src/modules/Settings/sections/Display.jsx:46
+#: src/modules/Settings/sections/Display.jsx:47
 msgid "Content width"
 msgstr ""
 
-#: src/modules/Settings/sections/Display.jsx:47
+#: src/modules/Settings/sections/Display.jsx:48
 msgid "The widest the page content grows. Your theme may still keep it narrower."
 msgstr ""
 
-#: src/modules/Settings/sections/Display.jsx:56
+#: src/modules/Settings/sections/Display.jsx:57
 msgid "px"
+msgstr ""
+
+#: src/modules/Settings/sections/Display.jsx:65
+msgid "Pro features"
+msgstr ""
+
+#: src/modules/Settings/sections/Display.jsx:66
+msgid "What the Pro version adds, shown to administrators only."
+msgstr ""
+
+#: src/modules/Settings/sections/Display.jsx:72
+msgid "Show Pro features"
+msgstr ""
+
+#: src/modules/Settings/sections/Display.jsx:76
+msgid "List Pro pages, settings and actions with a PRO badge. Turn off to hide them all."
 msgstr ""
 
 #: src/modules/Settings/sections/Email.jsx:29
@@ -12485,15 +12501,15 @@ msgstr ""
 msgid "Brand colour of the dashboard and booking pages"
 msgstr ""
 
-#: src/modules/Settings/sections/index.js:215
+#: src/modules/Settings/sections/index.js:227
 msgid "Import / Export"
 msgstr ""
 
-#: src/modules/Settings/sections/index.js:216
+#: src/modules/Settings/sections/index.js:228
 msgid "Save your settings to a file, or load them from one"
 msgstr ""
 
-#: src/modules/Settings/sections/index.js:227
+#: src/modules/Settings/sections/index.js:239
 msgid "What each staff role may open and do"
 msgstr ""
 
@@ -13293,7 +13309,7 @@ msgstr ""
 msgid "Paste a shortcode into a Shortcode block, the classic editor or an Elementor Shortcode widget. Each one shows the same thing wherever it is placed."
 msgstr ""
 
-#: src/site/BookingModal.jsx:131
-#: src/site/BookingModal.jsx:139
+#: src/site/BookingModal.jsx:134
+#: src/site/BookingModal.jsx:142
 msgid "Book your stay"
 msgstr ""

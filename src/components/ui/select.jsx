@@ -65,7 +65,7 @@ SelectScrollDownButton.displayName =
 const SelectContent = React.forwardRef(
 	( { className, children, position = 'popper', ...props }, ref ) => (
 		<SelectPrimitive.Portal>
-			<div className="rtbp-root">
+			<div className="rtbp-root notranslate" translate="no">
 				<SelectPrimitive.Content
 					ref={ ref }
 					className={ cn(

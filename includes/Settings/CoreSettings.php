@@ -347,6 +347,11 @@ final class CoreSettings {
 				'min'     => 600,
 				'max'     => 2560,
 			),
+			// While Pro is not active: list Pro's pages, tabs and actions with a PRO badge.
+			'showProFeatures' => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
 		);
 	}
 

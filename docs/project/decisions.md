@@ -258,6 +258,16 @@ The free plugin must pass the Plugin Directory guidelines and Plugin Check (`wp 
   one shows what it does and a "Get Pro" link (`src/admin/proCatalog.js`, flag
   `upgrade.locked`). Only names and descriptions ship, never Pro code, and nothing appears
   inside working screens. Keep this list in step with Pro's routes and tabs.
+- **Amended 2026-11-30 (owner's decision, wordpress.org submission):** locked Pro **actions**
+  may also appear inside working screens, as menu items with a PRO badge (the booking list's
+  and booking page's room actions), never covering or blocking free work. Every lock and badge
+  hides when Settings → Display → **Show Pro features** (`display.showProFeatures`, default on)
+  is off: `UpgradeNotice::params()` folds it into `upgrade.locked`. One build for review and
+  after approval: nothing is hidden for the review and restored later (the guidelines apply to
+  every update).
+- **Source shipped (2026-11-30):** the zip carries `src/`, `package.json`, `bun.lock` and the
+  build configs (guideline 4, human-readable code); `readme.txt` → "Source code and build".
+  `README.md` (the developer guide, which names the client) is not shipped.
 - **No external calls without consent.** No CDN assets, no remote fonts, no tracking. The
   licence and update checks live in Pro only.
 - Everything GPL-compatible. Third-party libraries are vendored with their licences and prefixed

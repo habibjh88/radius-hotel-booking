@@ -53,7 +53,7 @@ DropdownMenuSubContent.displayName =
 const DropdownMenuContent = React.forwardRef(
 	( { className, sideOffset = 4, ...props }, ref ) => (
 		<DropdownMenuPrimitive.Portal>
-			<div className="rtbp-root">
+			<div className="rtbp-root notranslate" translate="no">
 				<DropdownMenuPrimitive.Content
 					ref={ ref }
 					sideOffset={ sideOffset }

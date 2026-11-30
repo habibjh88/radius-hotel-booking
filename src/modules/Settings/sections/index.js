@@ -206,6 +206,21 @@ export default function coreSections() {
 			),
 			icon: Palette,
 			Component: lazy( () => import( './Display' ) ),
+			// "Show Pro features" changes the sidebar, Settings tabs and menus,
+			// which read it once at load: reload when a save changed it.
+			onSaved: ( display ) => {
+				const upgrade = window.radius_hotel_booking_param?.upgrade;
+				if (
+					upgrade &&
+					typeof display?.showProFeatures === 'boolean' &&
+					display.showProFeatures !== upgrade.teasers
+				) {
+					// After React has stored the save: until then the
+					// unsaved-changes guard still sees the tab dirty and the
+					// browser cancels the reload.
+					window.setTimeout( () => window.location.reload(), 150 );
+				}
+			},
 		},
 		{
 			// A tool, not a settings section: listed after every settings tab
