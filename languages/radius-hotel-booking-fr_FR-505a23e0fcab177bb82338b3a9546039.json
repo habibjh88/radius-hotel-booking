@@ -16,23 +16,23 @@
             "Guest added.": [
                 "Client ajout\u00e9."
             ],
-            "Phone": [
-                "T\u00e9l\u00e9phone"
-            ],
-            "%1$s \u00b7 %2$s": [
-                "%1$s \u00b7 %2$s"
-            ],
             "First name": [
                 "Pr\u00e9nom"
             ],
             "Last name": [
                 "Nom"
             ],
+            "Phone": [
+                "T\u00e9l\u00e9phone"
+            ],
             "Identity document": [
                 "Pi\u00e8ce d'identit\u00e9"
             ],
             "Document number": [
                 "Num\u00e9ro du document"
+            ],
+            "%1$s \u00b7 %2$s": [
+                "%1$s \u00b7 %2$s"
             ],
             "Cancel": [
                 "Annuler"

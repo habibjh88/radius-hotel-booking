@@ -375,6 +375,8 @@ final class RadiusHotelBooking {
 		RadiusTheme\RadiusHotelBooking\Controllers\PublicBookingController::init();
 		// Guests sign in with their phone number written any way (Settings → Guest accounts).
 		RadiusTheme\RadiusHotelBooking\Frontend\GuestAccount::init();
+		// Guests in Tools → Export / Erase Personal Data, and the privacy policy guide.
+		RadiusTheme\RadiusHotelBooking\Privacy\GuestPrivacy::init();
 		// The public embeds: search bar (and, later in M04, the booking flow) as shortcode, block and Elementor widget.
 		RadiusTheme\RadiusHotelBooking\Frontend\Embeds::init();
 		// A page per room type at /rooms/{slug} (M04).

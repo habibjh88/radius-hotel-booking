@@ -19,20 +19,20 @@
             "Phone": [
                 "T\u00e9l\u00e9phone"
             ],
-            "Standing": [
-                "Statut"
+            "E-mail": [
+                "E-mail"
             ],
             "Stays": [
                 "S\u00e9jours"
             ],
-            "Guest": [
-                "Client"
-            ],
-            "E-mail": [
-                "E-mail"
-            ],
             "Last stay": [
                 "Dernier s\u00e9jour"
+            ],
+            "Standing": [
+                "Statut"
+            ],
+            "Guest": [
+                "Client"
             ],
             "Add guest": [
                 "Ajouter un client"

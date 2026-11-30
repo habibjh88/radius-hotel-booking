@@ -16,17 +16,17 @@
             "Payments": [
                 "Paiements"
             ],
+            "Total": [
+                "Total"
+            ],
+            "Paid": [
+                "Pay\u00e9"
+            ],
             "Cancelled": [
                 "Annul\u00e9e"
             ],
             "Tax": [
                 "Taxe"
-            ],
-            "Paid": [
-                "Pay\u00e9"
-            ],
-            "Total": [
-                "Total"
             ],
             "Receipt %s": [
                 "Re\u00e7u %s"

@@ -34,7 +34,7 @@ final class Activity {
 	 * Build and fire an event.
 	 *
 	 * @param string                  $action  Action key (the access key where one exists).
-	 * @param BaseModel|array|null    $subject A model, `[ type, id, label ]`, or null.
+	 * @param BaseModel|array|null    $subject A model, `[ 'type' =>, 'id' =>, 'label' => ]`, or null.
 	 * @param array                   $context `before`, `after`, `description`, `actor` (user id)
 	 *                                         and any extra keys (kept under `meta`).
 	 * @return array The event, as fired (empty when a filter dropped it).

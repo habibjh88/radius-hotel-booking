@@ -25,11 +25,14 @@
             "Display": [
                 "Affichage"
             ],
-            "Reference": [
-                "R\u00e9f\u00e9rence"
-            ],
             "E-mail": [
                 "E-mail"
+            ],
+            "Invoices": [
+                "Factures"
+            ],
+            "Reference": [
+                "R\u00e9f\u00e9rence"
             ],
             "Notifications": [
                 "Notifications"
@@ -63,9 +66,6 @@
             ],
             "How guests can pay, with the instructions they receive": [
                 "Comment les clients peuvent payer, avec les instructions qu\u2019ils re\u00e7oivent"
-            ],
-            "Invoices": [
-                "Factures"
             ],
             "Invoice numbers, tax and the footer text": [
                 "Num\u00e9ros de facture, taxe et texte de pied de page"

@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: radius-hotel-booking\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/radius-hotel-"
 "booking\n"
-"POT-Creation-Date: 2026-11-30T12:03:57+00:00\n"
+"POT-Creation-Date: 2026-11-30T12:20:59+00:00\n"
 "PO-Revision-Date: 2026-11-29 07:57+0000\n"
 "Last-Translator: Habib Jewel\n"
 "Language-Team: French (France)\n"
@@ -20,6 +20,7 @@ msgstr ""
 #: radius-hotel-booking.php includes/Admin/Menu.php:50
 #: includes/Admin/Menu.php:51 includes/Blocks/BlockManager.php:46
 #: includes/Elementor/ElementorManager.php:41
+#: includes/Privacy/GuestPrivacy.php:291
 msgid "Radius Hotel Booking"
 msgstr "Radius Hotel Booking"
 
@@ -102,7 +103,7 @@ msgstr "Réglages et accès"
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
-#: includes/Access/AccessRegistry.php:212
+#: includes/Access/AccessRegistry.php:212 includes/Privacy/GuestPrivacy.php:141
 #: includes/Services/Reports/ReportService.php:317
 #: templates/documents/invoice.php:160 templates/embeds/search.php:50
 #: src/components/booking/RoomPicker.jsx:244
@@ -137,7 +138,7 @@ msgid "Exports"
 msgstr "Exports"
 
 #: includes/Access/AccessRegistry.php:219 includes/Admin/Menu.php:68
-#: radius-hotel-booking.php:435 src/admin/routes.js:334
+#: radius-hotel-booking.php:437 src/admin/routes.js:334
 msgid "Settings"
 msgstr "Réglages"
 
@@ -687,182 +688,186 @@ msgid "Viewed a guest identity document"
 msgstr "A consulté la pièce d'identité d'un client"
 
 #: includes/ActivityLog/ActionCatalog.php:138
+msgid "Erased a guest's personal data"
+msgstr "A effacé les données personnelles d'un client"
+
+#: includes/ActivityLog/ActionCatalog.php:139
 msgid "Exported a report"
 msgstr "A exporté un rapport"
 
-#: includes/ActivityLog/ActionCatalog.php:139
+#: includes/ActivityLog/ActionCatalog.php:140
 msgid "Generated an export file"
 msgstr "A généré un fichier d'export"
 
-#: includes/ActivityLog/ActionCatalog.php:140
+#: includes/ActivityLog/ActionCatalog.php:141
 msgid "Downloaded an export file"
 msgstr "A téléchargé un fichier d'export"
 
-#: includes/ActivityLog/ActionCatalog.php:141
+#: includes/ActivityLog/ActionCatalog.php:142
 msgid "Deleted an export file"
 msgstr "A supprimé un fichier d'export"
 
-#: includes/ActivityLog/ActionCatalog.php:142
+#: includes/ActivityLog/ActionCatalog.php:143
 msgid "Restored bookings from an export file"
 msgstr "A restauré des réservations depuis un fichier d'export"
 
-#: includes/ActivityLog/ActionCatalog.php:143
+#: includes/ActivityLog/ActionCatalog.php:144
 msgid "Added a guest note"
 msgstr "A ajouté une note client"
 
-#: includes/ActivityLog/ActionCatalog.php:144
+#: includes/ActivityLog/ActionCatalog.php:145
 msgid "Edited a guest note"
 msgstr "A modifié une note client"
 
-#: includes/ActivityLog/ActionCatalog.php:145
+#: includes/ActivityLog/ActionCatalog.php:146
 msgid "Removed a guest note"
 msgstr "A supprimé une note client"
 
-#: includes/ActivityLog/ActionCatalog.php:148
+#: includes/ActivityLog/ActionCatalog.php:149
 msgid "Created a booking"
 msgstr "A créé une réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:149
+#: includes/ActivityLog/ActionCatalog.php:150
 msgid "Approved a booking"
 msgstr "A approuvé une réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:150
+#: includes/ActivityLog/ActionCatalog.php:151
 msgid "Declined a booking"
 msgstr "A refusé une réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:151
+#: includes/ActivityLog/ActionCatalog.php:152
 msgid "Cancelled a booking"
 msgstr "A annulé une réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:152
+#: includes/ActivityLog/ActionCatalog.php:153
 msgid "Checked a guest in"
 msgstr "A enregistré l'arrivée d'un client"
 
-#: includes/ActivityLog/ActionCatalog.php:153
+#: includes/ActivityLog/ActionCatalog.php:154
 msgid "Checked a guest out"
 msgstr "A enregistré le départ d'un client"
 
-#: includes/ActivityLog/ActionCatalog.php:154
+#: includes/ActivityLog/ActionCatalog.php:155
 msgid "Marked a no-show"
 msgstr "A marqué un client non présenté"
 
-#: includes/ActivityLog/ActionCatalog.php:155
+#: includes/ActivityLog/ActionCatalog.php:156
 msgid "Moved a guest to another room"
 msgstr "A déplacé un client dans une autre chambre"
 
-#: includes/ActivityLog/ActionCatalog.php:156
+#: includes/ActivityLog/ActionCatalog.php:157
 msgid "Undid a check-in"
 msgstr "A annulé une arrivée"
 
-#: includes/ActivityLog/ActionCatalog.php:157
+#: includes/ActivityLog/ActionCatalog.php:158
 msgid "Extended a stay"
 msgstr "A prolongé un séjour"
 
-#: includes/ActivityLog/ActionCatalog.php:158
+#: includes/ActivityLog/ActionCatalog.php:159
 msgid "Edited a booking"
 msgstr "A modifié une réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:159
+#: includes/ActivityLog/ActionCatalog.php:160
 msgid "Added a room to a booking"
 msgstr "A ajouté une chambre à une réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:160
+#: includes/ActivityLog/ActionCatalog.php:161
 msgid "Changed a room on a booking"
 msgstr "A modifié une chambre d'une réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:161
+#: includes/ActivityLog/ActionCatalog.php:162
 msgid "Removed a room from a booking"
 msgstr "A retiré une chambre d'une réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:162
+#: includes/ActivityLog/ActionCatalog.php:163
 msgid "Added a booking note"
 msgstr "A ajouté une note de réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:163
+#: includes/ActivityLog/ActionCatalog.php:164
 msgid "Edited a booking note"
 msgstr "A modifié une note de réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:164
+#: includes/ActivityLog/ActionCatalog.php:165
 msgid "Removed a booking note"
 msgstr "A supprimé une note de réservation"
 
-#: includes/ActivityLog/ActionCatalog.php:167
+#: includes/ActivityLog/ActionCatalog.php:168
 msgid "Recorded a payment"
 msgstr "A enregistré un paiement"
 
-#: includes/ActivityLog/ActionCatalog.php:168
+#: includes/ActivityLog/ActionCatalog.php:169
 msgid "Changed a payment status"
 msgstr "A modifié le statut d'un paiement"
 
-#: includes/ActivityLog/ActionCatalog.php:169
+#: includes/ActivityLog/ActionCatalog.php:170
 msgid "Voided a payment"
 msgstr "A annulé un paiement"
 
-#: includes/ActivityLog/ActionCatalog.php:170
+#: includes/ActivityLog/ActionCatalog.php:171
 msgid "Changed a discount"
 msgstr "A modifié une remise"
 
-#: includes/ActivityLog/ActionCatalog.php:171
+#: includes/ActivityLog/ActionCatalog.php:172
 msgid "Sent an invoice"
 msgstr "A envoyé une facture"
 
-#: includes/ActivityLog/ActionCatalog.php:172
+#: includes/ActivityLog/ActionCatalog.php:173
 msgid "Regenerated an invoice"
 msgstr "A régénéré une facture"
 
-#: includes/ActivityLog/ActionCatalog.php:173
+#: includes/ActivityLog/ActionCatalog.php:174
 msgid "Put a payment on hold"
 msgstr "A mis un paiement en attente"
 
-#: includes/ActivityLog/ActionCatalog.php:174
+#: includes/ActivityLog/ActionCatalog.php:175
 msgid "Issued an invoice"
 msgstr "A émis une facture"
 
-#: includes/ActivityLog/ActionCatalog.php:175
+#: includes/ActivityLog/ActionCatalog.php:176
 msgid "Revised an invoice"
 msgstr "A révisé une facture"
 
-#: includes/ActivityLog/ActionCatalog.php:176
+#: includes/ActivityLog/ActionCatalog.php:177
 msgid "Sent a receipt"
 msgstr "A envoyé un reçu"
 
-#: includes/ActivityLog/ActionCatalog.php:177
+#: includes/ActivityLog/ActionCatalog.php:178
 msgid "Sent a payment reminder"
 msgstr "A envoyé un rappel de paiement"
 
-#: includes/ActivityLog/ActionCatalog.php:178
+#: includes/ActivityLog/ActionCatalog.php:179
 msgid "Released an unpaid booking"
 msgstr "A libéré une réservation impayée"
 
-#: includes/ActivityLog/ActionCatalog.php:235
+#: includes/ActivityLog/ActionCatalog.php:236
 msgid "Data changes"
 msgstr "Modifications de données"
 
-#: includes/ActivityLog/ActionCatalog.php:236
+#: includes/ActivityLog/ActionCatalog.php:237
 msgid "Page views"
 msgstr "Pages consultées"
 
-#: includes/ActivityLog/ActionCatalog.php:237
+#: includes/ActivityLog/ActionCatalog.php:238
 msgid "Sign-in"
 msgstr "Connexion"
 
-#: includes/ActivityLog/ActionCatalog.php:238
+#: includes/ActivityLog/ActionCatalog.php:239
 #: templates/booking/confirmation.php:145 src/admin/routes.js:181
 #: src/modules/Bookings/components/PaymentsPanel.jsx:375
 #: src/modules/Settings/sections/index.js:114
 msgid "Payments"
 msgstr "Paiements"
 
-#: includes/ActivityLog/ActionCatalog.php:239 src/admin/routes.js:294
-#: src/modules/Settings/sections/index.js:238
+#: includes/ActivityLog/ActionCatalog.php:240 src/admin/routes.js:294
+#: src/modules/Settings/sections/index.js:241
 msgid "Permissions"
 msgstr "Autorisations"
 
-#: includes/ActivityLog/ActionCatalog.php:240
+#: includes/ActivityLog/ActionCatalog.php:241
 msgid "Security"
 msgstr "Sécurité"
 
-#: includes/ActivityLog/ActionCatalog.php:241
+#: includes/ActivityLog/ActionCatalog.php:242
 #: includes/Core/Permissions/Capabilities.php:136 src/admin/routes.js:73
 msgid "System"
 msgstr "Système"
@@ -1878,7 +1883,8 @@ msgstr "Heure"
 msgid "Price"
 msgstr "Prix"
 
-#: includes/Emails/MergeTags.php:41 src/modules/Bookings/index.jsx:419
+#: includes/Emails/MergeTags.php:41 includes/Privacy/GuestPrivacy.php:139
+#: src/modules/Bookings/index.jsx:419
 msgid "Status"
 msgstr "Statut"
 
@@ -2272,6 +2278,244 @@ msgstr "%1$s – %2$s"
 #: includes/Hooks/Common.php:65
 msgid "Radius Hotel Booking Page"
 msgstr "Page Radius Hotel Booking"
+
+#: includes/Privacy/GuestPrivacy.php:61
+msgid "Hotel guest and bookings"
+msgstr "Client de l'hôtel et réservations"
+
+#: includes/Privacy/GuestPrivacy.php:77 includes/Privacy/GuestPrivacy.php:107
+msgid "Hotel guest"
+msgstr "Client de l'hôtel"
+
+#: includes/Privacy/GuestPrivacy.php:111
+msgid "Guest reference"
+msgstr "Référence client"
+
+#: includes/Privacy/GuestPrivacy.php:112
+#: src/components/booking/GuestForm.jsx:388
+#: src/components/booking/GuestStep.jsx:490
+#: src/components/booking/SignInDialog.jsx:511
+#: src/modules/Guests/components/AddGuestDialog.jsx:160
+#: src/modules/Guests/components/EditGuestDialog.jsx:201
+#: src/modules/Settings/sections/Website.jsx:43
+#: src/modules/Settings/sections/Website.jsx:94
+msgid "First name"
+msgstr "Prénom"
+
+#: includes/Privacy/GuestPrivacy.php:113
+#: src/components/booking/GuestForm.jsx:409
+#: src/components/booking/GuestStep.jsx:497
+#: src/components/booking/SignInDialog.jsx:516
+#: src/modules/Guests/components/AddGuestDialog.jsx:165
+#: src/modules/Guests/components/EditGuestDialog.jsx:206
+#: src/modules/Settings/sections/Website.jsx:46
+#: src/modules/Settings/sections/Website.jsx:96
+msgid "Last name"
+msgstr "Nom"
+
+#: includes/Privacy/GuestPrivacy.php:114
+#: includes/Services/Export/GuestExport.php:36
+#: src/components/booking/GuestForm.jsx:433
+#: src/components/booking/GuestStep.jsx:246
+#: src/components/booking/GuestStep.jsx:504
+#: src/components/booking/SignInDialog.jsx:521
+#: src/modules/Guests/components/AddGuestDialog.jsx:170
+#: src/modules/Guests/components/EditGuestDialog.jsx:211
+#: src/modules/Guests/Detail.jsx:268 src/modules/Guests/index.jsx:90
+#: src/modules/Settings/sections/General.jsx:186
+#: src/modules/Settings/sections/Website.jsx:49
+#: src/modules/Settings/sections/Website.jsx:98
+msgid "Phone"
+msgstr "Téléphone"
+
+#: includes/Privacy/GuestPrivacy.php:115
+#: src/components/booking/GuestForm.jsx:451
+#: src/components/booking/GuestStep.jsx:261
+#: src/components/booking/GuestStep.jsx:514
+#: src/components/booking/SignInDialog.jsx:536
+#: src/modules/Guests/components/EditGuestDialog.jsx:216
+#: src/modules/Guests/Detail.jsx:297 src/modules/Guests/index.jsx:96
+#: src/modules/Settings/sections/index.js:192
+#: src/modules/Settings/sections/Website.jsx:57
+#: src/modules/Settings/sections/Website.jsx:100
+msgid "E-mail"
+msgstr "E-mail"
+
+#: includes/Privacy/GuestPrivacy.php:116
+#: src/components/booking/GuestForm.jsx:516
+#: src/components/booking/GuestStep.jsx:273
+#: src/components/booking/GuestStep.jsx:533
+#: src/modules/Guests/components/AddGuestDialog.jsx:187
+#: src/modules/Guests/components/EditGuestDialog.jsx:229
+#: src/modules/Guests/Detail.jsx:325
+#: src/modules/Settings/sections/Website.jsx:65
+#: src/modules/Settings/sections/Website.jsx:106
+msgid "Identity document"
+msgstr "Pièce d'identité"
+
+#: includes/Privacy/GuestPrivacy.php:117
+#: src/components/booking/GuestForm.jsx:545
+#: src/components/booking/GuestStep.jsx:566
+#: src/modules/Guests/components/AddGuestDialog.jsx:236
+#: src/modules/Settings/sections/Website.jsx:114
+#: src/modules/Settings/sections/Website.jsx:116
+msgid "Document number"
+msgstr "Numéro du document"
+
+#: includes/Privacy/GuestPrivacy.php:118
+#: includes/Services/Export/GuestExport.php:42 src/modules/Guests/Detail.jsx:65
+#: src/modules/Guests/index.jsx:113
+msgid "Stays"
+msgstr "Séjours"
+
+#: includes/Privacy/GuestPrivacy.php:119
+#: src/components/booking/GuestStep.jsx:294 src/modules/Guests/index.jsx:119
+msgid "Last stay"
+msgstr "Dernier séjour"
+
+#: includes/Privacy/GuestPrivacy.php:120
+msgid "Guest since"
+msgstr "Client depuis"
+
+#: includes/Privacy/GuestPrivacy.php:134
+msgid "Hotel bookings"
+msgstr "Réservations de l'hôtel"
+
+#: includes/Privacy/GuestPrivacy.php:138
+#: src/modules/Settings/sections/Booking.jsx:440
+msgid "Booking reference"
+msgstr "Référence de réservation"
+
+#: includes/Privacy/GuestPrivacy.php:140
+#: src/modules/Rooms/components/PriceSimulator.jsx:217
+msgid "Booked on"
+msgstr "Réservé le"
+
+#: includes/Privacy/GuestPrivacy.php:142
+#: includes/Services/Export/BookingExport.php:81 templates/embeds/search.php:41
+#: src/components/booking/DatesBar.jsx:131
+#: src/components/booking/GuestSearchPanel.jsx:170
+msgid "Adults"
+msgstr "Adultes"
+
+#: includes/Privacy/GuestPrivacy.php:143
+#: includes/Services/Export/BookingExport.php:82 templates/embeds/search.php:45
+#: src/components/booking/DatesBar.jsx:139
+#: src/components/booking/GuestSearchPanel.jsx:178
+msgid "Children"
+msgstr "Enfants"
+
+#: includes/Privacy/GuestPrivacy.php:144 templates/booking/confirmation.php:133
+#: templates/documents/invoice.php:163
+#: templates/emails/guest-booking-received.php:38
+#: templates/emails/guest-booking-status.php:41
+#: src/components/booking/BookingDone.jsx:83
+#: src/components/booking/RoomCardParts.jsx:286
+#: src/components/booking/SummaryStep.jsx:67
+#: src/components/common/PriceBreakdown.jsx:108
+#: src/modules/Bookings/components/PaymentsPanel.jsx:93
+msgid "Total"
+msgstr "Total"
+
+#: includes/Privacy/GuestPrivacy.php:145
+#: includes/Services/Reports/ReportService.php:346
+#: templates/booking/confirmation.php:135
+#: templates/emails/guest-booking-received.php:43 src/lib/status.js:72
+#: src/modules/Bookings/components/PaymentsPanel.jsx:97
+msgid "Paid"
+msgstr "Payé"
+
+#: includes/Privacy/GuestPrivacy.php:146
+#: src/components/booking/GuestForm.jsx:566
+#: src/modules/Settings/sections/Website.jsx:73
+#: src/modules/Settings/sections/Website.jsx:121
+msgid "Special requests"
+msgstr "Demandes particulières"
+
+#: includes/Privacy/GuestPrivacy.php:147
+#: src/modules/Settings/sections/index.js:140
+msgid "Invoices"
+msgstr "Factures"
+
+#. translators: %s: guest reference.
+#: includes/Privacy/GuestPrivacy.php:196
+#, php-format
+msgid ""
+"Guest %s was not erased: they have a booking that is pending, confirmed or "
+"checked in. Erase again once the stay is over or cancelled."
+msgstr ""
+"Le client %s n'a pas été effacé : il a une réservation en attente, confirmée "
+"ou en cours de séjour. Recommencez une fois le séjour terminé ou annulé."
+
+#: includes/Privacy/GuestPrivacy.php:202
+msgid "Erased guest"
+msgstr "Client effacé"
+
+#. translators: %s: guest reference.
+#: includes/Privacy/GuestPrivacy.php:232
+#, php-format
+msgid "Guest %s could not be erased. Please try again."
+msgstr "Le client %s n'a pas pu être effacé. Veuillez réessayer."
+
+#. translators: %s: guest reference.
+#: includes/Privacy/GuestPrivacy.php:244
+#, php-format
+msgid ""
+"Guest %s: name, phone, e-mail, identity document, guest notes and special "
+"requests erased. Bookings, payments and issued invoices are kept as "
+"accounting records; an issued invoice keeps the name printed on it."
+msgstr ""
+"Client %s : nom, téléphone, e-mail, pièce d'identité, notes client et "
+"demandes particulières effacés. Les réservations, paiements et factures "
+"émises sont conservés comme pièces comptables ; une facture émise garde le "
+"nom qui y est imprimé."
+
+#. translators: %s: guest reference.
+#: includes/Privacy/GuestPrivacy.php:257
+#, php-format
+msgid "Erased the personal data of guest %s (privacy request)"
+msgstr ""
+"A effacé les données personnelles du client %s (demande de confidentialité)"
+
+#: includes/Privacy/GuestPrivacy.php:283
+msgid ""
+"When you book a room, we store your name, phone number, e-mail address (if "
+"you give one), the identity document type and number the hotel asks for, "
+"your stay dates, the number of guests, any special requests and your "
+"payments. We use them to manage your booking and stay, to send you booking e-"
+"mails and invoices, and to meet the hotel's legal duties (guest register and "
+"accounting)."
+msgstr ""
+"Lorsque vous réservez une chambre, nous enregistrons votre nom, votre numéro "
+"de téléphone, votre adresse e-mail (si vous en donnez une), le type et le "
+"numéro de la pièce d'identité demandée par l'hôtel, vos dates de séjour, le "
+"nombre de personnes, vos demandes particulières et vos paiements. Nous les "
+"utilisons pour gérer votre réservation et votre séjour, vous envoyer les e-"
+"mails de réservation et les factures, et respecter les obligations légales "
+"de l'hôtel (registre des clients et comptabilité)."
+
+#: includes/Privacy/GuestPrivacy.php:284
+msgid ""
+"If you have booked before, entering your phone number on the booking page "
+"fills in your details; private details such as your e-mail and document "
+"number are only partly shown there."
+msgstr ""
+"Si vous avez déjà réservé, saisir votre numéro de téléphone sur la page de "
+"réservation remplit vos informations ; les données privées comme votre e-"
+"mail et le numéro de votre pièce d'identité n'y sont affichées qu'en partie."
+
+#: includes/Privacy/GuestPrivacy.php:285
+msgid ""
+"Hotel staff see your details in the dashboard. Bookings, invoices and "
+"payments are kept for as long as accounting law requires. You can ask for a "
+"copy of your data or for it to be erased; erasing removes your name, contact "
+"details and identity document; the accounting records stay, and an issued "
+"invoice keeps the name printed on it."
+msgstr "Le personnel de l'hôtel voit vos informations dans le tableau de bord. Les réservations, factures et paiements sont conservés aussi longtemps que la loi comptable l'exige. Vous pouvez demander une copie de vos données ou leur effacement ; l'effacement supprime votre nom, vos coordonnées et votre pièce d'identité ; les pièces comptables restent, et une facture émise garde le nom qui y est imprimé."
+
+#: includes/Privacy/GuestPrivacy.php:289
+msgid "Suggested text:"
+msgstr "Texte suggéré :"
 
 #: includes/Repositories/AvailabilityRepository.php:176
 #: includes/Repositories/RateCalendarRepository.php:47
@@ -3183,18 +3427,6 @@ msgstr "Note du client"
 msgid "Booking Source"
 msgstr "Origine de la réservation"
 
-#: includes/Services/Export/BookingExport.php:81 templates/embeds/search.php:41
-#: src/components/booking/DatesBar.jsx:131
-#: src/components/booking/GuestSearchPanel.jsx:170
-msgid "Adults"
-msgstr "Adultes"
-
-#: includes/Services/Export/BookingExport.php:82 templates/embeds/search.php:45
-#: src/components/booking/DatesBar.jsx:139
-#: src/components/booking/GuestSearchPanel.jsx:178
-msgid "Children"
-msgstr "Enfants"
-
 #: includes/Services/Export/BookingExport.php:83
 msgid "Amount Paid"
 msgstr "Montant payé"
@@ -3398,20 +3630,6 @@ msgstr "Prénom"
 msgid "Last Name"
 msgstr "Nom"
 
-#: includes/Services/Export/GuestExport.php:36
-#: src/components/booking/GuestForm.jsx:433
-#: src/components/booking/GuestStep.jsx:246
-#: src/components/booking/GuestStep.jsx:504
-#: src/components/booking/SignInDialog.jsx:521
-#: src/modules/Guests/components/AddGuestDialog.jsx:170
-#: src/modules/Guests/components/EditGuestDialog.jsx:211
-#: src/modules/Guests/Detail.jsx:268 src/modules/Guests/index.jsx:90
-#: src/modules/Settings/sections/General.jsx:186
-#: src/modules/Settings/sections/Website.jsx:49
-#: src/modules/Settings/sections/Website.jsx:98
-msgid "Phone"
-msgstr "Téléphone"
-
 #: includes/Services/Export/GuestExport.php:37
 msgid "Email"
 msgstr "E-mail"
@@ -3423,11 +3641,6 @@ msgstr "Statut"
 #: includes/Services/Export/GuestExport.php:41
 msgid "Ban Reason"
 msgstr "Motif du bannissement"
-
-#: includes/Services/Export/GuestExport.php:42 src/modules/Guests/Detail.jsx:65
-#: src/modules/Guests/index.jsx:113
-msgid "Stays"
-msgstr "Séjours"
 
 #: includes/Services/Export/GuestExport.php:43
 msgid "Last Stay"
@@ -4768,13 +4981,6 @@ msgstr "Non payé"
 msgid "Partially paid"
 msgstr "Partiellement payé"
 
-#: includes/Services/Reports/ReportService.php:346
-#: templates/booking/confirmation.php:135
-#: templates/emails/guest-booking-received.php:43 src/lib/status.js:72
-#: src/modules/Bookings/components/PaymentsPanel.jsx:97
-msgid "Paid"
-msgstr "Payé"
-
 #: includes/Services/Reports/ReportService.php:347 src/lib/status.js:74
 msgid "Refunded"
 msgstr "Remboursé"
@@ -5422,17 +5628,6 @@ msgstr "Chambre %1$s · %2$s"
 #: src/modules/Bookings/index.jsx:402
 msgid "Payment"
 msgstr "Paiement"
-
-#: templates/booking/confirmation.php:133 templates/documents/invoice.php:163
-#: templates/emails/guest-booking-received.php:38
-#: templates/emails/guest-booking-status.php:41
-#: src/components/booking/BookingDone.jsx:83
-#: src/components/booking/RoomCardParts.jsx:286
-#: src/components/booking/SummaryStep.jsx:67
-#: src/components/common/PriceBreakdown.jsx:108
-#: src/modules/Bookings/components/PaymentsPanel.jsx:93
-msgid "Total"
-msgstr "Total"
 
 #: templates/booking/confirmation.php:138
 #: templates/emails/guest-booking-received.php:49
@@ -7069,38 +7264,6 @@ msgstr "Pour les modifier, veuillez contacter l'hôtel."
 msgid "Not you? Use other details"
 msgstr "Ce n'est pas vous ? Utiliser d'autres informations"
 
-#: src/components/booking/GuestForm.jsx:388
-#: src/components/booking/GuestStep.jsx:490
-#: src/components/booking/SignInDialog.jsx:511
-#: src/modules/Guests/components/AddGuestDialog.jsx:160
-#: src/modules/Guests/components/EditGuestDialog.jsx:201
-#: src/modules/Settings/sections/Website.jsx:43
-#: src/modules/Settings/sections/Website.jsx:94
-msgid "First name"
-msgstr "Prénom"
-
-#: src/components/booking/GuestForm.jsx:409
-#: src/components/booking/GuestStep.jsx:497
-#: src/components/booking/SignInDialog.jsx:516
-#: src/modules/Guests/components/AddGuestDialog.jsx:165
-#: src/modules/Guests/components/EditGuestDialog.jsx:206
-#: src/modules/Settings/sections/Website.jsx:46
-#: src/modules/Settings/sections/Website.jsx:96
-msgid "Last name"
-msgstr "Nom"
-
-#: src/components/booking/GuestForm.jsx:451
-#: src/components/booking/GuestStep.jsx:261
-#: src/components/booking/GuestStep.jsx:514
-#: src/components/booking/SignInDialog.jsx:536
-#: src/modules/Guests/components/EditGuestDialog.jsx:216
-#: src/modules/Guests/Detail.jsx:297 src/modules/Guests/index.jsx:96
-#: src/modules/Settings/sections/index.js:192
-#: src/modules/Settings/sections/Website.jsx:57
-#: src/modules/Settings/sections/Website.jsx:100
-msgid "E-mail"
-msgstr "E-mail"
-
 #: src/components/booking/GuestForm.jsx:453
 msgid "For your confirmation and invoice."
 msgstr "Pour votre confirmation et votre facture."
@@ -7113,35 +7276,10 @@ msgstr "Pièce d'identité en dossier"
 msgid "Use another document"
 msgstr "Utiliser une autre pièce"
 
-#: src/components/booking/GuestForm.jsx:516
-#: src/components/booking/GuestStep.jsx:273
-#: src/components/booking/GuestStep.jsx:533
-#: src/modules/Guests/components/AddGuestDialog.jsx:187
-#: src/modules/Guests/components/EditGuestDialog.jsx:229
-#: src/modules/Guests/Detail.jsx:325
-#: src/modules/Settings/sections/Website.jsx:65
-#: src/modules/Settings/sections/Website.jsx:106
-msgid "Identity document"
-msgstr "Pièce d'identité"
-
 #: src/components/booking/GuestForm.jsx:530
 #: src/modules/Settings/sections/Website.jsx:107
 msgid "Choose…"
 msgstr "Choisir…"
-
-#: src/components/booking/GuestForm.jsx:545
-#: src/components/booking/GuestStep.jsx:566
-#: src/modules/Guests/components/AddGuestDialog.jsx:236
-#: src/modules/Settings/sections/Website.jsx:114
-#: src/modules/Settings/sections/Website.jsx:116
-msgid "Document number"
-msgstr "Numéro du document"
-
-#: src/components/booking/GuestForm.jsx:566
-#: src/modules/Settings/sections/Website.jsx:73
-#: src/modules/Settings/sections/Website.jsx:121
-msgid "Special requests"
-msgstr "Demandes particulières"
 
 #: src/components/booking/GuestForm.jsx:570
 msgid "Arrival time, a cot, anything the hotel should know."
@@ -7300,10 +7438,6 @@ msgstr "Modifier"
 #: src/components/booking/GuestStep.jsx:286
 msgid "No identity document on file: ask for it at check-in."
 msgstr "Aucune pièce d'identité enregistrée : demandez-la à l'arrivée."
-
-#: src/components/booking/GuestStep.jsx:294 src/modules/Guests/index.jsx:119
-msgid "Last stay"
-msgstr "Dernier séjour"
 
 #: src/components/booking/GuestStep.jsx:305
 msgid "Paid so far"
@@ -11509,10 +11643,6 @@ msgstr "Formule tarifaire"
 msgid "Nights or days"
 msgstr "Nuits ou jours"
 
-#: src/modules/Rooms/components/PriceSimulator.jsx:217
-msgid "Booked on"
-msgstr "Réservé le"
-
 #: src/modules/Rooms/components/PriceSimulator.jsx:239
 msgid "Show the price"
 msgstr "Afficher le prix"
@@ -12511,10 +12641,6 @@ msgstr "heures"
 msgid "At the latest, before arrival"
 msgstr "Au plus tard, avant l’arrivée"
 
-#: src/modules/Settings/sections/Booking.jsx:440
-msgid "Booking reference"
-msgstr "Référence de réservation"
-
 #: src/modules/Settings/sections/Booking.jsx:441
 msgid ""
 "How booking numbers look. Existing bookings keep theirs unless you renumber "
@@ -12603,7 +12729,8 @@ msgstr "Fonctionnalités Pro"
 
 #: src/modules/Settings/sections/Display.jsx:66
 msgid "What the Pro version adds, shown to administrators only."
-msgstr "Ce qu'ajoute la version Pro, visible uniquement par les administrateurs."
+msgstr ""
+"Ce qu'ajoute la version Pro, visible uniquement par les administrateurs."
 
 #: src/modules/Settings/sections/Display.jsx:72
 msgid "Show Pro features"
@@ -12613,7 +12740,9 @@ msgstr "Afficher les fonctionnalités Pro"
 msgid ""
 "List Pro pages, settings and actions with a PRO badge. Turn off to hide them "
 "all."
-msgstr "Liste les pages, réglages et actions Pro avec un badge PRO. Désactivez pour tout masquer."
+msgstr ""
+"Liste les pages, réglages et actions Pro avec un badge PRO. Désactivez pour "
+"tout masquer."
 
 #: src/modules/Settings/sections/Email.jsx:29
 #: src/modules/Settings/sections/Email.jsx:30
@@ -13002,10 +13131,6 @@ msgid "How guests can pay, with the instructions they receive"
 msgstr ""
 "Comment les clients peuvent payer, avec les instructions qu’ils reçoivent"
 
-#: src/modules/Settings/sections/index.js:140
-msgid "Invoices"
-msgstr "Factures"
-
 #: src/modules/Settings/sections/index.js:141
 msgid "Invoice numbers, tax and the footer text"
 msgstr "Numéros de facture, taxe et texte de pied de page"
@@ -13026,16 +13151,16 @@ msgstr "Expéditeur, adresse de réponse et e-mails envoyés"
 msgid "Brand colour of the dashboard and booking pages"
 msgstr "Couleur de la marque du tableau de bord et des pages de réservation"
 
-#: src/modules/Settings/sections/index.js:227
+#: src/modules/Settings/sections/index.js:230
 msgid "Import / Export"
 msgstr "Import / Export"
 
-#: src/modules/Settings/sections/index.js:228
+#: src/modules/Settings/sections/index.js:231
 msgid "Save your settings to a file, or load them from one"
 msgstr ""
 "Enregistrez vos réglages dans un fichier, ou chargez-les depuis un fichier"
 
-#: src/modules/Settings/sections/index.js:239
+#: src/modules/Settings/sections/index.js:242
 msgid "What each staff role may open and do"
 msgstr "Ce que chaque rôle du personnel peut ouvrir et faire"
 
@@ -14003,6 +14128,20 @@ msgstr ""
 #: src/site/BookingModal.jsx:134 src/site/BookingModal.jsx:142
 msgid "Book your stay"
 msgstr "Réservez votre séjour"
+
+#~ msgid ""
+#~ "Hotel staff see your details in the dashboard. Bookings, invoices and "
+#~ "payments are kept for as long as accounting law requires. You can ask for "
+#~ "a copy of your data or for it to be erased; erasing removes your name, "
+#~ "contact details and identity document, and keeps the accounting records "
+#~ "without them."
+#~ msgstr ""
+#~ "Le personnel de l'hôtel voit vos informations dans le tableau de bord. "
+#~ "Les réservations, factures et paiements sont conservés aussi longtemps "
+#~ "que la loi comptable l'exige. Vous pouvez demander une copie de vos "
+#~ "données ou leur effacement ; l'effacement supprime votre nom, vos "
+#~ "coordonnées et votre pièce d'identité, et conserve les pièces comptables "
+#~ "sans elles."
 
 #~ msgid "Refund by %s"
 #~ msgstr "Remboursement par %s"

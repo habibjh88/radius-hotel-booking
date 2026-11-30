@@ -10,11 +10,11 @@
                 "lang": "fr_FR",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
-            "Room %1$s \u00b7 %2$s": [
-                "Chambre %1$s \u00b7 %2$s"
-            ],
             "Total": [
                 "Total"
+            ],
+            "Room %1$s \u00b7 %2$s": [
+                "Chambre %1$s \u00b7 %2$s"
             ],
             "Booking %s is confirmed": [
                 "La r\u00e9servation %s est confirm\u00e9e"

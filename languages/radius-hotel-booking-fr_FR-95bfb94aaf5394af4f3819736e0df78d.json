@@ -10,6 +10,9 @@
                 "lang": "fr_FR",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
+            "Paid": [
+                "Pay\u00e9"
+            ],
             "Booked": [
                 "R\u00e9serv\u00e9e"
             ],
@@ -48,9 +51,6 @@
             ],
             "Unpaid": [
                 "Non pay\u00e9"
-            ],
-            "Paid": [
-                "Pay\u00e9"
             ],
             "Refunded": [
                 "Rembours\u00e9"

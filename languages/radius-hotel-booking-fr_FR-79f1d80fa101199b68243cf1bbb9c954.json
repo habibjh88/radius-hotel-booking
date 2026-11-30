@@ -16,23 +16,23 @@
             "Show": [
                 "Afficher"
             ],
-            "Phone": [
-                "T\u00e9l\u00e9phone"
-            ],
-            "Number": [
-                "Num\u00e9ro"
-            ],
             "First name": [
                 "Pr\u00e9nom"
             ],
             "Last name": [
                 "Nom"
             ],
+            "Phone": [
+                "T\u00e9l\u00e9phone"
+            ],
             "E-mail": [
                 "E-mail"
             ],
             "Identity document": [
                 "Pi\u00e8ce d'identit\u00e9"
+            ],
+            "Number": [
+                "Num\u00e9ro"
             ],
             "Cancel": [
                 "Annuler"

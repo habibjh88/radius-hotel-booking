@@ -10,11 +10,11 @@
                 "lang": "fr_FR",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
-            "Currency": [
-                "Devise"
-            ],
             "Phone": [
                 "T\u00e9l\u00e9phone"
+            ],
+            "Currency": [
+                "Devise"
             ],
             "Logo": [
                 "Logo"

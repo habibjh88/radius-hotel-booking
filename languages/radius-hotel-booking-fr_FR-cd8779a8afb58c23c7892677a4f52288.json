@@ -10,6 +10,9 @@
                 "lang": "fr_FR",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
+            "Total": [
+                "Total"
+            ],
             "Unpaid": [
                 "Non pay\u00e9"
             ],
@@ -18,9 +21,6 @@
             ],
             "Payment": [
                 "Paiement"
-            ],
-            "Total": [
-                "Total"
             ],
             "Paid by": [
                 "Pay\u00e9 par"

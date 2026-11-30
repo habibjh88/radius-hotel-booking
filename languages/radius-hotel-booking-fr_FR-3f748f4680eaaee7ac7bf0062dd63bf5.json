@@ -19,11 +19,11 @@
             "%1$s \u2013 %2$s": [
                 "%1$s \u2013 %2$s"
             ],
-            "This rate does not match the dates chosen.": [
-                "Ce tarif ne correspond pas aux dates choisies."
-            ],
             "Total": [
                 "Total"
+            ],
+            "This rate does not match the dates chosen.": [
+                "Ce tarif ne correspond pas aux dates choisies."
             ],
             "Up to %d adult": [
                 "Jusqu'\u00e0 %d adulte",

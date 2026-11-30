@@ -112,6 +112,15 @@ Check Settings → General in WordPress: choose your city as the time zone, not 
 UTC offset such as "UTC+1", which ignores daylight saving. The plugin's
 dashboard shows a warning to administrators when this needs fixing.
 
+= How do I export or erase a guest's data? =
+
+Use WordPress's Tools → Export Personal Data and Erase Personal Data with the
+guest's e-mail address. Erasing clears the guest's name, phone, e-mail, identity
+document, notes and special requests; bookings, payments and issued invoices
+stay as accounting records. A guest with a current or upcoming booking is
+skipped until the stay is over. Guests saved without an e-mail are edited by
+hand. Settings → Privacy → Policy Guide has suggested text for your policy.
+
 = Where are uploaded documents stored? =
 
 In a protected folder in uploads, served only to staff who may see them. On
@@ -532,6 +541,7 @@ Focus outlines on links, buttons and fields now use the brand colour, not blue.
 Sidebar: after a reload, the menu scrolls so the open page stays visible.
 Fixed: booking form vanished when GTranslate or Google Translate translated the page.
 New Settings → Display → "Show Pro features" hides every PRO badge and locked Pro item.
+Privacy: guests can be exported and erased with WordPress's personal data tools.
 
 = 1.0.0 =
 Initial release.

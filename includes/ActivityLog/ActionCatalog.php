@@ -135,6 +135,7 @@ final class ActionCatalog {
 			'guests.account_created'     => array( self::DATA, __( 'Created a website account for a guest', 'radius-hotel-booking' ) ),
 			'guests.account_registered'  => array( self::DATA, __( 'A guest created a website account', 'radius-hotel-booking' ) ),
 			'guests.view_id'             => array( self::VIEW, __( 'Viewed a guest identity document', 'radius-hotel-booking' ) ),
+			'guests.erase'               => array( self::DATA, __( 'Erased a guest\'s personal data', 'radius-hotel-booking' ) ),
 			'reports.export'             => array( self::VIEW, __( 'Exported a report', 'radius-hotel-booking' ) ),
 			'exports.generate'           => array( self::DATA, __( 'Generated an export file', 'radius-hotel-booking' ) ),
 			'exports.download'           => array( self::VIEW, __( 'Downloaded an export file', 'radius-hotel-booking' ) ),

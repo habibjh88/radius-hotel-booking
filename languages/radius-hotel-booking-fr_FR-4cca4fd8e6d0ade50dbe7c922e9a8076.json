@@ -22,17 +22,17 @@
             "Phone": [
                 "T\u00e9l\u00e9phone"
             ],
-            "Stays": [
-                "S\u00e9jours"
-            ],
-            "Try again": [
-                "R\u00e9essayer"
-            ],
             "E-mail": [
                 "E-mail"
             ],
             "Identity document": [
                 "Pi\u00e8ce d'identit\u00e9"
+            ],
+            "Stays": [
+                "S\u00e9jours"
+            ],
+            "Try again": [
+                "R\u00e9essayer"
             ],
             "%d stay": [
                 "%d s\u00e9jour",

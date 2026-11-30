@@ -10,14 +10,14 @@
                 "lang": "fr_FR",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
-            "The departure cannot be before the arrival.": [
-                "Le d\u00e9part ne peut pas \u00eatre avant l'arriv\u00e9e."
-            ],
             "Adults": [
                 "Adultes"
             ],
             "Children": [
                 "Enfants"
+            ],
+            "The departure cannot be before the arrival.": [
+                "Le d\u00e9part ne peut pas \u00eatre avant l'arriv\u00e9e."
             ],
             "Arrival": [
                 "Arriv\u00e9e"

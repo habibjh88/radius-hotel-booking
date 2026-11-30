@@ -10,14 +10,14 @@
                 "lang": "fr_FR",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
-            "Phone": [
-                "T\u00e9l\u00e9phone"
-            ],
             "First name": [
                 "Pr\u00e9nom"
             ],
             "Last name": [
                 "Nom"
+            ],
+            "Phone": [
+                "T\u00e9l\u00e9phone"
             ],
             "E-mail": [
                 "E-mail"
@@ -27,6 +27,9 @@
             ],
             "Document number": [
                 "Num\u00e9ro du document"
+            ],
+            "Last stay": [
+                "Dernier s\u00e9jour"
             ],
             "This guest is banned": [
                 "Ce client est banni"
@@ -46,9 +49,6 @@
             ],
             "No identity document on file: ask for it at check-in.": [
                 "Aucune pi\u00e8ce d'identit\u00e9 enregistr\u00e9e : demandez-la \u00e0 l'arriv\u00e9e."
-            ],
-            "Last stay": [
-                "Dernier s\u00e9jour"
             ],
             "Paid so far": [
                 "D\u00e9j\u00e0 pay\u00e9"

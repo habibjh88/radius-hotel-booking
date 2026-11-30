@@ -13,14 +13,14 @@
             "Guests": [
                 "Clients"
             ],
-            "The departure cannot be before the arrival.": [
-                "Le d\u00e9part ne peut pas \u00eatre avant l'arriv\u00e9e."
-            ],
             "Adults": [
                 "Adultes"
             ],
             "Children": [
                 "Enfants"
+            ],
+            "The departure cannot be before the arrival.": [
+                "Le d\u00e9part ne peut pas \u00eatre avant l'arriv\u00e9e."
             ],
             "%d child": [
                 "%d enfant",

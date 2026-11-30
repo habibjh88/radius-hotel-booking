@@ -37,11 +37,18 @@ the owner's choice first.
 
 ## 2. Privacy and data (expected by reviewers for guest data)
 
-- [ ] Personal data **exporter** and **eraser** for guests
-  (`wp_privacy_personal_data_exporters` / `_erasers`): name, phone, e-mail,
-  ID document, bookings. Erase = anonymise; keep invoices (legal records).
-- [ ] Suggested privacy-policy text (`wp_add_privacy_policy_content`): what is
-  stored, why, how long, the express booking phone lookup.
+- [x] Personal data **exporter** and **eraser** for guests (2026-11-30,
+  `Privacy\GuestPrivacy`): found by the guest's e-mail or linked account;
+  export = profile + bookings (rooms, totals, special requests, invoice
+  numbers); erase = anonymise (name, phone, e-mail, ID, ban reason, account
+  link, guest notes, special requests), bookings / payments / invoices kept,
+  a guest with a pending, confirmed or checked-in booking skipped. Logged
+  `guests.erase`; hooks `rtbp_privacy_guest_export`, `rtbp_guest_erased` for
+  add-ons. TATA unaffected (nothing runs unless an admin starts a request).
+  **Follow-up (Pro):** Pro's activity log keeps guest names in past entries
+  (hash-chained, so not edited); decide whether Pro hooks `rtbp_guest_erased`.
+- [x] Suggested privacy-policy text (`wp_add_privacy_policy_content`):
+  checked in Settings → Privacy → Policy Guide; readme FAQ added.
 - [ ] Confirm the protected-files note (ID scans, receipts) is in the FAQ:
   nginx needs a deny rule or `RTBP_PROTECTED_DIR` outside the web root.
 

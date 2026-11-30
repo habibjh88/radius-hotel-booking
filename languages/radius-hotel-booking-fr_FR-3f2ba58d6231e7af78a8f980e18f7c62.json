@@ -34,8 +34,17 @@
             "Enter your password.": [
                 "Saisissez votre mot de passe."
             ],
+            "First name": [
+                "Pr\u00e9nom"
+            ],
+            "Last name": [
+                "Nom"
+            ],
             "Phone": [
                 "T\u00e9l\u00e9phone"
+            ],
+            "E-mail": [
+                "E-mail"
             ],
             "Sign in": [
                 "Se connecter"
@@ -54,15 +63,6 @@
             ],
             "Close": [
                 "Fermer"
-            ],
-            "First name": [
-                "Pr\u00e9nom"
-            ],
-            "Last name": [
-                "Nom"
-            ],
-            "E-mail": [
-                "E-mail"
             ],
             "Hide password": [
                 "Masquer le mot de passe"

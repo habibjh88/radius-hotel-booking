@@ -13,6 +13,9 @@
             "Guests": [
                 "Clients"
             ],
+            "Booking reference": [
+                "R\u00e9f\u00e9rence de r\u00e9servation"
+            ],
             "On the website": [
                 "Sur le site web"
             ],
@@ -177,9 +180,6 @@
             ],
             "At the latest, before arrival": [
                 "Au plus tard, avant l\u2019arriv\u00e9e"
-            ],
-            "Booking reference": [
-                "R\u00e9f\u00e9rence de r\u00e9servation"
             ],
             "How booking numbers look. Existing bookings keep theirs unless you renumber them below.": [
                 "Format des num\u00e9ros de r\u00e9servation. Les r\u00e9servations existantes gardent le leur, sauf si vous les renum\u00e9rotez ci-dessous."

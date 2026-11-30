@@ -10,6 +10,9 @@
                 "lang": "fr_FR",
                 "plural-forms": "nplurals=2; plural=(n > 1);"
             },
+            "Booked on": [
+                "R\u00e9serv\u00e9 le"
+            ],
             "Check-in": [
                 "Arriv\u00e9e"
             ],
@@ -33,9 +36,6 @@
             ],
             "Nights or days": [
                 "Nuits ou jours"
-            ],
-            "Booked on": [
-                "R\u00e9serv\u00e9 le"
             ],
             "Show the price": [
                 "Afficher le prix"
