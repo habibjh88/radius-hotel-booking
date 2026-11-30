@@ -49,6 +49,8 @@ class SettingsTransferService {
 	private SettingsService $settings;
 
 	/**
+	 * Constructor.
+	 *
 	 * @param SettingsService $settings Settings service.
 	 */
 	public function __construct( SettingsService $settings ) {

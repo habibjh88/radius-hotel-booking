@@ -575,6 +575,7 @@ class PublicBookingService {
 		return (int) $guest->id;
 	}
 
+	// phpcs:disable Squiz.Commenting.FunctionCommentThrowTag.WrongNumber -- `self::mismatch()` builds a DomainException too; the sniff cannot tell.
 	/**
 	 * Refuse a web booking, say why, and log it for staff.
 	 *
@@ -587,9 +588,10 @@ class PublicBookingService {
 	 * @param string   $reason   banned|two_guests|name|document.
 	 * @param string[] $matched  The typed fields that matched the guest (`phone`, `email`).
 	 * @return never
-	 * @throws DomainException 409 `booking_refused` (banned) or `guest_details_mismatch`, with field errors.
+	 * @throws DomainException 409 `booking_refused` (banned).
+	 * @throws DomainException 409 `guest_details_mismatch`, with field errors.
 	 */
-	private static function refuse( int $guest_id, array $fields, string $reason, array $matched = array() ) {
+	private static function refuse( int $guest_id, array $fields, string $reason, array $matched = array() ) { // phpcs:enable Squiz.Commenting.FunctionCommentThrowTag.WrongNumber
 		rtbp_activity(
 			'security.booking_refused',
 			array(

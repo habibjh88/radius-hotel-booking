@@ -197,12 +197,12 @@ final class BookingResource {
 				'actions'        => self::bookingActions(
 					$booking,
 					array(
-							$any( array( StatusMachine::PENDING ) ) ? 'approve' : null,
-							$any( array( StatusMachine::PENDING ) ) ? 'decline' : null,
-							$any( array( StatusMachine::PENDING, StatusMachine::CONFIRMED ) ) ? 'cancel' : null,
-							// M05: remind while money is due on a booking going ahead; release once it is overdue.
-							(float) $booking->balance_due > 0 && in_array( (string) $booking->status, PaymentDeadline::OPEN, true ) ? 'remind' : null,
-							PaymentDeadline::overdue( $booking ) ? 'release' : null,
+						$any( array( StatusMachine::PENDING ) ) ? 'approve' : null,
+						$any( array( StatusMachine::PENDING ) ) ? 'decline' : null,
+						$any( array( StatusMachine::PENDING, StatusMachine::CONFIRMED ) ) ? 'cancel' : null,
+						// M05: remind while money is due on a booking going ahead; release once it is overdue.
+						(float) $booking->balance_due > 0 && in_array( (string) $booking->status, PaymentDeadline::OPEN, true ) ? 'remind' : null,
+						PaymentDeadline::overdue( $booking ) ? 'release' : null,
 					)
 				),
 				'cancelled_reason' => (string) $booking->cancelled_reason,

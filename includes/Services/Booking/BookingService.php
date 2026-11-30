@@ -361,6 +361,7 @@ class BookingService {
 		return $this->lines->forBooking( $booking_id );
 	}
 
+	// phpcs:disable Squiz.Commenting.FunctionCommentThrowTag.WrongNumber -- `throw $e` and the static factory are DomainException too; the sniff cannot tell.
 	/**
 	 * The guest of a "new guest" booking. A phone or e-mail already on file
 	 * under **another name** is refused (409 `guest_exists` with the match),
@@ -375,9 +376,10 @@ class BookingService {
 	 * @param array $input  New guest fields.
 	 * @param bool  $public A web booking.
 	 * @return Guest
-	 * @throws DomainException 409 `guest_exists`, 422 fields.
+	 * @throws DomainException 409 `guest_exists` (desk, another name on file), 422 fields.
+	 * @throws DomainException 409 `guest_details_mismatch` (web booking), with field errors.
 	 */
-	private function newGuest( array $input, bool $public = false ): Guest {
+	private function newGuest( array $input, bool $public = false ): Guest { // phpcs:enable Squiz.Commenting.FunctionCommentThrowTag.WrongNumber
 		try {
 			return $this->guests->create( $input );
 		} catch ( DomainException $e ) {

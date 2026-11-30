@@ -42,13 +42,14 @@ class ReferenceRenumber {
 		return $this->summary( $this->plan() );
 	}
 
+	// phpcs:disable Squiz.Commenting.FunctionCommentThrowTag.WrongNumber -- the RuntimeExceptions inside are caught and become the DomainException.
 	/**
 	 * Renumber. Everything or nothing: one transaction.
 	 *
 	 * @return array The summary, as preview() gives it.
 	 * @throws DomainException 500 when the database refused a write.
 	 */
-	public function apply(): array {
+	public function apply(): array { // phpcs:enable Squiz.Commenting.FunctionCommentThrowTag.WrongNumber
 		global $wpdb;
 		$table = rtbp_table( 'bookings' );
 

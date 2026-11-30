@@ -799,6 +799,7 @@ class QueryBuilder {
 	 * @param string $direction The direction to sort, either 'ASC' (ascending) or 'DESC' (descending). Defaults to 'ASC'.
 	 *
 	 * @return self Returns the current instance for method chaining.
+	 * @throws \InvalidArgumentException When the column is not a plain name.
 	 */
 	public function orderBy( string $column, string $direction = 'ASC' ): self {
 		// The column and direction are inlined into the SQL: refuse anything that is not a plain name.

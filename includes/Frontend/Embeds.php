@@ -623,8 +623,9 @@ class Embeds {
 	 * @return array
 	 */
 	public static function rules(): array {
-		$page = (int) rtbp_setting( 'website', 'resultsPageId', 0 );
-		$url  = $page && 'publish' === get_post_status( $page ) ? (string) get_permalink( $page ) : '';
+		$page        = (int) rtbp_setting( 'website', 'resultsPageId', 0 );
+		$url         = $page && 'publish' === get_post_status( $page ) ? (string) get_permalink( $page ) : '';
+		$house_rules = \RadiusTheme\RadiusHotelBooking\Settings\WebsiteSettings::houseRules();
 		return array(
 			// Where the search bar sends guests ('' = stay on this page).
 			'resultsUrl'        => $url,
@@ -632,7 +633,7 @@ class Embeds {
 			'showRoomsField'    => (bool) rtbp_setting( 'website', 'showRoomsField', false ),
 			'childrenField'     => (bool) rtbp_setting( 'website', 'childrenField', true ),
 			// `{ title, rules: [ { icon, text } ], consent }`, or null when off.
-			'houseRules'        => \RadiusTheme\RadiusHotelBooking\Settings\WebsiteSettings::houseRules() ?: null,
+			'houseRules'        => $house_rules ? $house_rules : null,
 			'bookingWindowDays' => max( 0, (int) rtbp_setting( 'booking', 'bookingWindowDays', 0 ) ),
 			'sameDayEnabled'    => (bool) rtbp_setting( 'booking', 'sameDayEnabled', false ),
 			'sameDayCutoff'     => (string) rtbp_setting( 'booking', 'sameDayCutoff', '14:00' ),
