@@ -209,7 +209,11 @@ export default function BookingFlow( {
 	// Summary (2.10, 2.11) and the answer of Confirm.
 	const [ payment, setPayment ] = useState( 'unpaid' );
 	// *Paid now*: how it was paid (a ledger row, M05) and its reference.
-	const [ paidWith, setPaidWith ] = useState( { method: '', reference: '' } );
+	const [ paidWith, setPaidWith ] = useState( {
+		method: '',
+		reference: '',
+		extra: {},
+	} );
 	const [ note, setNote ] = useState( '' );
 	const [ submitting, setSubmitting ] = useState( false );
 	const [ failed, setFailed ] = useState( -1 );
@@ -717,6 +721,8 @@ export default function BookingFlow( {
 					? {
 							payment_method: paidWith.method,
 							payment_reference: paidWith.reference,
+							// Add-on fields (`rtbp_payment_extra`).
+							payment_extra: paidWith.extra || {},
 					  }
 					: {} ),
 				note,
@@ -786,7 +792,12 @@ export default function BookingFlow( {
 					mapped[ field ] = value?.first_message || String( value );
 				} );
 				setGuestErrors( mapped );
-				toast.error( err.message );
+				// A field outside the guest form (an add-on's *Paid now* field, e.g. the
+				// receipt photo) has nothing highlighted: say what it is.
+				const other = Object.keys( mapped ).find(
+					( field ) => ! ( field in EMPTY_GUEST )
+				);
+				toast.error( other ? mapped[ other ] : err.message );
 			} else {
 				toastError( err );
 			}
@@ -802,7 +813,7 @@ export default function BookingFlow( {
 		setChoice( null );
 		setGuest( { mode: 'find', guest: null, fields: EMPTY_GUEST } );
 		setPayment( 'unpaid' );
-		setPaidWith( { method: '', reference: '' } );
+		setPaidWith( { method: '', reference: '', extra: {} } );
 		setNote( '' );
 		setFailed( -1 );
 		setPriceChange( null );

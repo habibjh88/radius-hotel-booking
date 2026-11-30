@@ -53,8 +53,8 @@ class PaymentResource {
 
 		$out = array();
 		foreach ( $rows as $row ) {
-			$void  = $voided_by[ (int) $row->id ] ?? null;
-			$out[] = array(
+			$void = $voided_by[ (int) $row->id ] ?? null;
+			$item = array(
 				'id'               => (int) $row->id,
 				'type'             => (string) $row->type,
 				'amount'           => (float) $row->amount,
@@ -70,6 +70,14 @@ class PaymentResource {
 				'voided'           => null !== $void,
 				'void_reason'      => $void ? (string) $void->note : '',
 			);
+			/**
+			 * One row of a booking's payment history for staff (Pro: its receipt photo).
+			 *
+			 * @param array  $item Row.
+			 * @param object $row  Payment row.
+			 */
+			$item  = apply_filters( 'rtbp_payment_row', $item, $row );
+			$out[] = is_array( $item ) ? $item : array();
 		}
 
 		return array(

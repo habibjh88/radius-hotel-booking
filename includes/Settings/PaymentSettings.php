@@ -203,6 +203,18 @@ class PaymentSettings {
 				'show_on'      => in_array( $method['show_on'] ?? '', self::SHOW_ON, true ) ? (string) $method['show_on'] : 'both',
 				'enabled'      => ! empty( $method['enabled'] ) && 'false' !== $method['enabled'],
 			);
+			/**
+			 * One payment method as saved: an add-on keeps and cleans its own keys
+			 * (Pro: `receipt_photo`). Unknown keys are dropped otherwise.
+			 *
+			 * @param array $clean  The method, cleaned.
+			 * @param array $method As sent.
+			 */
+			$filtered = apply_filters( 'rtbp_payment_method_clean', $clean[ count( $clean ) - 1 ], $method );
+			if ( is_array( $filtered ) ) {
+				// The plugin's own keys stay as cleaned here.
+				$clean[ count( $clean ) - 1 ] = array_merge( $filtered, $clean[ count( $clean ) - 1 ] );
+			}
 		}
 		return $clean;
 	}
@@ -331,12 +343,20 @@ class PaymentSettings {
 	 */
 	public static function method_for_desk( array $method ): array {
 		$rule = self::reference_rule( (string) $method['key'] );
-		return array(
+		$desk = array(
 			'key'             => (string) $method['key'],
 			'label'           => self::display_text( (string) $method['label'] ),
 			'reference'       => $rule['rule'],
 			'reference_label' => $rule['label'],
 		);
+		/**
+		 * A method as the record dialogs get it: an add-on adds its own rule (Pro: `receipt_photo`).
+		 *
+		 * @param array $desk   `{ key, label, reference, reference_label }`.
+		 * @param array $method The saved method.
+		 */
+		$filtered = apply_filters( 'rtbp_payment_method_for_desk', $desk, $method );
+		return is_array( $filtered ) ? array_merge( $filtered, $desk ) : $desk;
 	}
 
 	/**

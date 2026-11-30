@@ -4,6 +4,7 @@
  * When the server says a price moved, the new price is shown next to the
  * old one and must be accepted before the booking is made.
  */
+import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 import { AlertTriangle, Ban, CheckCircle2 } from 'lucide-react';
 
@@ -27,7 +28,7 @@ import { formatMoney } from '@/lib/format';
  * @param {Object}      props             Props.
  * @param {number}      props.total       Sum of the lines.
  * @param {string}      props.payment     `unpaid` | `paid`.
- * @param {Object}      props.paidWith    *Paid now*: `{ method, reference }` (a ledger row, M05).
+ * @param {Object}      props.paidWith    *Paid now*: `{ method, reference, extra }` (a ledger row, M05).
  * @param {string}      props.note        Note.
  * @param {Function}    props.onChange    Called with `{ payment?, paidWith?, note? }`.
  * @param {string}      props.blocked     Why confirming is not possible yet ('' = ready).
@@ -165,6 +166,27 @@ export default function SummaryStep( {
 								/>
 							</Field>
 						) : null }
+						{
+							// Add-on fields of *Paid now* (`rtbp.payment.fields`; Pro: the receipt photo).
+							applyFilters( 'rtbp.payment.fields', null, {
+								context: 'paid_now',
+								bookingId: 0,
+								type: 'payment',
+								method: chosen || null,
+								extra: paidWith.extra || {},
+								setExtra: ( patch ) =>
+									onChange( {
+										paidWith: {
+											extra: {
+												...( paidWith.extra || {} ),
+												...patch,
+											},
+										},
+									} ),
+								errors: {},
+								busy: submitting,
+							} )
+						}
 					</div>
 				) : null }
 			</div>

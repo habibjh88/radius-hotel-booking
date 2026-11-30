@@ -162,6 +162,8 @@ class BookingService {
 					'amount'      => 1,
 					'method'      => $data['payment_method'],
 					'reference'   => $data['payment_reference'],
+					// Add-on fields of *Paid now* (`rtbp_payment_extra`; Pro: the receipt photo).
+					'extra'       => $data['payment_extra'],
 					// An import keeps the day the old desk took the money: reports bucket on it.
 					'received_at' => $import ? $import['paid_at'] : '',
 				),
@@ -717,6 +719,8 @@ class BookingService {
 			'payment_state'    => $payment,
 			'payment_method'   => $method,
 			'payment_reference' => sanitize_text_field( (string) ( $input['payment_reference'] ?? '' ) ),
+			// Checked by the add-on that reads it (`rtbp_payment_extra`).
+			'payment_extra'     => is_array( $input['payment_extra'] ?? null ) ? $input['payment_extra'] : array(),
 			'note'             => $note,
 			'hold_token'       => $token,
 			'accept_new_price' => ! empty( $input['accept_new_price'] ) && 'false' !== $input['accept_new_price'],

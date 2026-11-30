@@ -10,6 +10,7 @@
  * removed can be added back with its original key, so past payments, reports
  * and the cash register keep counting it.
  */
+import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 
@@ -406,6 +407,25 @@ export default function Payments( { value, setField, errors, schema } ) {
 									/>
 								</Field>
 							) : null }
+							{
+								/**
+								 * Add-on settings of one payment method (Pro: the
+								 * receipt photo rule). Saved on the method; the
+								 * server keeps them through `rtbp_payment_method_clean`.
+								 *
+								 * @param {null}   fields Nothing yet.
+								 * @param {Object} ctx    `{ method, change( patch ) }`.
+								 */
+								applyFilters(
+									'rtbp.settings.paymentMethod',
+									null,
+									{
+										method,
+										change: ( patch ) =>
+											change( index, patch ),
+									}
+								)
+							}
 						</div>
 					</li>
 				) ) }

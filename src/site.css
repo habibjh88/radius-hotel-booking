@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './focus.css';
 
 @config '../tailwind.site.config.js';
 

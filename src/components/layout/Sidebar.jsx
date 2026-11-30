@@ -5,8 +5,8 @@
  * Built from src/admin/routes.js, so a route added there (or by an add-on
  * through `rtbp.admin.routes`) appears here with no other change.
  */
-import { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { __ } from '@wordpress/i18n';
 import {
 	ChevronDown,
@@ -32,18 +32,23 @@ import { cn } from '@/lib/utils';
 /**
  * Brand block at the top of the sidebar.
  *
- * @param {Object}  props           Props.
- * @param {boolean} props.collapsed Icon-only mode.
+ * @param {Object}   props            Props.
+ * @param {boolean}  props.collapsed  Icon-only mode.
+ * @param {Function} props.onNavigate Called after a click (closes the drawer).
  * @return {JSX.Element} Brand.
  */
-function Brand( { collapsed } ) {
+function Brand( { collapsed, onNavigate } ) {
 	// The hotel's own name and logo (Settings → General); the product's otherwise.
 	const brand = useBrand();
 	const name = brand.name || 'RadiusHotel';
+	// The whole block links to the Dashboard, like a site logo links home.
 	return (
-		<div
+		<Link
+			to="/"
+			onClick={ onNavigate }
+			title={ __( 'Go to the dashboard', 'radius-hotel-booking' ) }
 			className={ cn(
-				'flex h-[72px] shrink-0 items-center gap-3 border-b border-border',
+				'flex h-[72px] shrink-0 items-center gap-3 border-b border-border no-underline transition-colors hover:bg-muted/50 focus:shadow-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
 				collapsed ? 'justify-center px-0' : 'px-5'
 			) }
 		>
@@ -69,7 +74,7 @@ function Brand( { collapsed } ) {
 					</p>
 				</div>
 			) : null }
-		</div>
+		</Link>
 	);
 }
 
@@ -292,6 +297,29 @@ export default function Sidebar( {
 	const routes = getRoutes().filter(
 		( route ) => route.group && ! route.hidden && canSee( route )
 	);
+
+	// Keep the open page's menu item on screen: after a reload (or a jump
+	// from search) the menu would otherwise start at the top, with the active
+	// item possibly far below. Only the menu scrolls, never the page.
+	const navRef = useRef( null );
+	const { pathname, search } = useLocation();
+	useEffect( () => {
+		const frame = window.requestAnimationFrame( () => {
+			const nav = navRef.current;
+			const active = nav?.querySelector( '[aria-current="page"]' );
+			if ( ! nav || ! active ) {
+				return;
+			}
+			const box = nav.getBoundingClientRect();
+			const item = active.getBoundingClientRect();
+			if ( item.top >= box.top && item.bottom <= box.bottom ) {
+				return;
+			}
+			nav.scrollTop +=
+				item.top - box.top - ( box.height - item.height ) / 2;
+		} );
+		return () => window.cancelAnimationFrame( frame );
+	}, [ pathname, search, routes.length, collapsed ] );
 	const knownGroups = NAV_GROUPS.map( ( group ) => group.key );
 	const groups = [
 		...NAV_GROUPS,
@@ -320,7 +348,10 @@ export default function Sidebar( {
 			) }
 			aria-label={ __( 'Hotel navigation', 'radius-hotel-booking' ) }
 		>
-			<Brand collapsed={ collapsed } />
+			<Brand
+				collapsed={ collapsed }
+				onNavigate={ mobile ? onClose : undefined }
+			/>
 
 			{ mobile ? (
 				<button
@@ -376,7 +407,7 @@ export default function Sidebar( {
 				</button>
 			) : null }
 
-			<nav className="flex-1 overflow-y-auto px-3 pb-4">
+			<nav ref={ navRef } className="flex-1 overflow-y-auto px-3 pb-4">
 				{ groups.map( ( group ) => (
 					<div key={ group.key } className="pt-5">
 						{ collapsed ? (

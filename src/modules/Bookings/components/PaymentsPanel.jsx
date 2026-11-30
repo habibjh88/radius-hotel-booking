@@ -8,8 +8,17 @@
  */
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
-import { FileText, Percent, Printer, Plus, Undo2 } from 'lucide-react';
+import {
+	Ban,
+	Banknote,
+	FileText,
+	Percent,
+	Printer,
+	Plus,
+	Undo2,
+} from 'lucide-react';
 
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import Money from '@/components/common/Money';
@@ -24,6 +33,13 @@ import { cn } from '@/lib/utils';
 import { usePaymentAction, usePayments } from '../api';
 import DiscountDialog from './DiscountDialog';
 import RecordPaymentDialog from './RecordPaymentDialog';
+
+// A payment's method, refund or voided tag.
+const PILL =
+	'inline-flex items-center rounded-full border border-border px-2 py-0.5 text-[11px] font-medium leading-4 text-muted-foreground';
+// A link under a payment (its receipt). Add-ons on `rtbp.payment.row` use the same classes.
+const CHIP =
+	'inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 text-xs font-medium text-heading no-underline hover:bg-muted';
 
 /**
  * Total, what was paid and what is left.
@@ -386,111 +402,194 @@ export default function PaymentsPanel( { booking } ) {
 					) : null }
 					{ rows.length ? (
 						<ul className="m-0 list-none divide-y divide-border p-0">
-							{ rows.map( ( row ) => (
-								<li
-									key={ row.id }
-									className="flex flex-wrap items-start justify-between gap-2 py-2.5"
-								>
-									<div
-										className={ cn(
-											'min-w-0 space-y-0.5',
-											row.voided && 'opacity-70'
-										) }
+							{ rows.map( ( row ) => {
+								const refund = 'refund' === row.type;
+								const RowIcon = row.voided
+									? Ban
+									: refund
+									? Undo2
+									: Banknote;
+								return (
+									<li
+										key={ row.id }
+										className="flex items-start gap-3 py-3"
 									>
-										<p
+										<span
 											className={ cn(
-												'm-0 text-sm font-semibold text-heading',
-												row.voided && 'line-through'
+												'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+												row.voided
+													? 'bg-muted text-muted-foreground'
+													: refund
+													? 'bg-warning-soft text-warning'
+													: 'bg-success-soft text-success'
 											) }
 										>
-											<Money value={ row.amount } />
-											{ ' · ' }
-											{ 'refund' === row.type
-												? sprintf(
-														/* translators: %s: payment method. */
-														__(
-															'Refund by %s',
-															'radius-hotel-booking'
-														),
-														row.method_label
-												  )
-												: row.method_label }
-											{ row.reference
-												? ` · ${ row.reference }`
-												: '' }
-										</p>
-										<p className="m-0 text-xs text-muted-foreground">
-											{ row.recorded_by
-												? sprintf(
-														/* translators: 1: date and time, 2: staff name. */
-														__(
-															'%1$s · by %2$s',
-															'radius-hotel-booking'
-														),
-														formatDateTime(
-															row.received_at
-														),
-														row.recorded_by
-												  )
-												: formatDateTime(
-														row.received_at
-												  ) }
-										</p>
-										{ row.receipt_urls?.html ? (
-											<a
-												href={ row.receipt_urls.html }
-												target="_blank"
-												rel="noopener noreferrer"
-												className="text-xs text-primary"
-											>
-												{ sprintf(
-													/* translators: %s: receipt number. */
-													__(
-														'Receipt %s',
-														'radius-hotel-booking'
-													),
-													row.receipt_no
-												) }
-											</a>
-										) : null }
-										{ row.note ? (
-											<p className="m-0 text-xs text-muted-foreground">
-												{ row.note }
-											</p>
-										) : null }
-										{ row.voided ? (
-											<p className="m-0 text-xs font-medium text-destructive">
-												{ sprintf(
-													/* translators: %s: why the payment was voided. */
-													__(
-														'Voided: %s',
-														'radius-hotel-booking'
-													),
-													row.void_reason
-												) }
-											</p>
-										) : null }
-									</div>
-									{ canVoid && ! row.voided ? (
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											className="text-destructive"
-											onClick={ () => setVoiding( row ) }
-										>
-											<Undo2
+											<RowIcon
 												className="h-4 w-4"
 												aria-hidden="true"
 											/>
-											{ __(
-												'Void',
-												'radius-hotel-booking'
+										</span>
+										<div
+											className={ cn(
+												'min-w-0 flex-1 space-y-1',
+												row.voided && 'opacity-75'
 											) }
-										</Button>
-									) : null }
-								</li>
-							) ) }
+										>
+											<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+												<span
+													className={ cn(
+														'text-sm font-semibold text-heading',
+														row.voided &&
+															'line-through'
+													) }
+												>
+													<Money
+														value={ row.amount }
+													/>
+												</span>
+												<span className={ PILL }>
+													{ row.method_label }
+												</span>
+												{ refund ? (
+													<span
+														className={ cn(
+															PILL,
+															'border-warning/40 text-warning'
+														) }
+													>
+														{ __(
+															'Refund',
+															'radius-hotel-booking'
+														) }
+													</span>
+												) : null }
+												{ row.voided ? (
+													<span
+														className={ cn(
+															PILL,
+															'border-destructive/40 text-destructive'
+														) }
+													>
+														{ __(
+															'Voided',
+															'radius-hotel-booking'
+														) }
+													</span>
+												) : null }
+											</div>
+											<p className="m-0 text-xs text-muted-foreground">
+												{ row.recorded_by
+													? sprintf(
+															/* translators: 1: date and time, 2: staff name. */
+															__(
+																'%1$s · by %2$s',
+																'radius-hotel-booking'
+															),
+															formatDateTime(
+																row.received_at
+															),
+															row.recorded_by
+													  )
+													: formatDateTime(
+															row.received_at
+													  ) }
+											</p>
+											{ row.reference ? (
+												<p className="m-0 text-xs text-muted-foreground">
+													{ sprintf(
+														/* translators: %s: transaction number of the payment. */
+														__(
+															'Reference: %s',
+															'radius-hotel-booking'
+														),
+														row.reference
+													) }
+												</p>
+											) : null }
+											{ row.note ? (
+												<p className="m-0 text-xs italic text-muted-foreground">
+													{ row.note }
+												</p>
+											) : null }
+											{ row.voided ? (
+												<p className="m-0 text-xs font-medium text-destructive">
+													{ sprintf(
+														/* translators: %s: why the payment was voided. */
+														__(
+															'Voided: %s',
+															'radius-hotel-booking'
+														),
+														row.void_reason
+													) }
+												</p>
+											) : null }
+											<div className="flex flex-wrap items-center gap-2 pt-1 empty:hidden">
+												{ row.receipt_urls?.html ? (
+													<a
+														href={
+															row.receipt_urls
+																.html
+														}
+														target="_blank"
+														rel="noopener noreferrer"
+														className={ CHIP }
+													>
+														<FileText
+															className="h-3.5 w-3.5"
+															aria-hidden="true"
+														/>
+														{ sprintf(
+															/* translators: %s: receipt number. */
+															__(
+																'Receipt %s',
+																'radius-hotel-booking'
+															),
+															row.receipt_no
+														) }
+													</a>
+												) : null }
+												{
+													/**
+													 * More links of a payment row (Pro: its
+													 * receipt photo), next to the receipt.
+													 *
+													 * @param {null}   content Nothing yet.
+													 * @param {Object} ctx     `{ payment, booking }`.
+													 */
+													applyFilters(
+														'rtbp.payment.row',
+														null,
+														{
+															payment: row,
+															booking,
+														}
+													)
+												}
+											</div>
+										</div>
+										{ canVoid && ! row.voided ? (
+											<Button
+												type="button"
+												variant="ghost"
+												size="sm"
+												className="shrink-0 text-destructive"
+												onClick={ () =>
+													setVoiding( row )
+												}
+											>
+												<Undo2
+													className="h-4 w-4"
+													aria-hidden="true"
+												/>
+												{ __(
+													'Void',
+													'radius-hotel-booking'
+												) }
+											</Button>
+										) : null }
+									</li>
+								);
+							} ) }
 						</ul>
 					) : null }
 				</div>
@@ -498,6 +597,7 @@ export default function PaymentsPanel( { booking } ) {
 
 			<RecordPaymentDialog
 				open={ recording }
+				bookingId={ booking.id }
 				// The booking's money is current after any room change; the ledger adds the methods.
 				ledger={
 					ledger.data && {

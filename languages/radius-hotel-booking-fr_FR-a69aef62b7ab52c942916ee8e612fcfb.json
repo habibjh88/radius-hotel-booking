@@ -40,6 +40,9 @@
             "Discount": [
                 "Remise"
             ],
+            "Voided": [
+                "Annul\u00e9"
+            ],
             "Balance due": [
                 "Reste \u00e0 payer"
             ],
@@ -91,11 +94,14 @@
             "No payment recorded yet.": [
                 "Aucun paiement enregistr\u00e9 pour le moment."
             ],
-            "Refund by %s": [
-                "Remboursement par %s"
+            "Refund": [
+                "Remboursement"
             ],
             "%1$s \u00b7 by %2$s": [
                 "%1$s \u00b7 par %2$s"
+            ],
+            "Reference: %s": [
+                "R\u00e9f\u00e9rence : %s"
             ],
             "Voided: %s": [
                 "Annul\u00e9 : %s"

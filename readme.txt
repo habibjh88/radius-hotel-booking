@@ -514,6 +514,13 @@ Booking form: the "How many rooms?" popup now centres its title, stepper and but
 Fixed: signed-in guests whose profile phone lacks a country code got "Enter a valid phone number".
 Guest page: new Website account card links, changes or unlinks the login that books as this guest.
 Booking form: signed-in guests without an e-mail on file can type one; it is saved.
+Developers: payment hooks and slots let add-ons attach data to payments and payment methods.
+Booking page: clearer payment rows with method tags and tidy receipt buttons.
+French: website account, payment method and payment row texts are now translated.
+Express booking: a filter lets a site greet phone-recognised guests by full name.
+Dashboard: the logo and hotel name in the sidebar now open the Dashboard.
+Focus outlines on links, buttons and fields now use the brand colour, not blue.
+Sidebar: after a reload, the menu scrolls so the open page stays visible.
 
 = 1.0.0 =
 Initial release.

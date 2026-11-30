@@ -19,8 +19,8 @@
             "Name": [
                 "Nom"
             ],
-            "How guests can pay you, in the order they see them. Guests get these instructions on the confirmation page and e-mail; staff pick the method when recording a payment.": [
-                "Comment les clients peuvent vous payer, dans l\u2019ordre o\u00f9 ils les voient. Les clients re\u00e7oivent ces instructions sur la page de confirmation et par e-mail ; le personnel choisit le mode lors de l\u2019enregistrement d\u2019un paiement."
+            "How guests can pay you, in the order they see them. Guests get these instructions on the confirmation page and e-mail; staff pick the method when recording a payment. A method offered on the dashboard only is never shown to guests.": [
+                "Comment les clients peuvent vous payer, dans l\u2019ordre o\u00f9 ils les voient. Les clients re\u00e7oivent ces instructions sur la page de confirmation et par e-mail ; le personnel choisit le mode lors de l\u2019enregistrement d\u2019un paiement. Un mode propos\u00e9 uniquement sur le tableau de bord n\u2019est jamais montr\u00e9 aux clients."
             ],
             "In the instructions, these tags are replaced for each booking:": [
                 "Dans les instructions, ces balises sont remplac\u00e9es pour chaque r\u00e9servation :"
@@ -28,8 +28,8 @@
             "The icon beside each name shows on the guest page; left empty, one is picked from the name.": [
                 "L\u2019ic\u00f4ne \u00e0 c\u00f4t\u00e9 de chaque nom s\u2019affiche sur la page du client ; si elle est vide, une ic\u00f4ne est choisie d\u2019apr\u00e8s le nom."
             ],
-            "Offer %s to guests": [
-                "Proposer %s aux clients"
+            "Offer %s": [
+                "Proposer %s"
             ],
             "this method": [
                 "ce mode"
@@ -39,6 +39,9 @@
             ],
             "off": [
                 "d\u00e9sactiv\u00e9"
+            ],
+            "Dashboard only": [
+                "Tableau de bord uniquement"
             ],
             "Move up": [
                 "Monter"
@@ -57,6 +60,18 @@
             ],
             "The short name is used on the dashboard, where space is tight. Guests always see the full name.": [
                 "Le nom court est utilis\u00e9 sur le tableau de bord, o\u00f9 la place est limit\u00e9e. Les clients voient toujours le nom complet."
+            ],
+            "Offered on": [
+                "Propos\u00e9 sur"
+            ],
+            "Staff can record payments with it; guests never see it on the website or in e-mails.": [
+                "Le personnel peut enregistrer des paiements avec ce mode ; les clients ne le voient jamais sur le site ni dans les e-mails."
+            ],
+            "Staff can record payments with it, and guests see it with its instructions.": [
+                "Le personnel peut enregistrer des paiements avec ce mode, et les clients le voient avec ses instructions."
+            ],
+            "Dashboard and website": [
+                "Tableau de bord et site"
             ],
             "Instructions for the guest": [
                 "Instructions pour le client"
@@ -90,6 +105,9 @@
             ],
             "Add a method": [
                 "Ajouter un mode"
+            ],
+            "Add back:": [
+                "Rajouter :"
             ]
         }
     }

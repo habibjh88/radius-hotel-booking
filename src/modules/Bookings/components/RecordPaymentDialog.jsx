@@ -8,6 +8,7 @@
  * shown on the fields.
  */
 import { useEffect, useId, useState } from 'react';
+import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 
 import { Field } from '@/components/common/Form';
@@ -86,6 +87,7 @@ const describe = ( summary ) => {
 export default function RecordPaymentDialog( {
 	open,
 	ledger,
+	bookingId = 0,
 	onClose,
 	onSubmit,
 } ) {
@@ -113,6 +115,8 @@ export default function RecordPaymentDialog( {
 			reference: '',
 			received_at: `${ siteToday() }T${ siteNowTime() }`,
 			note: '',
+			// Add-on fields (`rtbp.payment.fields`), sent as `extra`.
+			extra: {},
 		} );
 		setErrors( {} );
 	}, [ open ] ); // Only on opening: a refetch must not reset what is typed.
@@ -315,6 +319,36 @@ export default function RecordPaymentDialog( {
 							}
 						/>
 					</Field>
+					{
+						/**
+						 * Add-on fields under the note (Pro: the receipt photo).
+						 * Return React elements; they keep their data in `extra`,
+						 * sent with the payment and read on the server through
+						 * `rtbp_payment_extra`.
+						 *
+						 * @param {null}   fields Nothing yet.
+						 * @param {Object} ctx    `{ context: 'record', bookingId, type,
+						 *                        method (the chosen method), extra,
+						 *                        setExtra( patch ), errors, busy }`.
+						 */
+						applyFilters( 'rtbp.payment.fields', null, {
+							context: 'record',
+							bookingId,
+							type: values.type,
+							method: chosen || null,
+							extra: values.extra || {},
+							setExtra: ( patch ) =>
+								setValues( ( prev ) => ( {
+									...prev,
+									extra: {
+										...( prev.extra || {} ),
+										...patch,
+									},
+								} ) ),
+							errors,
+							busy,
+						} )
+					}
 					{ ! methods.length ? (
 						<p className="m-0 text-sm text-destructive">
 							{ __(

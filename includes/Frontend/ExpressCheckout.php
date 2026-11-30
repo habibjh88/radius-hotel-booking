@@ -241,13 +241,24 @@ class ExpressCheckout {
 			self::subject( $target ),
 			array( 'description' => __( 'Recognised a guest at express booking without a code', 'radius-hotel-booking' ) )
 		);
+		/**
+		 * Whether a guest recognised by phone alone (no code) sees their name in
+		 * full instead of `H••• R•••`. Off by default: anyone who types a phone
+		 * number would learn its owner's name and that they stayed here. The
+		 * e-mail and the document stay masked either way.
+		 *
+		 * @param bool $show Show the full name.
+		 */
+		$name = (bool) apply_filters( 'rtbp_express_show_name', false )
+			? static fn( string $value ): string => $value
+			: array( self::class, 'maskName' );
 		return array(
 			'status' => 'recognised',
 			'token'  => self::issueProof( $session, $target['guest_id'], $target['user_id'], false, $phone ),
 			'hint'   => array(
-				'name'       => self::maskName( $target['name'] ),
-				'first_name' => self::maskName( $details['first_name'] ),
-				'last_name'  => self::maskName( $details['last_name'] ),
+				'name'       => $name( $target['name'] ),
+				'first_name' => $name( $details['first_name'] ),
+				'last_name'  => $name( $details['last_name'] ),
 				'email'      => '' !== $target['email'] ? self::maskEmail( $target['email'] ) : '',
 				// The document on file: its type and last 4 only; the server adds the number at booking.
 				'document' => $details['id_on_file']

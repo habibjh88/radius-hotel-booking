@@ -49,6 +49,9 @@
             "Record refund": [
                 "Enregistrer un remboursement"
             ],
+            "Refund": [
+                "Remboursement"
+            ],
             "Balance due: %s": [
                 "Reste \u00e0 payer : %s"
             ],
@@ -60,9 +63,6 @@
             ],
             "Type": [
                 "Type"
-            ],
-            "Refund": [
-                "Remboursement"
             ],
             "The transaction number, or anything to find it by.": [
                 "Le num\u00e9ro de transaction, ou tout ce qui permet de le retrouver."

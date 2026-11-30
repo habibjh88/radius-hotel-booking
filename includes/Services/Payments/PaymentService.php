@@ -289,6 +289,16 @@ class PaymentService {
 		if ( ! $payment->id ) {
 			throw new \RuntimeException( 'The payment could not be saved.' );
 		}
+		/**
+		 * A payment or refund row was written, inside the booking's
+		 * transaction (booking row locked): an add-on stores what belongs to it
+		 * (Pro: links the receipt photo). Throwing rolls the payment back.
+		 *
+		 * @param Payment $payment New row.
+		 * @param Booking $booking Booking.
+		 * @param array   $extra   What `rtbp_payment_extra` returned (empty for imports).
+		 */
+		do_action( 'rtbp_payment_inserted', $payment, $booking, (array) ( $data['extra'] ?? array() ) );
 		if ( 'payment' === $data['type'] && (int) $booking->on_hold ) {
 			// Money in ends the hold (legacy parity).
 			$this->bookings->update( (int) $booking->id, array( 'on_hold' => 0 ) );
@@ -646,6 +656,20 @@ class PaymentService {
 			 * @param array $data `{ type, amount, method, reference, note, received_at }`.
 			 */
 			do_action( 'rtbp_payment_validated', $data );
+
+			/**
+			 * What an add-on adds to a payment or refund staff are taking now,
+			 * from the request's `extra` object (Pro: the receipt photo). A
+			 * listener checks its own input and may refuse by throwing a
+			 * DomainException (field errors show on the form). The result is
+			 * handed to `rtbp_payment_inserted` with the new row. Not run for imports.
+			 *
+			 * @param array $extra Add-on data (empty).
+			 * @param array $input The request's `extra` object, unchecked.
+			 * @param array $data  `{ type, amount, method, reference, note, received_at }`.
+			 */
+			$extra         = apply_filters( 'rtbp_payment_extra', array(), is_array( $input['extra'] ?? null ) ? $input['extra'] : array(), $data );
+			$data['extra'] = is_array( $extra ) ? $extra : array();
 		}
 		return $data;
 	}
