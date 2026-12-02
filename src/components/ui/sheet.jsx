@@ -49,7 +49,7 @@ const SheetContent = React.forwardRef(
 		ref
 	) => (
 		<SheetPortal>
-			<div className="rtbp-root notranslate" translate="no">
+			<div className="rtbp-root">
 				<SheetOverlay className={ overlayClassName } />
 				<SheetPrimitive.Content
 					ref={ ref }

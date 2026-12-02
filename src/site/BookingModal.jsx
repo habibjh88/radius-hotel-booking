@@ -112,10 +112,7 @@ export default function BookingModal( { label, children } ) {
 			{ used
 				? createPortal(
 						// Utilities are scoped *under* .rtbp-root, so the overlay is its child.
-						<div
-							className="rtbp-root rtbp-modal notranslate"
-							translate="no"
-						>
+						<div className="rtbp-root rtbp-modal">
 							<div
 								className={ `fixed inset-0 z-[100000] items-stretch justify-center bg-black/60 sm:items-start sm:p-6 ${
 									open ? 'flex' : 'hidden'

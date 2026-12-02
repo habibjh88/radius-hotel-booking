@@ -349,3 +349,31 @@ if ( ! function_exists( 'rtbp_table_prefix' ) ) {
 function rtbp_table( string $table ): string {
 	return rtbp_table_prefix() . $table;
 }
+
+/**
+ * Plain text, escaped for HTML, with its http(s) links made clickable (they
+ * open in a new tab). For text staff type that guests read, such as a payment
+ * method's account details holding a payment link.
+ *
+ * @param string $text Plain text.
+ *
+ * @return string Safe HTML: escaped text and `<a>` tags only.
+ */
+function rtbp_clickable_text( string $text ): string {
+	$parts = preg_split( '~(https?://[^\s<>"\']+)~i', $text, -1, PREG_SPLIT_DELIM_CAPTURE );
+	$html  = '';
+	foreach ( (array) $parts as $index => $part ) {
+		if ( 0 === $index % 2 ) {
+			$html .= esc_html( $part );
+			continue;
+		}
+		// A full stop or bracket closing the sentence is not part of the link.
+		$link  = rtrim( $part, '.,;:!?)]' );
+		$trail = substr( $part, strlen( $link ) );
+		$url   = esc_url( $link, array( 'http', 'https' ) );
+		$html .= '' === $url
+			? esc_html( $part )
+			: '<a href="' . $url . '" target="_blank" rel="noopener noreferrer">' . esc_html( $link ) . '</a>' . esc_html( $trail );
+	}
+	return $html;
+}

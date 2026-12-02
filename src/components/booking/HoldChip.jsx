@@ -30,6 +30,28 @@ export default function HoldChip( { expiresAt, expired } ) {
 	const seconds = Math.floor( ( left % 60000 ) / 1000 );
 	const over = expired || left <= 0;
 
+	// The sentence stays fixed and only the countdown changes, so a page
+	// translator (GTranslate) translates the words once instead of every
+	// second (the chip blinked between languages), and leaves the countdown,
+	// which it would read as a time of day.
+	const [ before, after = '' ] = __(
+		/* translators: %s: time left, e.g. 9 min 05 s. */
+		'Rooms held for %s',
+		'radius-hotel-booking'
+	).split( '%s' );
+	const clock = minutes
+		? sprintf(
+				/* translators: Time left on a hold. 1: minutes, 2: seconds (two digits). */
+				__( '%1$d min %2$s s', 'radius-hotel-booking' ),
+				minutes,
+				String( seconds ).padStart( 2, '0' )
+		  )
+		: sprintf(
+				/* translators: Time left on a hold, under a minute. %d: seconds. */
+				__( '%d s', 'radius-hotel-booking' ),
+				seconds
+		  );
+
 	return (
 		<span
 			className={ cn(
@@ -42,20 +64,24 @@ export default function HoldChip( { expiresAt, expired } ) {
 			aria-live="off"
 		>
 			<Timer className="h-3.5 w-3.5" aria-hidden="true" />
-			{ over
-				? __(
-						'Hold expired: rooms are checked again on confirm',
-						'radius-hotel-booking'
-				  )
-				: sprintf(
-						/* translators: 1: minutes, 2: seconds. */
-						__(
-							'Rooms held for %1$d:%2$s',
-							'radius-hotel-booking'
-						),
-						minutes,
-						String( seconds ).padStart( 2, '0' )
-				  ) }
+			{ over ? (
+				__(
+					'Hold expired: rooms are checked again on confirm',
+					'radius-hotel-booking'
+				)
+			) : (
+				// A flex gap, not a space: page translators drop the space.
+				<span className="inline-flex items-center gap-1">
+					{ before.trim() && <span>{ before.trim() }</span> }
+					<span
+						className="notranslate whitespace-nowrap tabular-nums"
+						translate="no"
+					>
+						{ clock }
+					</span>
+					{ after.trim() && <span>{ after.trim() }</span> }
+				</span>
+			) }
 		</span>
 	);
 }

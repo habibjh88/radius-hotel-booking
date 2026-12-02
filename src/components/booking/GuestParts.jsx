@@ -384,6 +384,7 @@ export function RoomCountPrompt( {
 	cancelRef.current = onCancel;
 	useEffect( () => {
 		inputRef.current?.focus();
+		// Selected so typing replaces the 1; the highlight is hidden on the input.
 		inputRef.current?.select();
 		const onKey = ( event ) => {
 			if ( 'Escape' === event.key ) {
@@ -466,7 +467,7 @@ export function RoomCountPrompt( {
 						onChange={ ( event ) => setCount( event.target.value ) }
 						onBlur={ () => setCount( fit( count ) ) }
 						className="h-12"
-						inputClassName="w-20 text-xl font-bold"
+						inputClassName="w-20 text-xl font-bold selection:bg-transparent selection:text-inherit"
 					/>
 				</div>
 				<p className="m-0 mt-3 text-center text-sm text-muted-foreground">

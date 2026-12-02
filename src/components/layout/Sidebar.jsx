@@ -82,6 +82,17 @@ function Brand( { collapsed, onNavigate } ) {
 const PAGE_ONLY = [ '/rooms/floors' ];
 
 /**
+ * Where a sub-link goes: its path, plus `search` (a tab) as the query.
+ *
+ * @param {Object} item `{ path, search? }`.
+ * @return {string} Target.
+ */
+const subTarget = ( item ) =>
+	item.search
+		? `${ item.path }?${ new URLSearchParams( item.search ) }`
+		: item.path;
+
+/**
  * One navigation link, with its sub-links (`route.subnav`) below it. They show
  * only while one of the item's pages is open; clicking the item there folds
  * them away again.
@@ -245,20 +256,25 @@ function NavItem( { route, claimed = [], collapsed, onNavigate } ) {
 			{ shown ? (
 				<ul className="m-0 mb-1 ml-[21px] mt-0.5 list-none space-y-0.5 border-l border-border p-0 pl-3">
 					{ subnav.map( ( item ) => (
-						<li key={ item.path } className="m-0">
+						<li key={ subTarget( item ) } className="m-0">
 							<NavLink
-								to={ item.path }
+								to={ subTarget( item ) }
 								end
 								onClick={ onNavigate }
-								className={ ( { isActive } ) =>
-									cn(
+								className={ ( { isActive: linkActive } ) => {
+									// A sub-link to a tab is active on that tab only.
+									const isActive = item.search
+										? pathname === item.path &&
+										  matches( item.search )
+										: linkActive;
+									return cn(
 										'flex h-8 items-center rounded-md px-3 text-[13px] no-underline outline-none transition-colors duration-150',
 										'focus-visible:ring-2 focus-visible:ring-ring',
 										isActive
 											? 'bg-primary-softer font-semibold text-primary'
 											: 'font-medium text-muted-foreground hover:bg-primary-softer hover:text-heading'
-									)
-								}
+									);
+								} }
 							>
 								<span className="truncate">{ item.label }</span>
 								{ item.locked ? (

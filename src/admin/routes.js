@@ -16,9 +16,11 @@
  *                 `mobileLabel` is its tab label, an `_x()` string with a
  *                 "phone tab bar" context so a translator can pick a
  *                 shorter word than the menu label (French: "Accueil").
- * - `subnav`      Optional `[ { path, label } ]` sub-links shown under the item
- *                 in the sidebar while one of its pages is open (or the item
- *                 is clicked); they need the item's own capability and keys.
+ * - `subnav`      Optional `[ { path, label, search? } ]` sub-links shown under
+ *                 the item in the sidebar while one of its pages is open (or
+ *                 the item is clicked); they need the item's own capability and
+ *                 keys. `search` (`{ tab: 'shifts' }`) links to a tab of a
+ *                 page, active only while that query matches.
  * - `redirect`    Path to send the user to instead of rendering a screen.
  * - `navOnly`     A sidebar (and search) entry only, never a router route: it
  *                 links to another route's `path`, with `navSearch`

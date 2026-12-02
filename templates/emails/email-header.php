@@ -2,6 +2,9 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
+// The hotel's brand colour (Settings → Display), as a strip above the header.
+$rtbp_accent = sanitize_hex_color( (string) rtbp_setting( 'display', 'primaryColor', '#1d4ed8' ) );
+$rtbp_accent = $rtbp_accent ? $rtbp_accent : '#1d4ed8';
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -56,7 +59,7 @@ do_action( 'rtbp_email_before_wrapper' );
 
 							<!-- Header Section -->
 							<tr>
-								<td id="template_header" style="background: linear-gradient(to right, #2563eb, #1d4ed8); background-color: #2563eb; padding: 24px; text-align: center; border-radius: 8px 8px 0 0;">
+								<td id="template_header" style="background-color: #ffffff; border-top: 4px solid <?php echo esc_attr( $rtbp_accent ); ?>; border-bottom: 1px solid #f3f4f6; padding: 24px; text-align: center; border-radius: 8px 8px 0 0;">
 									<?php
 									/**
 									 * Hook: rtbp_email_header_content

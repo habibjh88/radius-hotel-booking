@@ -78,7 +78,8 @@ class TemplateHooks {
 			<tr>
 				<td align="center">
 					<?php if ( $logo_url ) : ?>
-						<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $site_name ); ?>" width="64" height="64" style="display: block; margin: 0 auto 12px; border-radius: 8px;" />
+						<?php // Height only: a wide or tall logo keeps its proportions. ?>
+						<img src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $site_name ); ?>" height="64" style="display: block; margin: 0 auto 12px; height: 64px; width: auto; max-width: 240px;" />
 					<?php else : ?>
 						<table border="0" cellspacing="0" cellpadding="0" style="margin: 0 auto 12px;">
 							<tr>

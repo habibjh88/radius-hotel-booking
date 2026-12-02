@@ -183,7 +183,7 @@ export default function Accounts( { value, setField, errors } ) {
 						'radius-hotel-booking'
 					) }
 					description={ __(
-						'The confirmation page and the guest’s invoice and receipt links show “Alice D.”, “a•••@gmail.com” and “•••• 56”. Those pages open with a link only, so this keeps a guest’s details private if someone else books with their phone number or the link is shared. Staff screens and e-mails always show everything.',
+						'The guest’s invoice and receipt links show “Alice D.”, “a•••@gmail.com” and “•••• 56”. Those pages open with a link only, so this keeps a guest’s details private if someone else books with their phone number or the link is shared. The confirmation page shows the full name and never the phone or e-mail. Staff screens and e-mails always show everything.',
 						'radius-hotel-booking'
 					) }
 					checked={ value.maskGuestContact }

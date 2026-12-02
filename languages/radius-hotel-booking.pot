@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T12:20:59+00:00\n"
+"POT-Creation-Date: 2026-12-02T06:01:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: radius-hotel-booking\n"
@@ -863,7 +863,7 @@ msgid "Sign-in"
 msgstr ""
 
 #: includes/ActivityLog/ActionCatalog.php:239
-#: templates/booking/confirmation.php:145
+#: templates/booking/confirmation.php:141
 #: src/admin/routes.js:181
 #: src/modules/Bookings/components/PaymentsPanel.jsx:375
 #: src/modules/Settings/sections/index.js:114
@@ -1188,7 +1188,7 @@ msgid "Payment taken off hold."
 msgstr ""
 
 #: includes/Controllers/PricingController.php:57
-#: includes/Services/Booking/BookingService.php:499
+#: includes/Services/Booking/BookingService.php:501
 msgid "Choose the arrival date."
 msgstr ""
 
@@ -1981,7 +1981,7 @@ msgid "On phones the cards stack in one column."
 msgstr ""
 
 #: includes/Frontend/Embeds.php:260
-#: src/components/booking/GuestParts.jsx:454
+#: src/components/booking/GuestParts.jsx:455
 msgid "Number of rooms"
 msgstr ""
 
@@ -2088,7 +2088,7 @@ msgid "It is valid for %d minutes. If you did not ask for it, you can ignore thi
 msgstr ""
 
 #: includes/Frontend/ExpressCheckout.php:478
-#: includes/Services/Booking/BookingService.php:405
+#: includes/Services/Booking/BookingService.php:407
 msgid "e-mail"
 msgstr ""
 
@@ -2132,21 +2132,21 @@ msgid "We could not create your account. Please try again."
 msgstr ""
 
 #: includes/Frontend/GuestAccount.php:545
-#: includes/Services/Booking/PublicBookingService.php:746
+#: includes/Services/Booking/PublicBookingService.php:748
 #: src/components/booking/GuestForm.jsx:132
 #: src/components/booking/SignInDialog.jsx:398
 msgid "Enter your first name."
 msgstr ""
 
 #: includes/Frontend/GuestAccount.php:548
-#: includes/Services/Booking/PublicBookingService.php:749
+#: includes/Services/Booking/PublicBookingService.php:751
 #: src/components/booking/GuestForm.jsx:142
 #: src/components/booking/SignInDialog.jsx:404
 msgid "Enter your last name."
 msgstr ""
 
 #: includes/Frontend/GuestAccount.php:551
-#: includes/Services/Booking/PublicBookingService.php:753
+#: includes/Services/Booking/PublicBookingService.php:755
 #: src/components/booking/GuestForm.jsx:151
 #: src/components/booking/SignInDialog.jsx:413
 msgid "Enter a phone number we can reach you on."
@@ -2349,7 +2349,7 @@ msgid "Children"
 msgstr ""
 
 #: includes/Privacy/GuestPrivacy.php:144
-#: templates/booking/confirmation.php:133
+#: templates/booking/confirmation.php:129
 #: templates/documents/invoice.php:163
 #: templates/emails/guest-booking-received.php:38
 #: templates/emails/guest-booking-status.php:41
@@ -2363,7 +2363,7 @@ msgstr ""
 
 #: includes/Privacy/GuestPrivacy.php:145
 #: includes/Services/Reports/ReportService.php:346
-#: templates/booking/confirmation.php:135
+#: templates/booking/confirmation.php:131
 #: templates/emails/guest-booking-received.php:43
 #: src/lib/status.js:72
 #: src/modules/Bookings/components/PaymentsPanel.jsx:97
@@ -2585,7 +2585,7 @@ msgstr ""
 
 #: includes/Services/Availability/HoldService.php:151
 #: includes/Services/Booking/BookingLineService.php:137
-#: includes/Services/Booking/BookingService.php:502
+#: includes/Services/Booking/BookingService.php:504
 #: includes/Services/Booking/BookingWriter.php:123
 msgid "Choose a room."
 msgstr ""
@@ -2593,7 +2593,7 @@ msgstr ""
 #. translators: %d: most rooms per booking.
 #: includes/Services/Availability/HoldService.php:214
 #: includes/Services/Booking/BookingLineService.php:167
-#: includes/Services/Booking/BookingService.php:682
+#: includes/Services/Booking/BookingService.php:684
 #, php-format
 msgid "A booking can take at most %d rooms."
 msgstr ""
@@ -2747,66 +2747,66 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: 'phone' or 'e-mail', 2: guest name, 3: guest reference.
-#: includes/Services/Booking/BookingService.php:404
+#: includes/Services/Booking/BookingService.php:406
 #, php-format
 msgid "This %1$s is already on file for %2$s (%3$s). Use that guest, or correct the details."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:405
+#: includes/Services/Booking/BookingService.php:407
 msgid "phone"
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:439
+#: includes/Services/Booking/BookingService.php:441
 msgid "This booking does not match the rooms held for you. Choose the rooms again."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:466
+#: includes/Services/Booking/BookingService.php:468
 #: includes/Services/Payments/PaymentService.php:793
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:480
+#: includes/Services/Booking/BookingService.php:482
 msgid "This guest is banned. A booking cannot be made for them."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:505
+#: includes/Services/Booking/BookingService.php:507
 msgid "Choose a rate."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:508
+#: includes/Services/Booking/BookingService.php:510
 msgid "Enter the number of guests."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:545
-#: includes/Services/Booking/BookingService.php:698
+#: includes/Services/Booking/BookingService.php:547
+#: includes/Services/Booking/BookingService.php:700
 #: includes/Services/Payments/PaymentService.php:600
 msgid "Choose from the list."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:549
-#: includes/Services/Booking/BookingService.php:553
+#: includes/Services/Booking/BookingService.php:551
+#: includes/Services/Booking/BookingService.php:555
 msgid "Enter a valid date and time."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:557
+#: includes/Services/Booking/BookingService.php:559
 msgid "Enter a valid order ID."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:561
-#: includes/Services/Booking/BookingService.php:568
+#: includes/Services/Booking/BookingService.php:563
+#: includes/Services/Booking/BookingService.php:570
 msgid "Enter an amount of 0 or more."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:679
+#: includes/Services/Booking/BookingService.php:681
 msgid "Add at least one room."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:693
+#: includes/Services/Booking/BookingService.php:695
 #: src/components/booking/BookingFlow.jsx:558
 msgid "Choose the guest or add a new one."
 msgstr ""
 
-#: includes/Services/Booking/BookingService.php:702
+#: includes/Services/Booking/BookingService.php:704
 #: includes/Services/Payments/PaymentService.php:613
 #: includes/Services/Payments/PaymentService.php:624
 msgid "This is too long."
@@ -2995,7 +2995,7 @@ msgid "These rooms were just taken. Please choose another option."
 msgstr ""
 
 #: includes/Services/Booking/PublicBookingService.php:253
-#: includes/Services/Booking/PublicBookingService.php:609
+#: includes/Services/Booking/PublicBookingService.php:611
 msgid "We could not take this booking online. Please contact the hotel."
 msgstr ""
 
@@ -3024,70 +3024,70 @@ msgstr ""
 msgid "This e-mail is already used by another guest. Use your own, or contact the hotel."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:602
+#: includes/Services/Booking/PublicBookingService.php:604
 msgid "A banned guest tried to book on the website; the booking was refused."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:603
+#: includes/Services/Booking/PublicBookingService.php:605
 msgid "A website booking used this guest's phone or e-mail with other details; it was refused and the visitor was told which details to check."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:639
+#: includes/Services/Booking/PublicBookingService.php:641
 msgid "This phone number is already on file with us under another name."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:640
+#: includes/Services/Booking/PublicBookingService.php:642
 msgid "This e-mail is already on file with us under another name."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:644
+#: includes/Services/Booking/PublicBookingService.php:646
 msgid "Your phone number and e-mail belong to two different guests on file. Use the phone and e-mail of one person, or contact the hotel."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:646
+#: includes/Services/Booking/PublicBookingService.php:648
 msgid "This phone number belongs to another guest on file."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:647
+#: includes/Services/Booking/PublicBookingService.php:649
 msgid "This e-mail belongs to another guest on file."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:650
+#: includes/Services/Booking/PublicBookingService.php:652
 msgid "Your name and contact details match an earlier booking, but the identity document does not. Enter the same document as last time, or contact the hotel."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:652
+#: includes/Services/Booking/PublicBookingService.php:654
 msgid "This is not the document we have on file for you."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:656
+#: includes/Services/Booking/PublicBookingService.php:658
 msgid "Your phone number and e-mail are already on file with us under another name. Enter the name from your earlier booking, use your own phone and e-mail, or contact the hotel."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:658
+#: includes/Services/Booking/PublicBookingService.php:660
 msgid "This phone number is already on file with us under another name. Enter the name from your earlier booking, use your own phone number, or contact the hotel."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:659
+#: includes/Services/Booking/PublicBookingService.php:661
 msgid "This e-mail is already on file with us under another name. Enter the name from your earlier booking, use your own e-mail, or contact the hotel."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:759
+#: includes/Services/Booking/PublicBookingService.php:761
 #: src/components/booking/GuestForm.jsx:191
 msgid "Choose your identity document type."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:762
+#: includes/Services/Booking/PublicBookingService.php:764
 #: src/components/booking/GuestForm.jsx:197
 msgid "Enter the number of your identity document."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:766
+#: includes/Services/Booking/PublicBookingService.php:768
 #: src/components/booking/GuestForm.jsx:161
 msgid "Enter your e-mail address."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:769
+#: includes/Services/Booking/PublicBookingService.php:771
 #: includes/Services/Guests/GuestService.php:663
 #: includes/Settings/SettingsValidator.php:164
 #: src/components/booking/GuestForm.jsx:168
@@ -3095,17 +3095,17 @@ msgstr ""
 msgid "Enter a valid e-mail address."
 msgstr ""
 
-#: includes/Services/Booking/PublicBookingService.php:770
+#: includes/Services/Booking/PublicBookingService.php:772
 #: src/components/booking/GuestForm.jsx:169
 msgid "Enter a valid e-mail address, or leave it empty."
 msgstr ""
 
-#: includes/Services/Booking/ReferenceRenumber.php:90
+#: includes/Services/Booking/ReferenceRenumber.php:91
 msgid "The bookings could not be renumbered. Nothing was changed."
 msgstr ""
 
 #. translators: %d: number of bookings.
-#: includes/Services/Booking/ReferenceRenumber.php:101
+#: includes/Services/Booking/ReferenceRenumber.php:102
 #, php-format
 msgid "Renumbered %d booking to the new reference format"
 msgid_plural "Renumbered %d bookings to the new reference format"
@@ -3776,7 +3776,7 @@ msgstr ""
 #: templates/booking/room-type.php:141
 #: src/admin/routes.js:217
 #: src/admin/routes.js:237
-#: src/components/booking/RoomDetailsDialog.jsx:303
+#: src/components/booking/RoomDetailsDialog.jsx:299
 #: src/modules/ContentTranslations/index.jsx:88
 #: src/modules/Rooms/Amenities.jsx:379
 #: src/modules/Rooms/components/RoomTypeForm.jsx:449
@@ -4809,11 +4809,11 @@ msgstr ""
 msgid "Not paid yet"
 msgstr ""
 
-#: includes/Services/SettingsTransferService.php:295
+#: includes/Services/SettingsTransferService.php:297
 msgid "This is not a settings file exported from Radius Hotel Booking."
 msgstr ""
 
-#: includes/Services/SettingsTransferService.php:299
+#: includes/Services/SettingsTransferService.php:301
 msgid "This settings file was made by a newer version of the plugin. Update the plugin, then import it again."
 msgstr ""
 
@@ -5374,7 +5374,7 @@ msgstr ""
 msgid "In the name of %s"
 msgstr ""
 
-#: templates/booking/confirmation.php:114
+#: templates/booking/confirmation.php:110
 #: src/components/booking/GuestBookingOnePage.jsx:220
 #: src/components/booking/GuestParts.jsx:132
 #: src/components/booking/GuestParts.jsx:137
@@ -5385,7 +5385,7 @@ msgstr ""
 #. translators: 1: room number, 2: booking reference.
 #. translators: 1: room number, 2: floor name.
 #. translators: 1: room number, 2: rate plan.
-#: templates/booking/confirmation.php:121
+#: templates/booking/confirmation.php:117
 #: templates/emails/guest-booking-received.php:30
 #: templates/emails/guest-booking-status.php:33
 #: src/components/booking/BookingDone.jsx:65
@@ -5396,7 +5396,7 @@ msgstr ""
 msgid "Room %1$s · %2$s"
 msgstr ""
 
-#: templates/booking/confirmation.php:132
+#: templates/booking/confirmation.php:128
 #: src/components/booking/SummaryStep.jsx:76
 #: src/components/booking/SummaryStep.jsx:79
 #: src/modules/Bookings/components/RecordPaymentDialog.jsx:209
@@ -5404,29 +5404,29 @@ msgstr ""
 msgid "Payment"
 msgstr ""
 
-#: templates/booking/confirmation.php:138
+#: templates/booking/confirmation.php:134
 #: templates/emails/guest-booking-received.php:49
 msgid "To pay"
 msgstr ""
 
-#: templates/booking/confirmation.php:140
+#: templates/booking/confirmation.php:136
 msgid "Paid in full. Thank you!"
 msgstr ""
 
 #. translators: %s: payment method, e.g. Wave.
-#: templates/booking/confirmation.php:154
+#: templates/booking/confirmation.php:150
 #, php-format
 msgid "Refund · %s"
 msgstr ""
 
 #. translators: %s: payment reference, e.g. a transaction number.
-#: templates/booking/confirmation.php:164
+#: templates/booking/confirmation.php:160
 #, php-format
 msgid "Ref. %s"
 msgstr ""
 
 #. translators: %s: receipt number.
-#: templates/booking/confirmation.php:172
+#: templates/booking/confirmation.php:168
 #: templates/documents/receipt.php:33
 #: src/modules/Bookings/components/PaymentsPanel.jsx:543
 #, php-format,js-format
@@ -5434,56 +5434,56 @@ msgid "Receipt %s"
 msgstr ""
 
 #. translators: %s: date and time.
-#: templates/booking/confirmation.php:188
+#: templates/booking/confirmation.php:184
 #, php-format
 msgid "The payment was due %s. Please pay now or contact the hotel: your room may be released."
 msgstr ""
 
 #. translators: %s: date and time.
-#: templates/booking/confirmation.php:193
+#: templates/booking/confirmation.php:189
 #: templates/emails/guest-booking-received.php:62
 #, php-format
 msgid "Please pay before %s."
 msgstr ""
 
 #. translators: %s: booking reference.
-#: templates/booking/confirmation.php:204
+#: templates/booking/confirmation.php:200
 #: templates/emails/guest-booking-received.php:69
 #, php-format
 msgid "Quote the reference %s with your payment."
 msgstr ""
 
-#: templates/booking/confirmation.php:228
+#: templates/booking/confirmation.php:234
 msgid "Documents"
 msgstr ""
 
 #. translators: %s: invoice number.
-#: templates/booking/confirmation.php:233
+#: templates/booking/confirmation.php:239
 #: templates/documents/invoice.php:36
 #, php-format
 msgid "Invoice %s"
 msgstr ""
 
 #. translators: 1: receipt number, 2: amount.
-#: templates/booking/confirmation.php:241
+#: templates/booking/confirmation.php:247
 #, php-format
 msgid "Receipt %1$s · %2$s"
 msgstr ""
 
 #. translators: 1: days, 2: hours.
-#: templates/booking/confirmation.php:266
+#: templates/booking/confirmation.php:272
 #, php-format
 msgid "(%1$d d %2$d h left)"
 msgstr ""
 
 #. translators: 1: hours, 2: minutes.
-#: templates/booking/confirmation.php:268
+#: templates/booking/confirmation.php:274
 #, php-format
 msgid "(%1$d h %2$d min left)"
 msgstr ""
 
 #. translators: %d: minutes.
-#: templates/booking/confirmation.php:270
+#: templates/booking/confirmation.php:276
 #, php-format
 msgid "(%d min left)"
 msgstr ""
@@ -5578,8 +5578,8 @@ msgstr ""
 #: src/components/booking/AccountBar.jsx:283
 #: src/components/booking/AccountBar.jsx:460
 #: src/components/booking/SignInDialog.jsx:329
-#: src/components/booking/SignInDialog.jsx:817
-#: src/components/booking/SignInDialog.jsx:874
+#: src/components/booking/SignInDialog.jsx:813
+#: src/components/booking/SignInDialog.jsx:870
 #: src/modules/Settings/sections/Accounts.jsx:78
 msgid "Sign in"
 msgstr ""
@@ -5769,13 +5769,13 @@ msgstr ""
 msgid "How to pay"
 msgstr ""
 
-#: templates/emails/guest-booking-received.php:103
+#: templates/emails/guest-booking-received.php:113
 #: templates/emails/guest-payment-received.php:52
 msgid "See your booking"
 msgstr ""
 
 #. translators: %s: invoice number.
-#: templates/emails/guest-booking-received.php:110
+#: templates/emails/guest-booking-received.php:120
 #, php-format
 msgid "Your invoice %s"
 msgstr ""
@@ -6432,7 +6432,7 @@ msgstr ""
 
 #: src/components/booking/AccountBar.jsx:272
 #: src/components/booking/AccountBar.jsx:373
-#: src/components/booking/ExpressCheckout.jsx:171
+#: src/components/booking/ExpressCheckout.jsx:167
 #: src/modules/Settings/sections/Accounts.jsx:58
 #: src/modules/Settings/sections/Accounts.jsx:118
 msgid "Express booking"
@@ -6441,9 +6441,9 @@ msgstr ""
 #: src/components/booking/AccountBar.jsx:295
 #: src/components/booking/AccountBar.jsx:471
 #: src/components/booking/AccountBar.jsx:477
-#: src/components/booking/SignInDialog.jsx:821
-#: src/components/booking/SignInDialog.jsx:895
-#: src/components/booking/SignInDialog.jsx:916
+#: src/components/booking/SignInDialog.jsx:817
+#: src/components/booking/SignInDialog.jsx:891
+#: src/components/booking/SignInDialog.jsx:912
 #: src/modules/Settings/sections/Accounts.jsx:88
 msgid "Create an account"
 msgstr ""
@@ -6728,9 +6728,9 @@ msgid "Enter the 6-digit code."
 msgstr ""
 
 #: src/components/booking/ExpressCheckout.jsx:137
-#: src/components/booking/GuestParts.jsx:428
-#: src/components/booking/RateDetailsDialog.jsx:109
-#: src/components/booking/RoomDetailsDialog.jsx:264
+#: src/components/booking/GuestParts.jsx:429
+#: src/components/booking/RateDetailsDialog.jsx:105
+#: src/components/booking/RoomDetailsDialog.jsx:260
 #: src/components/booking/SignInDialog.jsx:629
 #: src/components/layout/AppShell.jsx:182
 #: src/components/ui/dialog.jsx:45
@@ -6738,49 +6738,49 @@ msgstr ""
 #: src/gallery/Viewer.jsx:65
 #: src/modules/Settings/sections/RenumberBookings.jsx:188
 #: src/site/App.jsx:67
-#: src/site/BookingModal.jsx:151
+#: src/site/BookingModal.jsx:148
 msgid "Close"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:183
+#: src/components/booking/ExpressCheckout.jsx:179
 msgid "Enter your phone number so we can recognise you and speed up your booking."
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:190
+#: src/components/booking/ExpressCheckout.jsx:186
 #: src/modules/Settings/sections/Accounts.jsx:233
 msgid "Phone number"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:210
+#: src/components/booking/ExpressCheckout.jsx:206
 #: src/components/booking/GuestBookingSteps.jsx:689
 #: src/modules/Rooms/components/MoveRoomDialog.jsx:254
 msgid "Continue"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:217
+#: src/components/booking/ExpressCheckout.jsx:213
 msgid "Fill in my details myself"
 msgstr ""
 
 #. translators: 1: e-mail or SMS, 2: where it went, e.g. "a•••@gmail.com".
-#: src/components/booking/ExpressCheckout.jsx:232
+#: src/components/booking/ExpressCheckout.jsx:228
 #, js-format
 msgid "Welcome back! We sent a 6-digit code by %1$s to %2$s. Enter it to fill in your details."
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:242
+#: src/components/booking/ExpressCheckout.jsx:238
 #: src/modules/Settings/sections/Phone.jsx:133
 msgid "Code"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:270
+#: src/components/booking/ExpressCheckout.jsx:266
 msgid "Fill in my details"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:282
+#: src/components/booking/ExpressCheckout.jsx:278
 msgid "Send a new code"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:295
+#: src/components/booking/ExpressCheckout.jsx:291
 msgid "Use another number"
 msgstr ""
 
@@ -7036,20 +7036,20 @@ msgstr ""
 msgid "Continue my booking"
 msgstr ""
 
-#: src/components/booking/GuestParts.jsx:437
+#: src/components/booking/GuestParts.jsx:438
 msgid "How many rooms?"
 msgstr ""
 
-#: src/components/booking/GuestParts.jsx:458
+#: src/components/booking/GuestParts.jsx:459
 msgid "One room less"
 msgstr ""
 
-#: src/components/booking/GuestParts.jsx:462
+#: src/components/booking/GuestParts.jsx:463
 msgid "One room more"
 msgstr ""
 
 #. translators: %d: most rooms the guest can take.
-#: src/components/booking/GuestParts.jsx:475
+#: src/components/booking/GuestParts.jsx:476
 #, js-format
 msgid "Up to %d room."
 msgid_plural "Up to %d rooms."
@@ -7057,12 +7057,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the party, e.g. 2 adults · 1 child.
-#: src/components/booking/GuestParts.jsx:485
+#: src/components/booking/GuestParts.jsx:486
 #, js-format
 msgid "Each room: %s."
 msgstr ""
 
-#: src/components/booking/GuestParts.jsx:496
+#: src/components/booking/GuestParts.jsx:497
 #: src/components/common/NotesPanel.jsx:126
 #: src/components/icons/IconPicker.jsx:545
 #: src/modules/Bookings/components/CheckInDialog.jsx:157
@@ -7087,7 +7087,7 @@ msgid "Cancel"
 msgstr ""
 
 #. translators: %d: number of rooms.
-#: src/components/booking/GuestParts.jsx:505
+#: src/components/booking/GuestParts.jsx:506
 #, js-format
 msgid "Book %d room"
 msgid_plural "Book %d rooms"
@@ -7239,14 +7239,26 @@ msgstr ""
 msgid "New guest"
 msgstr ""
 
-#: src/components/booking/HoldChip.jsx:46
-msgid "Hold expired: rooms are checked again on confirm"
+#. translators: %s: time left, e.g. 9 min 05 s.
+#: src/components/booking/HoldChip.jsx:37
+#, js-format
+msgid "Rooms held for %s"
 msgstr ""
 
-#. translators: 1: minutes, 2: seconds.
-#: src/components/booking/HoldChip.jsx:52
+#. translators: Time left on a hold. 1: minutes, 2: seconds (two digits).
+#: src/components/booking/HoldChip.jsx:45
 #, js-format
-msgid "Rooms held for %1$d:%2$s"
+msgid "%1$d min %2$s s"
+msgstr ""
+
+#. translators: Time left on a hold, under a minute. %d: seconds.
+#: src/components/booking/HoldChip.jsx:51
+#, js-format
+msgid "%d s"
+msgstr ""
+
+#: src/components/booking/HoldChip.jsx:68
+msgid "Hold expired: rooms are checked again on confirm"
 msgstr ""
 
 #: src/components/booking/HotelBrand.jsx:58
@@ -7340,12 +7352,12 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: src/components/booking/RateDetailsDialog.jsx:137
+#: src/components/booking/RateDetailsDialog.jsx:133
 #: src/modules/RatePlans/components/RatePlanSheet.jsx:498
 msgid "Check-in & check-out"
 msgstr ""
 
-#: src/components/booking/RateDetailsDialog.jsx:154
+#: src/components/booking/RateDetailsDialog.jsx:150
 #: src/modules/RatePlans/components/RatePlanSheet.jsx:470
 msgid "Policy"
 msgstr ""
@@ -7480,7 +7492,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/components/booking/RoomCardParts.jsx:495
-#: src/components/booking/RoomDetailsDialog.jsx:336
+#: src/components/booking/RoomDetailsDialog.jsx:332
 #: src/modules/Settings/sections/Website.jsx:558
 msgid "(opens in a new tab)"
 msgstr ""
@@ -7501,7 +7513,7 @@ msgstr ""
 msgid "%1$d / %2$d"
 msgstr ""
 
-#: src/components/booking/RoomDetailsDialog.jsx:331
+#: src/components/booking/RoomDetailsDialog.jsx:327
 msgid "See the full room page"
 msgstr ""
 
@@ -7725,7 +7737,7 @@ msgid "Signing in…"
 msgstr ""
 
 #: src/components/booking/SignInDialog.jsx:505
-#: src/components/booking/SignInDialog.jsx:786
+#: src/components/booking/SignInDialog.jsx:782
 msgid "Sign in to your account"
 msgstr ""
 
@@ -7747,28 +7759,28 @@ msgstr ""
 msgid "Creating your account…"
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:782
+#: src/components/booking/SignInDialog.jsx:778
 msgid "Create your account"
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:796
+#: src/components/booking/SignInDialog.jsx:792
 msgid "Book faster next time: your details are filled in for you. You stay on this page."
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:800
+#: src/components/booking/SignInDialog.jsx:796
 msgid "Your details are filled in for you, and you stay on this page."
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:809
+#: src/components/booking/SignInDialog.jsx:805
 msgid "Your account"
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:862
+#: src/components/booking/SignInDialog.jsx:858
 msgid "Already have an account?"
 msgstr ""
 
-#: src/components/booking/SignInDialog.jsx:883
-#: src/components/booking/SignInDialog.jsx:906
+#: src/components/booking/SignInDialog.jsx:879
+#: src/components/booking/SignInDialog.jsx:902
 msgid "New here?"
 msgstr ""
 
@@ -11885,7 +11897,7 @@ msgid "Mask guest details on public pages"
 msgstr ""
 
 #: src/modules/Settings/sections/Accounts.jsx:185
-msgid "The confirmation page and the guest’s invoice and receipt links show “Alice D.”, “a•••@gmail.com” and “•••• 56”. Those pages open with a link only, so this keeps a guest’s details private if someone else books with their phone number or the link is shared. Staff screens and e-mails always show everything."
+msgid "The guest’s invoice and receipt links show “Alice D.”, “a•••@gmail.com” and “•••• 56”. Those pages open with a link only, so this keeps a guest’s details private if someone else books with their phone number or the link is shared. The confirmation page shows the full name and never the phone or e-mail. Staff screens and e-mails always show everything."
 msgstr ""
 
 #: src/modules/Settings/sections/Accounts.jsx:196
@@ -13397,7 +13409,7 @@ msgstr ""
 msgid "Paste a shortcode into a Shortcode block, the classic editor or an Elementor Shortcode widget. Each one shows the same thing wherever it is placed."
 msgstr ""
 
-#: src/site/BookingModal.jsx:134
-#: src/site/BookingModal.jsx:142
+#: src/site/BookingModal.jsx:131
+#: src/site/BookingModal.jsx:139
 msgid "Book your stay"
 msgstr ""

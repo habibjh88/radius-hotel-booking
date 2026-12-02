@@ -542,6 +542,14 @@ Sidebar: after a reload, the menu scrolls so the open page stays visible.
 Fixed: booking form vanished when GTranslate or Google Translate translated the page.
 New Settings → Display → "Show Pro features" hides every PRO badge and locked Pro item.
 Privacy: guests can be exported and erased with WordPress's personal data tools.
+Tweaked: the "How many rooms?" number no longer shows a selection highlight.
+Fixed: GTranslate and browser translators now translate the booking panel without breaking it.
+Fixed: dashboard vanished when opening a language dropdown on sites showing WordPress emoji images.
+New: links in a payment method's account details are clickable for guests and in e-mails.
+Tweaked: the room hold countdown reads "14 min 35 s" and no longer flickers when translated.
+Tweaked: the booking confirmation page shows the guest's full name, without phone or e-mail.
+Tweaked: e-mail header is white with the hotel's brand colour; the logo keeps its shape.
+New: sidebar sub-links can open a page's tab directly, for add-ons.
 
 = 1.0.0 =
 Initial release.

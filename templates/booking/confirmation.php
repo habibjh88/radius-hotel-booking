@@ -95,10 +95,6 @@ $rtbp_due   = (float) $view['balance_due'];
 			?>
 			</p>
 		<?php endif; ?>
-		<?php $rtbp_contact = array_filter( array( $view['guest_phone'] ?? '', $view['guest_email'] ?? '' ) ); ?>
-		<?php if ( $rtbp_contact ) : ?>
-			<p class="muted"><?php echo esc_html( implode( ' · ', $rtbp_contact ) ); ?></p>
-		<?php endif; ?>
 	</div>
 
 	<?php
@@ -216,7 +212,17 @@ $rtbp_due   = (float) $view['balance_due'];
 						<p><?php echo esc_html( $rtbp_method['instructions'] ); ?></p>
 					<?php endif; ?>
 					<?php if ( '' !== $rtbp_method['account'] ) : ?>
-						<div class="account"><?php echo esc_html( $rtbp_method['account'] ); ?></div>
+						<?php
+						// A payment link in the account details is clickable.
+						$rtbp_link_tags = array(
+							'a' => array(
+								'href'   => true,
+								'target' => true,
+								'rel'    => true,
+							),
+						);
+						?>
+						<div class="account"><?php echo wp_kses( rtbp_clickable_text( $rtbp_method['account'] ), $rtbp_link_tags ); ?></div>
 					<?php endif; ?>
 				</div>
 			<?php endforeach; ?>

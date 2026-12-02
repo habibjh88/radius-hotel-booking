@@ -190,19 +190,18 @@ class GuestBookingView {
 	}
 
 	/**
-	 * Everything the guest sees on a public page (the token is the only key, so
-	 * contact details are masked when Settings → Accounts asks for it).
+	 * Everything the guest sees on the confirmation page. The token is the only
+	 * key, so the phone and e-mail are left out (the page does not show them).
+	 * The name is always in full (client, 2026-12-02); the invoice and receipt
+	 * links still follow "Mask guest details on public pages".
 	 *
 	 * @param Booking $booking Booking.
 	 * @return array
 	 */
 	public static function publicData( Booking $booking ): array {
-		$data = self::data( $booking );
-		if ( self::masksContact() ) {
-			$data['guest_phone'] = self::maskPhone( (string) $data['guest_phone'] );
-			$data['guest_email'] = self::maskEmail( (string) $data['guest_email'] );
-			$data['guest_name']  = self::maskName( (string) $data['guest_name'] );
-		}
+		$data                = self::data( $booking );
+		$data['guest_phone'] = '';
+		$data['guest_email'] = '';
 		return $data;
 	}
 

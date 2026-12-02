@@ -15,11 +15,14 @@ import { createRoot } from 'react-dom/client';
 
 import App from './App';
 import { publishRuntime } from '@/lib/runtime';
+import { installTranslatorGuard } from '@/lib/translator-guard';
 import '../index.css';
 
 // Before anything renders: add-on scripts load after this bundle and extend
 // the app through window.rtbp and the rtbp.* filters.
 publishRuntime();
+// Page translators (GTranslate, the browser's own) may translate the app.
+installTranslatorGuard();
 
 /**
  * Mount once every script on the page has run. Add-on scripts are printed
@@ -31,12 +34,6 @@ publishRuntime();
 function mount() {
 	const container = document.getElementById( 'radius-hotel-booking' );
 	if ( container ) {
-		// Page translators (GTranslate, Google Translate, the browser's own) swap
-		// the app's text nodes for <font> tags; React then crashes on its next
-		// update and the app vanishes, and a figure it updates can show stale.
-		// The app is translated by WordPress itself, so they leave it alone.
-		container.setAttribute( 'translate', 'no' );
-		container.classList.add( 'notranslate' );
 		createRoot( container ).render( <App /> );
 	}
 }

@@ -82,8 +82,8 @@
             "Mask guest details on public pages": [
                 "Masquer les coordonn\u00e9es des clients sur les pages publiques"
             ],
-            "The confirmation page and the guest\u2019s invoice and receipt links show \u201cAlice D.\u201d, \u201ca\u2022\u2022\u2022@gmail.com\u201d and \u201c\u2022\u2022\u2022\u2022 56\u201d. Those pages open with a link only, so this keeps a guest\u2019s details private if someone else books with their phone number or the link is shared. Staff screens and e-mails always show everything.": [
-                "La page de confirmation et les liens de facture et de re\u00e7u du client affichent \u00ab Alice D. \u00bb, \u00ab a\u2022\u2022\u2022@gmail.com \u00bb et \u00ab \u2022\u2022\u2022\u2022 56 \u00bb. Ces pages s\u2019ouvrent uniquement par un lien : cela prot\u00e8ge les coordonn\u00e9es d\u2019un client si quelqu\u2019un d\u2019autre r\u00e9serve avec son num\u00e9ro ou si le lien est partag\u00e9. Les \u00e9crans du personnel et les e-mails affichent toujours tout."
+            "The guest\u2019s invoice and receipt links show \u201cAlice D.\u201d, \u201ca\u2022\u2022\u2022@gmail.com\u201d and \u201c\u2022\u2022\u2022\u2022 56\u201d. Those pages open with a link only, so this keeps a guest\u2019s details private if someone else books with their phone number or the link is shared. The confirmation page shows the full name and never the phone or e-mail. Staff screens and e-mails always show everything.": [
+                "Les liens de facture et de re\u00e7u du client affichent \u00ab Alice D. \u00bb, \u00ab a\u2022\u2022\u2022@gmail.com \u00bb et \u00ab \u2022\u2022\u2022\u2022 56 \u00bb. Ces pages s\u2019ouvrent uniquement par un lien : cela prot\u00e8ge les coordonn\u00e9es d\u2019un client si quelqu\u2019un d\u2019autre r\u00e9serve avec son num\u00e9ro ou si le lien est partag\u00e9. La page de confirmation affiche le nom complet, jamais le t\u00e9l\u00e9phone ni l\u2019e-mail. Les \u00e9crans du personnel et les e-mails affichent toujours tout."
             ],
             "New accounts": [
                 "Nouveaux comptes"

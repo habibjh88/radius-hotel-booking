@@ -77,7 +77,17 @@ do_action( 'rtbp_email_before_content', $email, $data );
 				<br /><span style="white-space: pre-line;"><?php echo esc_html( $rtbp_method['instructions'] ); ?></span>
 			<?php endif; ?>
 			<?php if ( '' !== $rtbp_method['account'] ) : ?>
-				<br /><span style="font-family: monospace; white-space: pre-line; color: #374151;"><?php echo esc_html( $rtbp_method['account'] ); ?></span>
+				<?php
+				// A payment link in the account details is clickable.
+				$rtbp_link_tags = array(
+					'a' => array(
+						'href'   => true,
+						'target' => true,
+						'rel'    => true,
+					),
+				);
+				?>
+				<br /><span style="font-family: monospace; white-space: pre-line; color: #374151;"><?php echo wp_kses( rtbp_clickable_text( $rtbp_method['account'] ), $rtbp_link_tags ); ?></span>
 			<?php endif; ?>
 		</td></tr>
 	</table>
