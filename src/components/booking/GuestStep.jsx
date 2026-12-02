@@ -657,7 +657,7 @@ export default function GuestStep( {
 									onClick={ () => setOpen( true ) }
 									onKeyDown={ onKeyDown }
 									placeholder={ __(
-										'e.g. Koné or 07 01 02',
+										'e.g. Maria or 555 0101',
 										'radius-hotel-booking'
 									) }
 									autoComplete="off"

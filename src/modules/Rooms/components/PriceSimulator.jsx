@@ -122,7 +122,7 @@ export default function PriceSimulator( { type, rates, dirty } ) {
 		<div className="min-w-0 space-y-1.5">
 			<Label
 				htmlFor={ id }
-				className="text-sm font-semibold text-heading"
+				className="block text-sm font-semibold text-heading"
 			>
 				{ label }
 			</Label>

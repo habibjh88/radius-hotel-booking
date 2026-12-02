@@ -7501,8 +7501,8 @@ msgid "Name, phone or e-mail — at least two characters."
 msgstr "Nom, téléphone ou e-mail — au moins deux caractères."
 
 #: src/components/booking/GuestStep.jsx:659
-msgid "e.g. Koné or 07 01 02"
-msgstr "ex. Koné ou 07 01 02"
+msgid "e.g. Maria or 555 0101"
+msgstr "ex. Maria ou 555 0101"
 
 #: src/components/booking/GuestStep.jsx:704
 msgid "Guests found"

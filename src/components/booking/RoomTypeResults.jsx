@@ -100,7 +100,7 @@ function RateSummary( { rate, large = false, added = [] } ) {
 		rate.features?.length || rate.policy || rate.window || rate.checkin
 	);
 	return (
-		<div className="min-w-0 flex-1 space-y-1">
+		<div className="min-w-[min(100%,11rem)] flex-1 space-y-1">
 			<p
 				className={ cn(
 					'm-0 flex flex-wrap items-center gap-2 font-semibold text-heading [overflow-wrap:anywhere]',
@@ -271,7 +271,7 @@ function RateCard( {
 	return (
 		<li
 			className={ cn(
-				'flex flex-col gap-4 rounded-xl border bg-card p-4 transition-all duration-200 sm:flex-row sm:items-center sm:justify-between sm:p-5',
+				'flex flex-col gap-4 rounded-xl border bg-card p-4 transition-all duration-200 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-5',
 				selected && 'border-primary shadow-md ring-2 ring-primary/15',
 				! selected &&
 					added.length &&
@@ -285,7 +285,7 @@ function RateCard( {
 		>
 			<RateSummary rate={ rate } large added={ added } />
 			{ available ? (
-				<div className="flex shrink-0 flex-col gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:gap-5 sm:border-0 sm:pt-0 sm:text-right">
+				<div className="flex max-w-full flex-col gap-3 border-t border-border pt-3 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-x-5 sm:border-0 sm:pt-0 sm:text-right">
 					<div className="space-y-0.5">
 						<span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
 							{ totalFor( rate ) }
@@ -339,7 +339,7 @@ function RateRow( {
 	return (
 		<li
 			className={ cn(
-				'flex flex-col gap-3 px-4 py-3.5 transition-colors sm:flex-row sm:items-center sm:gap-4 sm:px-5',
+				'flex flex-col gap-3 px-4 py-3.5 transition-colors sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:px-5',
 				selected && 'bg-primary-softer',
 				! selected && added.length && 'bg-success-soft/40',
 				! available && 'opacity-60'
@@ -348,7 +348,7 @@ function RateRow( {
 			<RateSummary rate={ rate } added={ added } />
 
 			{ available ? (
-				<div className="flex items-center justify-between gap-4 sm:justify-end">
+				<div className="flex max-w-full flex-wrap items-center justify-between gap-4 sm:ml-auto sm:justify-end">
 					<RatePrice
 						rate={ rate }
 						breakdown={ breakdown }

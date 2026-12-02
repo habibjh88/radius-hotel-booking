@@ -550,6 +550,9 @@ Tweaked: the room hold countdown reads "14 min 35 s" and no longer flickers when
 Tweaked: the booking confirmation page shows the guest's full name, without phone or e-mail.
 Tweaked: e-mail header is white with the hotel's brand colour; the logo keeps its shape.
 New: sidebar sub-links can open a page's tab directly, for add-ons.
+Fixed: booking form rate names no longer squeeze to one letter per line in narrow theme columns.
+Fixed: price simulator's "Nights or days" field now sits under its label.
+Tweaked: staff guest search shows a neutral example in the search box.
 
 = 1.0.0 =
 Initial release.

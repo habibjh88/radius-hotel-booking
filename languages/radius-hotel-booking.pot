@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T06:01:46+00:00\n"
+"POT-Creation-Date: 2026-12-02T12:30:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: radius-hotel-booking\n"
@@ -62,7 +62,7 @@ msgstr ""
 #: includes/Admin/Menu.php:64
 #: includes/Services/Export/ExportService.php:123
 #: includes/Services/Reports/ReportService.php:317
-#: src/admin/routes.js:131
+#: src/admin/routes.js:133
 #: src/modules/Bookings/Detail.jsx:607
 #: src/modules/Bookings/index.jsx:616
 #: src/modules/Exports/index.jsx:233
@@ -79,7 +79,7 @@ msgstr ""
 #: includes/Admin/Menu.php:66
 #: includes/Services/Export/ExportService.php:129
 #: templates/documents/invoice.php:136
-#: src/admin/routes.js:150
+#: src/admin/routes.js:152
 #: src/components/booking/GuestSearchPanel.jsx:307
 #: src/modules/Guests/index.jsx:166
 #: src/modules/Guests/index.jsx:240
@@ -101,7 +101,7 @@ msgstr ""
 
 #: includes/Access/AccessRegistry.php:210
 #: includes/Admin/Menu.php:63
-#: src/admin/routes.js:93
+#: src/admin/routes.js:95
 msgid "Dashboard"
 msgstr ""
 
@@ -141,7 +141,7 @@ msgid "Rooms report"
 msgstr ""
 
 #: includes/Access/AccessRegistry.php:218
-#: src/admin/routes.js:281
+#: src/admin/routes.js:283
 #: src/modules/Settings/sections/index.js:150
 msgid "Exports"
 msgstr ""
@@ -149,7 +149,7 @@ msgstr ""
 #: includes/Access/AccessRegistry.php:219
 #: includes/Admin/Menu.php:68
 #: radius-hotel-booking.php:437
-#: src/admin/routes.js:334
+#: src/admin/routes.js:336
 msgid "Settings"
 msgstr ""
 
@@ -864,14 +864,14 @@ msgstr ""
 
 #: includes/ActivityLog/ActionCatalog.php:239
 #: templates/booking/confirmation.php:141
-#: src/admin/routes.js:181
+#: src/admin/routes.js:183
 #: src/modules/Bookings/components/PaymentsPanel.jsx:375
 #: src/modules/Settings/sections/index.js:114
 msgid "Payments"
 msgstr ""
 
 #: includes/ActivityLog/ActionCatalog.php:240
-#: src/admin/routes.js:294
+#: src/admin/routes.js:296
 #: src/modules/Settings/sections/index.js:241
 msgid "Permissions"
 msgstr ""
@@ -882,12 +882,12 @@ msgstr ""
 
 #: includes/ActivityLog/ActionCatalog.php:242
 #: includes/Core/Permissions/Capabilities.php:136
-#: src/admin/routes.js:73
+#: src/admin/routes.js:75
 msgid "System"
 msgstr ""
 
 #: includes/Admin/Menu.php:67
-#: src/admin/routes.js:194
+#: src/admin/routes.js:196
 msgid "Rooms & floors"
 msgstr ""
 
@@ -1881,7 +1881,7 @@ msgid "Current Year"
 msgstr ""
 
 #. translators: 1: year, 2: site or company name.
-#: includes/Emails/TemplateHooks.php:175
+#: includes/Emails/TemplateHooks.php:176
 #, php-format
 msgid "&copy; %1$s %2$s. All rights reserved."
 msgstr ""
@@ -3774,8 +3774,8 @@ msgstr ""
 #: includes/Services/Inventory/AmenityService.php:507
 #: includes/Services/Inventory/AmenityService.php:882
 #: templates/booking/room-type.php:141
-#: src/admin/routes.js:217
-#: src/admin/routes.js:237
+#: src/admin/routes.js:219
+#: src/admin/routes.js:239
 #: src/components/booking/RoomDetailsDialog.jsx:299
 #: src/modules/ContentTranslations/index.jsx:88
 #: src/modules/Rooms/Amenities.jsx:379
@@ -5058,7 +5058,7 @@ msgid "Hotel Dashboard"
 msgstr ""
 
 #: includes/Setup/PermissionsInstaller.php:136
-#: src/admin/routes.js:173
+#: src/admin/routes.js:175
 #: src/modules/Bookings/Detail.jsx:903
 #: src/modules/Bookings/index.jsx:316
 #: src/modules/Guests/index.jsx:75
@@ -5362,7 +5362,7 @@ msgstr ""
 #: templates/booking/confirmation.php:87
 #: templates/documents/invoice.php:96
 #: templates/documents/receipt.php:75
-#: src/admin/routes.js:164
+#: src/admin/routes.js:166
 #: src/modules/Bookings/index.jsx:271
 #: src/modules/Payments/index.jsx:53
 msgid "Booking"
@@ -5925,7 +5925,7 @@ msgid "Imported calendar blocks from Booking.com or Airbnb listed in one place"
 msgstr ""
 
 #: src/admin/proCatalog.js:88
-#: src/admin/routes.js:213
+#: src/admin/routes.js:215
 #: src/modules/Rooms/index.jsx:218
 msgid "Floors"
 msgstr ""
@@ -6198,157 +6198,157 @@ msgstr ""
 msgid "Archiving, removing archived entries and page views"
 msgstr ""
 
-#: src/admin/routes.js:65
+#: src/admin/routes.js:67
 msgid "Overview"
 msgstr ""
 
-#: src/admin/routes.js:66
+#: src/admin/routes.js:68
 msgid "Front desk"
 msgstr ""
 
-#: src/admin/routes.js:68
+#: src/admin/routes.js:70
 msgid "My account"
 msgstr ""
 
-#: src/admin/routes.js:69
+#: src/admin/routes.js:71
 msgid "Reports & data"
 msgstr ""
 
-#: src/admin/routes.js:71
+#: src/admin/routes.js:73
 msgid "Staff & access"
 msgstr ""
 
-#: src/admin/routes.js:72
+#: src/admin/routes.js:74
 msgid "Hotel setup"
 msgstr ""
 
-#: src/admin/routes.js:77
+#: src/admin/routes.js:79
 msgid "Other dashboards"
 msgstr ""
 
-#: src/admin/routes.js:87
+#: src/admin/routes.js:89
 msgctxt "phone tab bar: keep it short"
 msgid "Dashboard"
 msgstr ""
 
-#: src/admin/routes.js:94
+#: src/admin/routes.js:96
 msgid "Today at your hotel, at a glance"
 msgstr ""
 
-#: src/admin/routes.js:106
+#: src/admin/routes.js:108
 msgctxt "phone tab bar: new booking, keep it short"
 msgid "New"
 msgstr ""
 
-#: src/admin/routes.js:112
+#: src/admin/routes.js:114
 #: src/modules/Bookings/index.jsx:215
 #: src/modules/Dashboard/index.jsx:153
 msgid "New booking"
 msgstr ""
 
-#: src/admin/routes.js:113
+#: src/admin/routes.js:115
 msgid "Take a walk-in booking at the front desk"
 msgstr ""
 
-#: src/admin/routes.js:125
+#: src/admin/routes.js:127
 msgctxt "phone tab bar: keep it short"
 msgid "Bookings"
 msgstr ""
 
-#: src/admin/routes.js:132
+#: src/admin/routes.js:134
 msgid "Every booking, arrival and departure"
 msgstr ""
 
-#: src/admin/routes.js:144
+#: src/admin/routes.js:146
 msgctxt "phone tab bar: keep it short"
 msgid "Guests"
 msgstr ""
 
-#: src/admin/routes.js:151
+#: src/admin/routes.js:153
 msgid "Guest records, documents and stay history"
 msgstr ""
 
-#: src/admin/routes.js:182
+#: src/admin/routes.js:184
 msgid "Payments received and bookings to follow up"
 msgstr ""
 
-#: src/admin/routes.js:195
+#: src/admin/routes.js:197
 msgid "Room types, floors and every physical room"
 msgstr ""
 
-#: src/admin/routes.js:205
+#: src/admin/routes.js:207
 #: src/modules/Rooms/components/RoomTypeForm.jsx:591
 #: src/modules/Rooms/index.jsx:165
 #: src/modules/Rooms/index.jsx:294
 msgid "Add room type"
 msgstr ""
 
-#: src/admin/routes.js:209
-#: src/admin/routes.js:225
+#: src/admin/routes.js:211
+#: src/admin/routes.js:227
 #: src/modules/Rooms/AllRooms.jsx:268
 #: src/modules/Rooms/AllRooms.jsx:452
 #: src/modules/Rooms/index.jsx:201
 msgid "All rooms"
 msgstr ""
 
-#: src/admin/routes.js:226
+#: src/admin/routes.js:228
 msgid "Every room of the hotel; select rooms to change them together"
 msgstr ""
 
-#: src/admin/routes.js:238
+#: src/admin/routes.js:240
 msgid "The amenities room types pick from"
 msgstr ""
 
-#: src/admin/routes.js:250
+#: src/admin/routes.js:252
 #: src/modules/Rooms/AllRooms.jsx:175
 #: src/modules/Rooms/AllRooms.jsx:465
 #: src/modules/Rooms/components/RoomTypeField.jsx:33
 msgid "Room type"
 msgstr ""
 
-#: src/admin/routes.js:258
+#: src/admin/routes.js:260
 msgid "Rate plans"
 msgstr ""
 
-#: src/admin/routes.js:259
+#: src/admin/routes.js:261
 msgid "Stay windows such as Half Day or Overnight, and their prices"
 msgstr ""
 
-#: src/admin/routes.js:271
+#: src/admin/routes.js:273
 #: src/modules/Reports/index.jsx:113
 msgid "Reports"
 msgstr ""
 
-#: src/admin/routes.js:272
+#: src/admin/routes.js:274
 msgid "Sales and other reports"
 msgstr ""
 
-#: src/admin/routes.js:282
+#: src/admin/routes.js:284
 msgid "Export bookings and guests to a spreadsheet"
 msgstr ""
 
-#: src/admin/routes.js:295
+#: src/admin/routes.js:297
 msgid "Choose what each staff role may open and do"
 msgstr ""
 
-#: src/admin/routes.js:308
+#: src/admin/routes.js:310
 msgid "Shortcodes"
 msgstr ""
 
-#: src/admin/routes.js:309
+#: src/admin/routes.js:311
 msgid "Shortcodes to place the booking pages on your site"
 msgstr ""
 
-#: src/admin/routes.js:321
+#: src/admin/routes.js:323
 #: src/modules/ContentTranslations/index.jsx:280
 msgid "Translations"
 msgstr ""
 
-#: src/admin/routes.js:322
+#: src/admin/routes.js:324
 msgid "Room types, rate plans, amenities and floors in each language"
 msgstr ""
 
-#: src/admin/routes.js:335
+#: src/admin/routes.js:337
 msgid "Hotel details, booking rules and appearance"
 msgstr ""
 
@@ -7215,7 +7215,7 @@ msgid "Name, phone or e-mail — at least two characters."
 msgstr ""
 
 #: src/components/booking/GuestStep.jsx:659
-msgid "e.g. Koné or 07 01 02"
+msgid "e.g. Maria or 555 0101"
 msgstr ""
 
 #: src/components/booking/GuestStep.jsx:704
@@ -7891,7 +7891,7 @@ msgid "Translation into %s. Left empty, guests see the original text."
 msgstr ""
 
 #: src/components/common/DataTable.jsx:103
-#: src/components/layout/Sidebar.jsx:380
+#: src/components/layout/Sidebar.jsx:396
 #: src/components/layout/Topbar.jsx:98
 msgid "Search…"
 msgstr ""
@@ -8454,7 +8454,7 @@ msgid "Menu"
 msgstr ""
 
 #: src/components/layout/AppShell.jsx:121
-#: src/components/layout/Sidebar.jsx:361
+#: src/components/layout/Sidebar.jsx:377
 msgid "Close menu"
 msgstr ""
 
@@ -8580,15 +8580,15 @@ msgstr ""
 msgid "Manage your hotel"
 msgstr ""
 
-#: src/components/layout/Sidebar.jsx:349
+#: src/components/layout/Sidebar.jsx:365
 msgid "Hotel navigation"
 msgstr ""
 
-#: src/components/layout/Sidebar.jsx:391
+#: src/components/layout/Sidebar.jsx:407
 msgid "Expand menu"
 msgstr ""
 
-#: src/components/layout/Sidebar.jsx:392
+#: src/components/layout/Sidebar.jsx:408
 msgid "Collapse menu"
 msgstr ""
 
