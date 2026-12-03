@@ -121,20 +121,18 @@ final class Activity {
 	}
 
 	/**
-	 * The request's IP address. The TCP peer only: forwarded headers can be
-	 * set by anyone, so they are trusted only through the `rtbp_activity_ip`
-	 * filter (Pro reads them behind configured proxies).
+	 * The request's IP address: the visitor's, also behind a trusted proxy
+	 * (`Support\ClientIp`), then the `rtbp_activity_ip` filter.
 	 *
 	 * @return string
 	 */
 	private static function ip(): string {
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$ip = false !== filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
+		$ip = \RadiusTheme\RadiusHotelBooking\Support\ClientIp::address();
 
 		/**
 		 * Filters the IP address recorded with an activity event.
 		 *
-		 * @param string $ip The TCP peer address ('' when unknown, e.g. WP-CLI).
+		 * @param string $ip The visitor's address ('' when unknown, e.g. WP-CLI).
 		 */
 		return (string) apply_filters( 'rtbp_activity_ip', $ip );
 	}

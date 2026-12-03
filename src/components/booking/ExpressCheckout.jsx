@@ -25,6 +25,7 @@ import PhoneField from '@/components/common/Phone';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import HotelBrand, { hasHotelBrand } from './HotelBrand';
+import { useExpressEmbed } from './expressContext';
 import { invalidPhoneMessage, isPhoneValid } from '@/lib/phone';
 
 /**
@@ -43,6 +44,9 @@ export default function ExpressCheckout( {
 	onNew,
 	onClose,
 } ) {
+	// This form's key when its embed turns express booking on (expressContext).
+	const { key: embedKey } = useExpressEmbed();
+	const embed = embedKey ? { embed: embedKey } : {};
 	const [ phone, setPhone ] = useState( initial || '' );
 	const [ code, setCode ] = useState( '' );
 	// `{ challenge, channel, to, phone }` once a code was sent.
@@ -86,7 +90,10 @@ export default function ExpressCheckout( {
 		setBusy( true );
 		setError( '' );
 		try {
-			const { data } = await post( 'public/express/start', { phone } );
+			const { data } = await post( 'public/express/start', {
+				phone,
+				...embed,
+			} );
 			if ( 'code_sent' === data.status ) {
 				setCode( '' );
 				setSent( data );
@@ -115,6 +122,7 @@ export default function ExpressCheckout( {
 			const { data } = await post( 'public/express/verify', {
 				challenge: sent.challenge,
 				code,
+				...embed,
 			} );
 			onKnown( data.details, data.token );
 		} catch ( err ) {

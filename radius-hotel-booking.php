@@ -2,7 +2,6 @@
 /**
  * Plugin Name:     Radius Hotel Booking
  * Description:     Hotel room booking by the hour or the night: half-day, overnight and 24-hour stays, taken at the front desk or on your website. No WooCommerce needed.
- * Plugin URI:      https://radiustheme.com
  * Version:         1.0.0
  * Author:          RadiusTheme
  * Author URI:      https://radiustheme.com

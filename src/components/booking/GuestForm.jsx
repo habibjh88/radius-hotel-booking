@@ -28,7 +28,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { isEmailValid } from '@/lib/email';
 import { invalidPhoneMessage, isPhoneValid } from '@/lib/phone';
-import { accountSettings, useAccount } from './AccountBar';
+import { useAccount } from './AccountBar';
+import { useAccountSettings } from './expressContext';
 
 import {
 	CONTACT_FIELDS,
@@ -233,7 +234,7 @@ export default function GuestForm( {
 	// in, nothing typed, not done already); opens by itself the first time.
 	// A signed-in visitor books with their account, even one without a name
 	// on file. The account is BookingFlow's query, already loaded (cached).
-	const expressOn = Boolean( accountSettings().express );
+	const expressOn = Boolean( useAccountSettings().express );
 	const { data: account, isFetched: accountChecked } =
 		useAccount( expressOn );
 	const offerExpress =

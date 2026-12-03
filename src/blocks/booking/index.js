@@ -35,6 +35,7 @@ registerBlockType( 'radius-hotel-booking/booking', {
 		ratesShown: { type: 'number', default: 2 },
 		priceBreakdown: { type: 'boolean', default: true },
 		roomCounts: { type: 'boolean', default: false },
+		express: { type: 'string', default: '' },
 	},
 	supports: { html: false, multiple: true },
 	edit: function Edit( { attributes, setAttributes } ) {
@@ -47,6 +48,7 @@ registerBlockType( 'radius-hotel-booking/booking', {
 			ratesShown,
 			priceBreakdown,
 			roomCounts,
+			express,
 		} = attributes;
 		const modal = 'modal' === display;
 		return (
@@ -218,6 +220,43 @@ registerBlockType( 'radius-hotel-booking/booking', {
 							checked={ roomCounts }
 							onChange={ ( value ) =>
 								setAttributes( { roomCounts: value } )
+							}
+						/>
+						<SelectControl
+							label={ __(
+								'Express booking',
+								'radius-hotel-booking'
+							) }
+							help={ __(
+								'Returning guests type their phone and their details fill in. Show or hide it on this form, whatever Settings → Guest accounts says.',
+								'radius-hotel-booking'
+							) }
+							value={ express }
+							options={ [
+								{
+									value: '',
+									label: __(
+										'As in Settings',
+										'radius-hotel-booking'
+									),
+								},
+								{
+									value: 'yes',
+									label: __(
+										'Show on this form',
+										'radius-hotel-booking'
+									),
+								},
+								{
+									value: 'no',
+									label: __(
+										'Hide on this form',
+										'radius-hotel-booking'
+									),
+								},
+							] }
+							onChange={ ( value ) =>
+								setAttributes( { express: value } )
 							}
 						/>
 					</PanelBody>

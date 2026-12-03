@@ -18,6 +18,7 @@ import { CircleCheck, LogIn, UserRound, Zap } from 'lucide-react';
 import { get } from '@/api/client';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useAccountSettings } from './expressContext';
 import {
 	RECORD_FIELDS,
 	knownPatch,
@@ -161,7 +162,7 @@ export default function AccountBar( {
 	onGuestForm,
 	picksRoom = true,
 } ) {
-	const settings = accountSettings();
+	const settings = useAccountSettings();
 	const [ express, setExpress ] = useState( false );
 	// Express booking found no guest with that number.
 	const [ newPhone, setNewPhone ] = useState( false );

@@ -1,5 +1,5 @@
-@import './tokens.css';
-@import './focus.css';
+@import "./tokens.css";
+@import "./focus.css";
 
 @config '../tailwind.site.config.js';
 
@@ -17,37 +17,37 @@
 @tailwind utilities;
 
 .rtbp-root,
-.rtbp-root :where( *, ::before, ::after ) {
+.rtbp-root :where(*, ::before, ::after) {
 	box-sizing: border-box;
 	border-width: 0;
 	border-style: solid;
-	border-color: var( --border );
+	border-color: var(--border);
 }
 
 .rtbp-root {
 	line-height: 1.5;
 	-webkit-text-size-adjust: 100%;
 	tab-size: 4;
-	color: var( --foreground );
+	color: var(--foreground);
 }
 
-.rtbp-root :where( h1, h2, h3, h4, h5, h6 ) {
+.rtbp-root :where(h1, h2, h3, h4, h5, h6) {
 	margin: 0;
 	font-size: inherit;
 	font-weight: inherit;
 }
 
-.rtbp-root :where( p, blockquote, figure, dl, dd, pre, hr ) {
+.rtbp-root :where(p, blockquote, figure, dl, dd, pre, hr) {
 	margin: 0;
 }
 
-.rtbp-root :where( ol, ul, menu ) {
+.rtbp-root :where(ol, ul, menu) {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.rtbp-root :where( a ) {
+.rtbp-root :where(a) {
 	color: inherit;
 	text-decoration: inherit;
 }
@@ -61,7 +61,7 @@
 	text-decoration: none;
 }
 
-.rtbp-root :where( button, input, optgroup, select, textarea ) {
+.rtbp-root :where(button, input, optgroup, select, textarea) {
 	margin: 0;
 	padding: 0;
 	font: inherit;
@@ -71,7 +71,7 @@
 	text-transform: none;
 }
 
-.rtbp-root :where( button, [type='button'], [type='reset'], [type='submit'] ) {
+.rtbp-root :where(button, [type="button"], [type="reset"], [type="submit"]) {
 	appearance: button;
 	background-color: transparent;
 	background-image: none;
@@ -79,27 +79,64 @@
 	box-shadow: none;
 }
 
-.rtbp-root :where( input::placeholder, textarea::placeholder ) {
-	color: var( --muted-foreground );
+.rtbp-root :where(input::placeholder, textarea::placeholder) {
+	color: var(--muted-foreground);
 	opacity: 1;
 }
 
-.rtbp-root :where( img, svg, video, canvas ) {
+.rtbp-root :where(img, svg, video, canvas) {
 	display: block;
 	vertical-align: middle;
 }
 
-.rtbp-root :where( img, video ) {
+.rtbp-root :where(img, video) {
 	max-width: 100%;
 	height: auto;
 }
 
-.rtbp-root :where( table ) {
+.rtbp-root :where(table) {
 	border-collapse: collapse;
 	text-indent: 0;
 	border-color: inherit;
 }
 
-.rtbp-root :where( [hidden] ) {
+.rtbp-root :where([hidden]) {
 	display: none;
+}
+
+/*
+ * Theme dark mode (tokens.css): utilities that name white directly follow the
+ * card colour instead (!important, like the site utilities). Front end only.
+ */
+html[data-theme="dark"] body:not(.wp-admin) .rtbp-root .bg-white,
+html[data-theme="dark"] body:not(.wp-admin) .rtbp-root.bg-white,
+html[data-theme="dark"] body:not(.wp-admin) .rtbp-root .hover\:bg-white:hover,
+html[data-theme="dark"] body:not(.wp-admin) .rtbp-root .focus\:bg-white:focus,
+html.dark body:not(.wp-admin) .rtbp-root .bg-white,
+html.dark body:not(.wp-admin) .rtbp-root.bg-white,
+html.dark body:not(.wp-admin) .rtbp-root .hover\:bg-white:hover,
+html.dark body:not(.wp-admin) .rtbp-root .focus\:bg-white:focus {
+	background-color: var(--card) !important;
+}
+
+html[data-theme="dark"] body:not(.wp-admin) .rtbp-root .bg-white\/90,
+html[data-theme="dark"] body:not(.wp-admin) .rtbp-root .bg-white\/95,
+html.dark body:not(.wp-admin) .rtbp-root .bg-white\/90,
+html.dark body:not(.wp-admin) .rtbp-root .bg-white\/95 {
+	background-color: color-mix(
+		in srgb,
+		var(--card) 92%,
+		transparent
+	) !important;
+}
+
+/* A dark brand colour is unreadable as text on a dark page: lift it. */
+html[data-theme="dark"] body:not(.wp-admin) .rtbp-root .text-primary,
+html[data-theme="dark"]
+	body:not(.wp-admin)
+	.rtbp-root
+	.hover\:text-primary:hover,
+html.dark body:not(.wp-admin) .rtbp-root .text-primary,
+html.dark body:not(.wp-admin) .rtbp-root .hover\:text-primary:hover {
+	color: color-mix(in srgb, var(--primary) 35%, #ffffff) !important;
 }

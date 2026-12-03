@@ -53,6 +53,8 @@ mkdir "$STAGE"
 # README.md is the developer guide (it names the client and the add-ons); the
 # Plugin Directory reads readme.txt only.
 cp "$SLUG.php" uninstall.php readme.txt LICENSE.txt composer.json "$STAGE/"
+# Third-party notices (the Code Rex MIT notice for parts of the framework).
+cp -r licenses "$STAGE/"
 
 # Human-readable source of build/ (Plugin Directory guideline 4): the React
 # source and everything needed to rebuild it with `bun install && bun run build`

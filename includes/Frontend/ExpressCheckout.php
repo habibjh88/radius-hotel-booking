@@ -74,6 +74,35 @@ class ExpressCheckout {
 	}
 
 	/**
+	 * Whether a booking form may offer it: the setting, or a booking embed
+	 * that turns it on for itself (`[rtbp_booking express="yes"]`) and handed
+	 * the browser embedKey(). Either way it needs the form's phone field.
+	 *
+	 * @param string $embed_key The key from the embed, or ''.
+	 * @return bool
+	 */
+	public static function available( string $embed_key = '' ): bool {
+		if ( self::enabled() ) {
+			return true;
+		}
+		return '' !== $embed_key
+			&& 'hidden' !== WebsiteSettings::guestField( 'phone' )
+			&& hash_equals( self::embedKey(), $embed_key );
+	}
+
+	/**
+	 * The key a booking embed with `express="yes"` gives the browser, so the
+	 * express endpoints answer it while the setting is off. Signed with the
+	 * site's salt, so only a page this site rendered can hold it; the same on
+	 * every page, so cached pages keep working.
+	 *
+	 * @return string
+	 */
+	public static function embedKey(): string {
+		return wp_hash( 'rtbp_express_embed', 'nonce' );
+	}
+
+	/**
 	 * Whether a code proves the phone first (Settings → Guest accounts).
 	 *
 	 * @return bool
@@ -90,14 +119,15 @@ class ExpressCheckout {
 	 * country code (`01 92 26 43`) is still found, as the old site did. Only
 	 * the masked hint or a code follows either way.
 	 *
-	 * @param string $phone   As typed.
-	 * @param string $session The visitor's session key.
+	 * @param string $phone     As typed.
+	 * @param string $session   The visitor's session key.
+	 * @param string $embed_key The booking embed's key (available()), or ''.
 	 * @return array `{ status: 'new', phone }`, `{ status: 'code_sent', challenge, channel, to, phone }`
 	 *               or, without verification, `{ status: 'recognised', token, hint: { name, email, document }, phone }`.
 	 * @throws DomainException 422 an invalid number, 429 too many codes, 403 off.
 	 */
-	public static function start( string $phone, string $session ): array {
-		self::assertEnabled();
+	public static function start( string $phone, string $session, string $embed_key = '' ): array {
+		self::assertEnabled( $embed_key );
 		$e164   = Phone::toE164( $phone );
 		$digits = strlen( preg_replace( '/\D+/', '', $phone ) );
 		if ( null === $e164 && ( $digits < 8 || $digits > 15 ) ) {
@@ -180,11 +210,12 @@ class ExpressCheckout {
 	 * @param string $challenge From start().
 	 * @param string $code      As typed.
 	 * @param string $session   The visitor's session key.
+	 * @param string $embed_key The booking embed's key (available()), or ''.
 	 * @return array `{ token, details }` (GuestAccount::details() shape).
 	 * @throws DomainException 422 a wrong code, 410 expired or locked, 403 off.
 	 */
-	public static function verify( string $challenge, string $code, string $session ): array {
-		self::assertEnabled();
+	public static function verify( string $challenge, string $code, string $session, string $embed_key = '' ): array {
+		self::assertEnabled( $embed_key );
 		$key   = self::challengeKey( $challenge );
 		$state = preg_match( '/^[a-f0-9]{32}$/', $challenge ) ? get_transient( $key ) : false;
 		if ( ! is_array( $state ) || '' === $session || ! hash_equals( (string) $state['session'], $session ) ) {
@@ -523,13 +554,15 @@ class ExpressCheckout {
 	}
 
 	/**
-	 * Refuse when Settings → Guest accounts → Express booking is off.
+	 * Refuse when Settings → Guest accounts → Express booking is off and the
+	 * booking embed did not turn it on for itself.
 	 *
+	 * @param string $embed_key The key from the embed, or ''.
 	 * @return void
 	 * @throws DomainException 403.
 	 */
-	private static function assertEnabled(): void {
-		if ( ! self::enabled() ) {
+	private static function assertEnabled( string $embed_key = '' ): void {
+		if ( ! self::available( $embed_key ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
 			throw new DomainException( 'express_off', __( 'Express booking is not available.', 'radius-hotel-booking' ), 403 );
 		}

@@ -9,6 +9,8 @@
 namespace RadiusTheme\RadiusHotelBooking\Frontend;
 
 use RadiusTheme\RadiusHotelBooking\Assets\LoadAssets;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
+use RadiusTheme\RadiusHotelBooking\Support\Money;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,6 +42,16 @@ class Embeds {
 	);
 
 	/**
+	 * `[rtbp_stays]` attributes and their defaults (the Shortcodes page's
+	 * builder, the block and the Elementor widget start from them too).
+	 */
+	public const STAYS_DEFAULTS = array(
+		'columns'    => 3,
+		'ids'        => '',
+		'show_price' => 'yes',
+	);
+
+	/**
 	 * `[rtbp_booking]` attributes and their defaults (also the Shortcodes
 	 * page's builder, the block and the Elementor widget). An empty
 	 * `button_text` shows "Book now" in the site's language.
@@ -53,6 +65,8 @@ class Embeds {
 		'rates_shown'     => 2,
 		'price_breakdown' => 'yes',
 		'room_counts'     => 'yes',
+		// '' follows Settings → Guest accounts → Express booking; yes / no override it for this form.
+		'express'         => '',
 	);
 
 	/**
@@ -92,6 +106,7 @@ class Embeds {
 		$shortcodes['rtbp_search']  = static fn( $atts = array() ) => self::search( (array) $atts );
 		$shortcodes['rtbp_booking'] = static fn( $atts = array() ) => self::booking( (array) $atts );
 		$shortcodes['rtbp_rooms']   = static fn( $atts = array() ) => self::rooms( (array) $atts );
+		$shortcodes['rtbp_stays']   = static fn( $atts = array() ) => self::stays( (array) $atts );
 		return $shortcodes;
 	}
 
@@ -204,6 +219,14 @@ class Embeds {
 					),
 					'help'    => __( 'How many rooms are available on each room type\'s photo and free under each price.', 'radius-hotel-booking' ),
 				),
+				array(
+					'name'    => 'express',
+					'label'   => __( 'Express booking', 'radius-hotel-booking' ),
+					'type'    => 'select',
+					'default' => self::BOOKING_DEFAULTS['express'],
+					'options' => self::bookingExpressModes(),
+					'help'    => __( 'Returning guests type their phone and their details fill in. Show or hide it on this form, whatever Settings → Guest accounts says.', 'radius-hotel-booking' ),
+				),
 			),
 		);
 		$catalog['rtbp_rooms']   = array(
@@ -287,6 +310,62 @@ class Embeds {
 				),
 			),
 		);
+		$catalog['rtbp_stays']   = array(
+			'title'       => __( 'Stay options', 'radius-hotel-booking' ),
+			'description' => __( 'Your rate plans as cards: each stay\'s times, what it includes and its "from" price, with a button to the booking page.', 'radius-hotel-booking' ),
+			'also'        => array(
+				__( 'Block: Hotel stay options', 'radius-hotel-booking' ),
+				__( 'Elementor widget: Hotel stay options', 'radius-hotel-booking' ),
+			),
+			'order'       => 40,
+			'attributes'  => array(
+				array(
+					'name'    => 'columns',
+					'label'   => __( 'Columns', 'radius-hotel-booking' ),
+					'type'    => 'select',
+					'default' => (string) self::STAYS_DEFAULTS['columns'],
+					'options' => array_map(
+						static fn( $n ) => array(
+							'value' => (string) $n,
+							'label' => (string) $n,
+						),
+						array( 2, 3, 4 )
+					),
+					'help'    => __( 'On phones the cards stack in one column.', 'radius-hotel-booking' ),
+				),
+				array(
+					'name'    => 'show_price',
+					'label'   => __( '"From" price', 'radius-hotel-booking' ),
+					'type'    => 'select',
+					'default' => self::STAYS_DEFAULTS['show_price'],
+					'options' => array(
+						array(
+							'value' => 'yes',
+							'label' => __( 'Show', 'radius-hotel-booking' ),
+						),
+						array(
+							'value' => 'no',
+							'label' => __( 'Hide', 'radius-hotel-booking' ),
+						),
+					),
+					'help'    => __( 'The lowest price of the stay across your room types.', 'radius-hotel-booking' ),
+				),
+				array(
+					'name'    => 'ids',
+					'label'   => __( 'Rate plans', 'radius-hotel-booking' ),
+					'type'    => 'multiselect',
+					'default' => self::STAYS_DEFAULTS['ids'],
+					'options' => array_map(
+						static fn( $row ) => array(
+							'value' => (string) $row['id'],
+							'label' => ContentText::text( (string) $row['name'], ContentText::PLAN_NAME ),
+						),
+						self::soldPlans()
+					),
+					'help'    => __( 'None ticked shows every rate plan that a room type sells.', 'radius-hotel-booking' ),
+				),
+			),
+		);
 		return $catalog;
 	}
 
@@ -345,6 +424,10 @@ class Embeds {
 						'type'    => 'boolean',
 						'default' => 'yes' === self::ROOM_COUNTS_SETTING_DEFAULT,
 					),
+					'express'        => array(
+						'type'    => 'string',
+						'default' => self::BOOKING_DEFAULTS['express'],
+					),
 				),
 				'render_callback' => static fn( $attributes = array() ) => self::booking(
 					array(
@@ -356,6 +439,7 @@ class Embeds {
 						'rates_shown'  => $attributes['ratesShown'] ?? self::BOOKING_DEFAULTS['rates_shown'],
 						'price_breakdown' => ! empty( $attributes['priceBreakdown'] ) ? 'yes' : 'no',
 						'room_counts'     => ! empty( $attributes['roomCounts'] ) ? 'yes' : 'no',
+						'express'         => (string) ( $attributes['express'] ?? self::BOOKING_DEFAULTS['express'] ),
 					)
 				),
 			)
@@ -394,6 +478,30 @@ class Embeds {
 				),
 			)
 		);
+		register_block_type(
+			self::BLOCK_PREFIX . 'stays',
+			array(
+				'api_version'     => 3,
+				'title'           => __( 'Hotel stay options', 'radius-hotel-booking' ),
+				'category'        => 'radius-hotel-booking',
+				'attributes'      => array(
+					'columns'   => array(
+						'type'    => 'number',
+						'default' => self::STAYS_DEFAULTS['columns'],
+					),
+					'showPrice' => array(
+						'type'    => 'boolean',
+						'default' => 'yes' === self::STAYS_DEFAULTS['show_price'],
+					),
+				),
+				'render_callback' => static fn( $attributes = array() ) => self::stays(
+					array(
+						'columns'    => $attributes['columns'] ?? self::STAYS_DEFAULTS['columns'],
+						'show_price' => ( $attributes['showPrice'] ?? true ) ? 'yes' : 'no',
+					)
+				),
+			)
+		);
 	}
 
 	/**
@@ -407,6 +515,7 @@ class Embeds {
 			$widgets_manager->register( new \RadiusTheme\RadiusHotelBooking\Elementor\Widgets\SearchWidget() );
 			$widgets_manager->register( new \RadiusTheme\RadiusHotelBooking\Elementor\Widgets\BookingWidget() );
 			$widgets_manager->register( new \RadiusTheme\RadiusHotelBooking\Elementor\Widgets\RoomsWidget() );
+			$widgets_manager->register( new \RadiusTheme\RadiusHotelBooking\Elementor\Widgets\StaysWidget() );
 		}
 	}
 
@@ -436,7 +545,7 @@ class Embeds {
 	 * over; without JavaScript, a short message with the hotel's phone (or, in
 	 * a popup, a link to the booking page).
 	 *
-	 * @param array $atts `layout` steps|onepage, `display` inline|modal, `button_text`, `price_breakdown` yes|no, `room_counts` yes|no.
+	 * @param array $atts `layout` steps|onepage, `display` inline|modal, `button_text`, `price_breakdown` yes|no, `room_counts` yes|no, `express` ''|yes|no.
 	 * @return string
 	 */
 	public static function booking( array $atts = array() ): string {
@@ -450,6 +559,7 @@ class Embeds {
 		$first     = '' === trim( (string) $atts['rates_shown'] ) ? self::BOOKING_DEFAULTS['rates_shown'] : min( 50, absint( $atts['rates_shown'] ) );
 		$breakdown = in_array( strtolower( (string) $atts['price_breakdown'] ), array( 'yes', 'true', '1' ), true );
 		$counts    = in_array( strtolower( (string) $atts['room_counts'] ), array( 'yes', 'true', '1' ), true );
+		$express   = self::expressMode( $atts['express'] );
 		LoadAssets::enqueue_site_app();
 		ob_start();
 		rtbp_get_template(
@@ -466,9 +576,52 @@ class Embeds {
 				'rates_shown'  => $first,
 				'breakdown'    => $breakdown,
 				'room_counts'  => $counts,
+				'express'      => $express,
+				// Lets the express endpoints answer this form while the setting is off.
+				'express_key'  => 'yes' === $express ? ExpressCheckout::embedKey() : '',
 			)
 		);
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * A booking embed's `express` attribute: '' (follow Settings → Guest
+	 * accounts), 'yes' or 'no'.
+	 *
+	 * @param mixed $value As given (yes/no, 1/0, true/false, on/off).
+	 * @return string
+	 */
+	public static function expressMode( $value ): string {
+		$value = strtolower( trim( (string) $value ) );
+		if ( in_array( $value, array( 'yes', '1', 'true', 'on' ), true ) ) {
+			return 'yes';
+		}
+		if ( in_array( $value, array( 'no', '0', 'false', 'off' ), true ) ) {
+			return 'no';
+		}
+		return '';
+	}
+
+	/**
+	 * The `express` choices for the Shortcodes page, block and Elementor widget.
+	 *
+	 * @return array[] `{ value, label }`.
+	 */
+	public static function bookingExpressModes(): array {
+		return array(
+			array(
+				'value' => '',
+				'label' => __( 'As in Settings', 'radius-hotel-booking' ),
+			),
+			array(
+				'value' => 'yes',
+				'label' => __( 'Show on this form', 'radius-hotel-booking' ),
+			),
+			array(
+				'value' => 'no',
+				'label' => __( 'Hide on this form', 'radius-hotel-booking' ),
+			),
+		);
 	}
 
 	/**
@@ -593,6 +746,112 @@ class Embeds {
 			)
 		);
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The stay option cards (`[rtbp_stays]`, the *Hotel stay options* block and
+	 * widget): every active rate plan that at least one active room type sells,
+	 * with its window, its tags and its lowest price. Plain HTML; only the site
+	 * stylesheet is needed.
+	 *
+	 * @param array $atts `columns` 2–4, `ids` "1,3", `show_price` yes|no.
+	 * @return string
+	 */
+	public static function stays( array $atts = array() ): string {
+		$atts = shortcode_atts( self::STAYS_DEFAULTS, $atts, 'rtbp_stays' );
+		$ids  = array_values( array_filter( array_map( 'absint', explode( ',', (string) $atts['ids'] ) ) ) );
+
+		$plans = array();
+		foreach ( self::soldPlans() as $row ) {
+			if ( $ids && ! in_array( (int) $row['id'], $ids, true ) ) {
+				continue;
+			}
+			$crosses_midnight = 'flexible' !== $row['type'] && (string) $row['end_time'] <= (string) $row['start_time'];
+			$features         = json_decode( (string) $row['features'], true );
+			$plans[]          = array(
+				'name'     => ContentText::text( (string) $row['name'], ContentText::PLAN_NAME ),
+				'when'     => RoomTypePage::window(
+					array(
+						'plan_type'        => (string) $row['type'],
+						'start_time'       => (string) $row['start_time'],
+						'end_time'         => (string) $row['end_time'],
+						'duration_minutes' => (int) $row['duration_minutes'],
+					)
+				),
+				'icon'     => 'flexible' === $row['type'] ? 'clock' : ( $crosses_midnight ? 'moon' : 'sun' ),
+				'features' => array_values(
+					array_filter(
+						array_map(
+							static fn( $f ) => ContentText::text( (string) $f, ContentText::PLAN_FEATURE ),
+							is_array( $features ) ? array_filter( $features, 'is_scalar' ) : array()
+						)
+					)
+				),
+				'from'     => Money::format( (float) $row['from_price'] ),
+				'types'    => (int) $row['types'],
+			);
+		}
+
+		if ( wp_style_is( LoadAssets::SITE_HANDLE, 'registered' ) ) {
+			wp_enqueue_style( LoadAssets::SITE_HANDLE );
+		}
+
+		ob_start();
+		rtbp_get_template(
+			'embeds/stays.php',
+			array(
+				'plans'      => $plans,
+				'columns'    => min( 4, max( 2, absint( $atts['columns'] ) ) ),
+				'show_price' => in_array( strtolower( (string) $atts['show_price'] ), array( 'yes', 'true', '1' ), true ),
+				'book_url'   => (string) ( self::rules()['resultsUrl'] ?? '' ),
+				'atts'       => $atts,
+			)
+		);
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The stay cards' plan picker (Elementor widget): id => name of every
+	 * rate plan the cards can show.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function stayPlanOptions(): array {
+		$options = array();
+		foreach ( self::soldPlans() as $row ) {
+			$options[ (string) $row['id'] ] = ContentText::text( (string) $row['name'], ContentText::PLAN_NAME );
+		}
+		return $options;
+	}
+
+	/**
+	 * Active rate plans that at least one active room type sells, in the
+	 * catalogue order, with their lowest price (a lower sale price wins) and
+	 * how many room types sell them.
+	 *
+	 * @return array<int,array<string,string>>
+	 */
+	private static function soldPlans(): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a few rows, live data.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT p.id, p.name, p.type, p.start_time, p.end_time, p.duration_minutes, p.features,
+					MIN( CASE WHEN r.sale_price IS NOT NULL AND r.sale_price < r.price THEN r.sale_price ELSE r.price END ) AS from_price,
+					COUNT( DISTINCT t.id ) AS types
+				FROM %i p
+				INNER JOIN %i r ON r.rate_plan_id = p.id AND r.enabled = 1
+				INNER JOIN %i t ON t.id = r.room_type_id AND t.deleted_at IS NULL AND t.is_active = 1
+				WHERE p.deleted_at IS NULL AND p.is_active = 1
+				GROUP BY p.id, p.name, p.type, p.start_time, p.end_time, p.duration_minutes, p.features, p.sort_order
+				ORDER BY p.sort_order, p.name',
+				rtbp_table( 'rate_plans' ),
+				rtbp_table( 'room_type_rates' ),
+				rtbp_table( 'room_types' )
+			),
+			ARRAY_A
+		);
+		return (array) $rows;
 	}
 
 	/**

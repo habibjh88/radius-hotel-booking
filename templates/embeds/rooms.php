@@ -87,32 +87,32 @@ $rtbp_list = 'list' === $layout;
 						<?php endif; ?>
 					</a>
 
-					<div class="flex min-w-0 flex-1 flex-col gap-3 p-5">
+					<div class="flex min-w-0 flex-1 flex-col gap-3.5 p-6">
 						<div class="space-y-1.5">
-							<h3 class="m-0 text-lg font-bold leading-snug text-heading">
+							<h3 class="m-0 text-2xl font-bold leading-snug text-heading sm:text-3xl">
 								<a href="<?php echo esc_url( $rtbp_type['url'] ); ?>" class="text-heading no-underline hover:text-primary">
 									<?php echo esc_html( $rtbp_type['name'] ); ?>
 								</a>
 							</h3>
 							<?php if ( '' !== $rtbp_type['short_description'] ) : ?>
-								<p class="m-0 line-clamp-2 text-sm text-muted-foreground"><?php echo esc_html( $rtbp_type['short_description'] ); ?></p>
+								<p class="m-0 line-clamp-2 text-base leading-relaxed text-muted-foreground"><?php echo esc_html( $rtbp_type['short_description'] ); ?></p>
 							<?php endif; ?>
 						</div>
 
-						<ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-sm text-muted-foreground">
+						<ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1.5 p-0 text-[15px] text-muted-foreground">
 							<li class="inline-flex items-center gap-1.5">
-								<?php echo Icons::svg( 'users', 'h-4 w-4' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitised SVG (Icons::svg). ?>
+								<?php echo Icons::svg( 'users', 'h-[18px] w-[18px]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitised SVG (Icons::svg). ?>
 								<?php echo esc_html( $rtbp_people ); ?>
 							</li>
 							<?php if ( '' !== $rtbp_type['bed_info'] ) : ?>
 								<li class="inline-flex items-center gap-1.5">
-									<?php echo Icons::svg( 'bed-double', 'h-4 w-4' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitised SVG (Icons::svg). ?>
+									<?php echo Icons::svg( 'bed-double', 'h-[18px] w-[18px]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitised SVG (Icons::svg). ?>
 									<?php echo esc_html( $rtbp_type['bed_info'] ); ?>
 								</li>
 							<?php endif; ?>
 							<?php if ( null !== $rtbp_type['size_m2'] && $rtbp_type['size_m2'] > 0 ) : ?>
 								<li class="inline-flex items-center gap-1.5">
-									<?php echo Icons::svg( 'maximize', 'h-4 w-4' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitised SVG (Icons::svg). ?>
+									<?php echo Icons::svg( 'maximize', 'h-[18px] w-[18px]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitised SVG (Icons::svg). ?>
 									<?php
 									echo esc_html(
 										sprintf(
@@ -129,17 +129,17 @@ $rtbp_list = 'list' === $layout;
 						<div class="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-border pt-4">
 							<div class="min-w-0">
 								<?php if ( $rtbp_from ) : ?>
-									<span class="block text-xs text-muted-foreground"><?php esc_html_e( 'From', 'radius-hotel-booking' ); ?></span>
-									<span class="block text-xl font-bold leading-tight text-heading"><?php echo esc_html( $rtbp_from['from'] ); ?></span>
-									<span class="block truncate text-xs text-muted-foreground"><?php echo esc_html( $rtbp_from['name'] ); ?></span>
+									<span class="block text-sm text-muted-foreground"><?php esc_html_e( 'From', 'radius-hotel-booking' ); ?></span>
+									<span class="block text-2xl font-bold leading-tight text-heading"><?php echo esc_html( $rtbp_from['from'] ); ?></span>
+									<span class="block truncate text-sm text-muted-foreground"><?php echo esc_html( $rtbp_from['name'] ); ?></span>
 								<?php endif; ?>
 							</div>
 							<div class="flex flex-wrap items-center gap-2">
-								<a href="<?php echo esc_url( $rtbp_type['url'] ); ?>" class="inline-flex h-10 items-center rounded-md border border-border bg-white px-4 text-sm font-semibold text-heading no-underline transition-colors hover:border-primary hover:bg-white hover:text-primary">
+								<a href="<?php echo esc_url( $rtbp_type['url'] ); ?>" class="inline-flex h-11 items-center rounded-md border border-border bg-white px-5 text-[15px] font-semibold text-heading no-underline transition-colors hover:border-primary hover:bg-white hover:text-primary">
 									<?php esc_html_e( 'Details', 'radius-hotel-booking' ); ?>
 								</a>
 								<?php if ( $rtbp_from && '' !== $rtbp_type['book_url'] ) : ?>
-									<a href="<?php echo esc_url( $rtbp_type['book_url'] ); ?>" class="inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground no-underline transition-colors hover:bg-primary-hover hover:text-primary-foreground">
+									<a href="<?php echo esc_url( $rtbp_type['book_url'] ); ?>" class="inline-flex h-11 items-center gap-1.5 rounded-md bg-primary px-5 text-[15px] font-semibold text-primary-foreground no-underline transition-colors hover:bg-primary-hover hover:text-primary-foreground">
 										<?php esc_html_e( 'Book now', 'radius-hotel-booking' ); ?>
 										<?php echo Icons::svg( 'arrow-right', 'h-4 w-4' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sanitised SVG (Icons::svg). ?>
 									</a>

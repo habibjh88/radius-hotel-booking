@@ -455,7 +455,7 @@ class RoomTypePage {
 	 * @param array $row Catalogue row.
 	 * @return string
 	 */
-	private static function window( array $row ): string {
+	public static function window( array $row ): string {
 		$format = (string) get_option( 'time_format', 'H:i' );
 		$time   = static fn( $hm ) => $hm ? wp_date( $format, strtotime( '2000-01-01 ' . $hm . ' UTC' ), new \DateTimeZone( 'UTC' ) ) : '';
 		if ( 'flexible' === (string) $row['plan_type'] ) {

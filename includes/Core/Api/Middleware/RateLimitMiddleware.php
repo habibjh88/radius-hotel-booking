@@ -19,10 +19,10 @@ defined( 'ABSPATH' ) || exit;
  * never uses up the booking limit, and staff routes (which carry none) are
  * never throttled.
  *
- * The client is the **TCP peer** (`REMOTE_ADDR`): `X-Forwarded-For` can be
- * set by anyone, so it is trusted only through the `rtbp_activity_ip` filter
- * — the same one the activity log uses (Pro reads forwarded headers behind
- * proxies the site lists). IPv6 clients count per /64 network.
+ * The client is `Support\ClientIp::address()`: the TCP peer, or behind a
+ * trusted proxy (the server itself, `RTBP_TRUSTED_PROXIES`) the visitor's
+ * address from `X-Forwarded-For` — otherwise every visitor behind a proxy
+ * would share one limit. IPv6 clients count per /64 network.
  * Over the limit: 429 with `Retry-After`. The window is aligned to the clock
  * and the count is atomic (`hit()`), so parallel bursts cannot overshoot it.
  */
@@ -133,14 +133,14 @@ class RateLimitMiddleware implements MiddlewareInterface {
 	}
 
 	/**
-	 * The client's address: the TCP peer, unless `rtbp_activity_ip` says
-	 * otherwise (trusted proxies).
+	 * The client's address (`Support\ClientIp`), then the `rtbp_activity_ip`
+	 * filter.
 	 *
 	 * @return string
 	 */
 	public static function clientIp(): string {
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$ip = filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : 'unknown';
+		$ip = \RadiusTheme\RadiusHotelBooking\Support\ClientIp::address();
+		$ip = '' !== $ip ? $ip : 'unknown';
 		/** This filter is documented in includes/ActivityLog/Activity.php */
 		return (string) apply_filters( 'rtbp_activity_ip', $ip );
 	}

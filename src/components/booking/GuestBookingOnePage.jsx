@@ -47,15 +47,28 @@ function Part( { number, title, aside = null, boxRef, children } ) {
 			ref={ boxRef }
 			// A very soft tint (a trace of the brand colour fading to near
 			// white), so the white cards inside each part still stand out.
-			className="scroll-mt-24 space-y-4 rounded-2xl border border-border/70 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--primary)_2.5%,#ffffff)_0%,#fafbfd_12rem,#fafbfd_100%)] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] max-sm:p-3 sm:p-6"
+			className="scroll-mt-24 space-y-4 rounded-2xl border border-border/70 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--primary)_2.5%,var(--card))_0%,var(--step-bg)_12rem,var(--step-bg)_100%)] p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] max-sm:p-3 sm:p-6"
 		>
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<h2 className="m-0 flex min-w-0 items-center gap-3 text-base font-bold text-heading sm:text-lg">
-					<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+				<div className="flex min-w-0 items-center gap-3">
+					{ /* Outside the heading, so it takes the body font: a theme's display heading font can draw small old-style figures. */ }
+					<span
+						className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-[15px] font-semibold leading-none tabular-nums text-primary-foreground"
+						aria-hidden="true"
+					>
 						{ number }
 					</span>
-					{ title }
-				</h2>
+					<h2 className="m-0 min-w-0 text-base font-bold text-heading sm:text-lg">
+						<span className="sr-only">
+							{ sprintf(
+								/* translators: %d: step number. */
+								__( 'Step %d:', 'radius-hotel-booking' ),
+								number
+							) }{ ' ' }
+						</span>
+						{ title }
+					</h2>
+				</div>
 				{ aside }
 			</div>
 			{ children }

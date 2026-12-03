@@ -155,6 +155,16 @@ class BookingWidget extends \Elementor\Widget_Base {
 				'default'      => 'yes' === Embeds::ROOM_COUNTS_SETTING_DEFAULT ? 'yes' : '',
 			)
 		);
+		$this->add_control(
+			'express',
+			array(
+				'label'       => __( 'Express booking', 'radius-hotel-booking' ),
+				'description' => __( 'Returning guests type their phone and their details fill in. Show or hide it on this form, whatever Settings → Guest accounts says.', 'radius-hotel-booking' ),
+				'type'        => \Elementor\Controls_Manager::SELECT,
+				'default'     => Embeds::BOOKING_DEFAULTS['express'],
+				'options'     => array_column( Embeds::bookingExpressModes(), 'label', 'value' ),
+			)
+		);
 		$this->end_controls_section();
 	}
 
@@ -173,6 +183,7 @@ class BookingWidget extends \Elementor\Widget_Base {
 			'room_card'       => $settings['room_card'] ?? Embeds::BOOKING_DEFAULTS['room_card'],
 			'rates_shown'     => $settings['rates_shown'] ?? Embeds::BOOKING_DEFAULTS['rates_shown'],
 			'price_breakdown' => 'yes' === ( $settings['price_breakdown'] ?? '' ) ? 'yes' : 'no',
+			'express'         => Embeds::expressMode( $settings['express'] ?? '' ),
 			'room_counts'     => 'yes' === ( $settings['room_counts'] ?? '' ) ? 'yes' : 'no',
 		);
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes every value.

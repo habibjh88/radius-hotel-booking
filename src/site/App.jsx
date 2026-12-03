@@ -9,12 +9,13 @@
  * the admin app); the toaster renders inside the mount node, so it carries
  * the plugin's scoped styles.
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { __ } from '@wordpress/i18n';
 
 import BookingFlow from '@/components/booking/BookingFlow';
+import { ExpressContext } from '@/components/booking/expressContext';
 import BookingModal from './BookingModal';
 import SearchBar from './SearchBar';
 
@@ -22,7 +23,7 @@ import SearchBar from './SearchBar';
  * The guest booking flow with what it needs around it.
  *
  * @param {Object} props         Props.
- * @param {Object} props.options `layout`, `display`, `buttonText`, `roomDetails`, `roomCard`, `ratesShown`, `priceBreakdown`, `roomCounts` (the mount node's data).
+ * @param {Object} props.options `layout`, `display`, `buttonText`, `roomDetails`, `roomCard`, `ratesShown`, `priceBreakdown`, `roomCounts`, `express`, `expressKey` (the mount node's data).
  * @return {JSX.Element} Flow.
  */
 function Booking( { options = {} } ) {
@@ -30,30 +31,53 @@ function Booking( { options = {} } ) {
 		() =>
 			new QueryClient( {
 				defaultOptions: {
-					queries: { retry: 1, refetchOnWindowFocus: false },
+					queries: {
+						// One retry for a network blip; never for "too many
+						// requests", which would only spend the limit again.
+						retry: ( count, error ) =>
+							count < 1 && 429 !== error?.status,
+						refetchOnWindowFocus: false,
+					},
 				},
 			} )
 	);
 	const layout = 'onepage' === options.layout ? 'onepage' : 'steps';
+	// Express booking on this form: '' follows the settings, yes / no override them.
+	const express = useMemo(
+		() => ( {
+			mode: [ 'yes', 'no' ].includes( options.express )
+				? options.express
+				: '',
+			key: 'yes' === options.express ? options.expressKey || '' : '',
+		} ),
+		[ options.express, options.expressKey ]
+	);
 	const flow = ( visible ) => (
 		<QueryClientProvider client={ client }>
-			<BookingFlow
-				mode="guest"
-				layout={ layout }
-				visible={ visible }
-				roomDetails={
-					'popup' === options.roomDetails ? 'popup' : 'page'
-				}
-				roomCard={ 'split' === options.roomCard ? 'split' : 'classic' }
-				ratesShown={
-					undefined === options.ratesShown
-						? 4
-						: Math.max( 0, parseInt( options.ratesShown, 10 ) || 0 )
-				}
-				priceBreakdown={ 'yes' === options.priceBreakdown }
-				// Missing (a theme's older template): shown, like the shortcode.
-				roomCounts={ 'no' !== options.roomCounts }
-			/>
+			<ExpressContext.Provider value={ express }>
+				<BookingFlow
+					mode="guest"
+					layout={ layout }
+					visible={ visible }
+					roomDetails={
+						'popup' === options.roomDetails ? 'popup' : 'page'
+					}
+					roomCard={
+						'split' === options.roomCard ? 'split' : 'classic'
+					}
+					ratesShown={
+						undefined === options.ratesShown
+							? 4
+							: Math.max(
+									0,
+									parseInt( options.ratesShown, 10 ) || 0
+							  )
+					}
+					priceBreakdown={ 'yes' === options.priceBreakdown }
+					// Missing (a theme's older template): shown, like the shortcode.
+					roomCounts={ 'no' !== options.roomCounts }
+				/>
+			</ExpressContext.Provider>
 			<Toaster
 				position="top-center"
 				richColors

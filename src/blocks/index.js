@@ -12,3 +12,4 @@ import './search';
 import './booking';
 
 import './rooms';
+import './stays';

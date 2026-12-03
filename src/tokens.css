@@ -30,6 +30,8 @@
 
 	--card: #ffffff;
 	--card-foreground: #1f2937;
+	/* Guest booking step panels. */
+	--step-bg: #fafbfd;
 
 	--popover: #ffffff;
 	--popover-foreground: #1f2937;
@@ -101,8 +103,14 @@ body.admin-bar .rtbp-root {
 	}
 }
 
+/*
+ * Dark: the staff app's own switch (.dark), or a theme's site-wide dark mode
+ * on the front end (html[data-theme="dark"] or html.dark). wp-admin is left out.
+ */
 .rtbp-root.dark,
-.rtbp-root .dark {
+.rtbp-root .dark,
+html[data-theme="dark"] body:not(.wp-admin) .rtbp-root,
+html.dark body:not(.wp-admin) .rtbp-root {
 	--app-bg: #0b0f19;
 	--heading: #f9fafb;
 	--background: #0b0f19;
@@ -124,4 +132,17 @@ body.admin-bar .rtbp-root {
 	--sidebar-accent: #1f2937;
 	--sidebar-accent-foreground: #f9fafb;
 	--sidebar-border: #1f2937;
+}
+
+/* Front-end dark mode: tints mixed on the dark card, not on white. */
+html[data-theme="dark"] body:not(.wp-admin) .rtbp-root,
+html.dark body:not(.wp-admin) .rtbp-root {
+	--step-bg: #0e1422;
+	--primary-soft: color-mix(in srgb, var(--primary) 22%, #111827);
+	--primary-softer: color-mix(in srgb, var(--primary) 12%, #111827);
+	--destructive-soft: color-mix(in srgb, var(--destructive) 16%, #111827);
+	--success-soft: color-mix(in srgb, var(--success) 16%, #111827);
+	--warning-soft: color-mix(in srgb, var(--warning) 16%, #111827);
+	--info-soft: color-mix(in srgb, var(--info) 16%, #111827);
+	--caution-soft: color-mix(in srgb, var(--caution) 16%, #111827);
 }

@@ -260,7 +260,19 @@ class PublicBookingController extends BaseController {
 	}
 
 	/**
-	 * POST public/express/start `{ phone }`: send a returning guest their code.
+	 * The `embed` key a booking embed with express="yes" sends
+	 * (ExpressCheckout::available()); anything else is ''.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return string
+	 */
+	private static function embedKey( WP_REST_Request $request ): string {
+		$key = $request->get_param( 'embed' );
+		return is_string( $key ) && strlen( $key ) <= 64 ? $key : '';
+	}
+
+	/**
+	 * POST public/express/start `{ phone, embed? }`: send a returning guest their code.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return mixed
@@ -270,12 +282,12 @@ class PublicBookingController extends BaseController {
 			$request,
 			5,
 			'public_express_start',
-			static fn( $request ) => ApiResponse::success( ExpressCheckout::start( (string) $request->get_param( 'phone' ), PublicSession::key( true ) ) )
+			static fn( $request ) => ApiResponse::success( ExpressCheckout::start( (string) $request->get_param( 'phone' ), PublicSession::key( true ), self::embedKey( $request ) ) )
 		);
 	}
 
 	/**
-	 * POST public/express/verify `{ challenge, code }`: the guest's details and proof.
+	 * POST public/express/verify `{ challenge, code, embed? }`: the guest's details and proof.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return mixed
@@ -285,7 +297,7 @@ class PublicBookingController extends BaseController {
 			$request,
 			10,
 			'public_express_verify',
-			static fn( $request ) => ApiResponse::success( ExpressCheckout::verify( (string) $request->get_param( 'challenge' ), (string) $request->get_param( 'code' ), PublicSession::key() ) )
+			static fn( $request ) => ApiResponse::success( ExpressCheckout::verify( (string) $request->get_param( 'challenge' ), (string) $request->get_param( 'code' ), PublicSession::key(), self::embedKey( $request ) ) )
 		);
 		// Personal: never cached.
 		if ( $response instanceof \WP_REST_Response ) {
