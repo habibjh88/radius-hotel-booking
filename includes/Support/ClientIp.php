@@ -12,7 +12,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The client address is the TCP peer (`REMOTE_ADDR`), except when that peer
  * is a **trusted proxy**: then it is the right-most address in
- * `X-Forwarded-For` that is not itself a trusted proxy (each proxy appends
+ * `X-Forwarded-For` that is not itself a trusted proxy, or `X-Real-IP` when
+ * the proxy sends only that (each proxy appends
  * the address it received the request from, so the right end is the part
  * our own proxies wrote; anything further left came from the visitor and
  * may be forged).
@@ -45,13 +46,15 @@ class ClientIp {
 		if ( false === filter_var( $peer, FILTER_VALIDATE_IP ) ) {
 			return '';
 		}
-		if ( empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			return $peer;
-		}
-
 		$trusted = self::trustedProxies();
 		if ( ! self::matches( $peer, $trusted ) ) {
 			return $peer;
+		}
+
+		if ( empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+			// Some proxies (nginx's realip setups) send one address instead.
+			$real = isset( $_SERVER['HTTP_X_REAL_IP'] ) ? trim( sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_REAL_IP'] ) ) ) : '';
+			return ( false !== filter_var( $real, FILTER_VALIDATE_IP ) && ! self::matches( $real, $trusted ) ) ? $real : $peer;
 		}
 
 		$header = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
@@ -66,6 +69,45 @@ class ClientIp {
 			}
 		}
 		return $peer;
+	}
+
+	/**
+	 * Whether the visitor could not be told apart from a trusted proxy: the
+	 * request came through one, but no forwarding header named the visitor.
+	 * Every visitor then shares one address (and one rate limit).
+	 *
+	 * @return bool
+	 */
+	public static function unresolved(): bool {
+		$ip = self::address();
+		return '' !== $ip && self::matches( $ip, self::trustedProxies() );
+	}
+
+	/**
+	 * Names of the forwarding headers this request carries (never their
+	 * values), to tell which one a host's proxy uses.
+	 *
+	 * @return string[]
+	 */
+	public static function forwardingHeaders(): array {
+		$known = array(
+			'HTTP_X_FORWARDED_FOR'          => 'X-Forwarded-For',
+			'HTTP_X_REAL_IP'                => 'X-Real-IP',
+			'HTTP_FORWARDED'                => 'Forwarded',
+			'HTTP_CF_CONNECTING_IP'         => 'CF-Connecting-IP',
+			'HTTP_TRUE_CLIENT_IP'           => 'True-Client-IP',
+			'HTTP_X_CLIENT_IP'              => 'X-Client-IP',
+			'HTTP_X_CLUSTER_CLIENT_IP'      => 'X-Cluster-Client-IP',
+			'HTTP_FASTLY_CLIENT_IP'         => 'Fastly-Client-IP',
+			'HTTP_X_ORIGINAL_FORWARDED_FOR' => 'X-Original-Forwarded-For',
+		);
+		$found = array();
+		foreach ( $known as $key => $name ) {
+			if ( ! empty( $_SERVER[ $key ] ) ) {
+				$found[] = $name;
+			}
+		}
+		return $found;
 	}
 
 	/**

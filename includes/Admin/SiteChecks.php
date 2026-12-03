@@ -16,9 +16,10 @@ defined( 'ABSPATH' ) || exit;
  * ones who can change WordPress settings — and shown by the app as warnings
  * on the Dashboard and in Settings → General.
  *
- * Free checks one thing: a time zone set as a raw UTC offset ("UTC+1")
- * follows no daylight-saving rule, so a site in a zone with DST shows
- * arrivals an hour off for half the year. Add-ons add their own checks
+ * Free checks a time zone set as a raw UTC offset ("UTC+1", which follows
+ * no daylight-saving rule, so arrivals show an hour off for half the year),
+ * and a proxy in front of the site that hides every visitor's address
+ * (`Support\ClientIp::unresolved()`: all visitors share one rate limit). Add-ons add their own checks
  * through `rtbp_site_checks`.
  */
 final class SiteChecks {
@@ -44,6 +45,23 @@ final class SiteChecks {
 				),
 				'action_label' => __( 'Choose the time zone', 'radius-hotel-booking' ),
 				'action_url'   => admin_url( 'options-general.php#timezone_string' ),
+			);
+		}
+
+		// On a developer's own computer the browser really is 127.0.0.1.
+		$local = in_array( wp_get_environment_type(), array( 'local', 'development' ), true );
+		if ( ! $local && \RadiusTheme\RadiusHotelBooking\Support\ClientIp::unresolved() ) {
+			$headers  = \RadiusTheme\RadiusHotelBooking\Support\ClientIp::forwardingHeaders();
+			$checks[] = array(
+				'id'           => 'proxy_unresolved',
+				'message'      => sprintf(
+					/* translators: 1: the proxy's address, e.g. 127.0.0.1. 2: header names, e.g. "X-Forwarded-For", or "none". */
+					__( 'Every visitor reaches your site through a proxy at %1$s, so they all share one booking search limit and guests may see "Too many requests". Forwarding headers received: %2$s. Ask your host to pass the visitor\'s address in X-Forwarded-For.', 'radius-hotel-booking' ),
+					\RadiusTheme\RadiusHotelBooking\Support\ClientIp::address(),
+					$headers ? implode( ', ', $headers ) : __( 'none', 'radius-hotel-booking' )
+				),
+				'action_label' => '',
+				'action_url'   => '',
 			);
 		}
 
