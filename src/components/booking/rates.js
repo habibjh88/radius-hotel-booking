@@ -44,7 +44,14 @@ export function windowLabel( window ) {
 				formatTime( window.end )
 		  );
 	if ( ( window.units || 1 ) <= 1 ) {
-		return times;
+		// Tonight's midnight slot, booked for today (Settings → Booking).
+		return window.tonight
+			? sprintf(
+					/* translators: %s: start and end time, e.g. 00:00–08:00. */
+					__( 'Tonight %s', 'radius-hotel-booking' ),
+					times
+			  )
+			: times;
 	}
 	return sprintf(
 		/* translators: 1: start date and time, 2: end date and time, 3: number of nights or days. */

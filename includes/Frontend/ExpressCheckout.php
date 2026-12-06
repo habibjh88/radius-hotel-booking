@@ -38,8 +38,8 @@ defined( 'ABSPATH' ) || exit;
  *   ignores what the browser sent for it (the phone too), so a value
  *   injected into the read-only fields changes nothing. The document number
  *   never reaches the browser.
- * - With "Verify with a code" off (the default: many guests have no
- *   e-mail to send a code to), start() answers `recognised` at once: a
+ * - Only when an add-on turns the code off (`rtbp_express_require_code`;
+ *   the plugin never does), start() answers `recognised` at once: a
  *   masked hint only (`H••• R•••`, `h•••@site.com`, `Passport •••• 4813`)
  *   and an unverified proof that fills the name, e-mail and the document on
  *   file at booking — its number never reaches the browser — but never links
@@ -103,12 +103,21 @@ class ExpressCheckout {
 	}
 
 	/**
-	 * Whether a code proves the phone first (Settings → Guest accounts).
+	 * Whether a code proves the phone first: always. A phone number alone
+	 * never shows or uses anyone's details.
 	 *
 	 * @return bool
 	 */
 	public static function verifies(): bool {
-		return (bool) rtbp_setting( 'accounts', 'expressVerify', false );
+		/**
+		 * Filters whether express booking needs the one-time code. Leave it on:
+		 * without the code, anyone who types a known phone number is recognised
+		 * (masked details) and can book with that guest's details on file. Only
+		 * an add-on built for one hotel that accepts this risk turns it off.
+		 *
+		 * @param bool $require Require the code (default true).
+		 */
+		return (bool) apply_filters( 'rtbp_express_require_code', true );
 	}
 
 	/**

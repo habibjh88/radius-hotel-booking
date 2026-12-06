@@ -246,12 +246,40 @@ export default function Booking( {
 						'radius-hotel-booking'
 					) }
 					description={ __(
-						'Same-day slots only, such as Half Day: overnight and multi-day stays are never sold online after they start. Same-day bookings (above) must be on; its cut-off time does not apply to started slots.',
+						'Same-day slots such as Half Day. Same-day bookings (above) must be on; its cut-off time does not apply to started slots.',
 						'radius-hotel-booking'
 					) }
 					checked={ value.startedSlotsWebsite }
 					onChange={ setField( 'startedSlotsWebsite' ) }
 					error={ errors.startedSlotsWebsite }
+				/>
+				{ value.startedSlotsWebsite ? (
+					<ToggleRow
+						label={ __(
+							'Overnight slots too, on the website',
+							'radius-hotel-booking'
+						) }
+						description={ __(
+							'As at the front desk: a guest at 22:00 can book an Overnight 20:00–08:00. Off: overnight and multi-day stays are not sold online once they start.',
+							'radius-hotel-booking'
+						) }
+						checked={ value.startedSlotsWebsiteOvernight }
+						onChange={ setField( 'startedSlotsWebsiteOvernight' ) }
+						error={ errors.startedSlotsWebsiteOvernight }
+					/>
+				) : null }
+				<ToggleRow
+					label={ __(
+						"Offer tonight's midnight slots for today",
+						'radius-hotel-booking'
+					) }
+					description={ __(
+						"At the front desk and on the website: once today's slot starting at midnight has passed, booking it for today gives tonight's (00:00–08:00 the next morning), shown as Tonight.",
+						'radius-hotel-booking'
+					) }
+					checked={ value.tonightSlots }
+					onChange={ setField( 'tonightSlots' ) }
+					error={ errors.tonightSlots }
 				/>
 				{ value.deskStartedSlots || value.startedSlotsWebsite ? (
 					<Field

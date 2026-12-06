@@ -15,8 +15,10 @@ use RadiusTheme\RadiusHotelBooking\Support\Money;
 
 defined( 'ABSPATH' ) || exit;
 
-$rtbp_color = sanitize_hex_color( (string) rtbp_setting( 'display', 'primaryColor', '#1d4ed8' ) );
-$rtbp_color = $rtbp_color ? $rtbp_color : '#1d4ed8';
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- the template's documented variables, local to rtbp_get_template().
+// The template's arguments, from rtbp_get_template() (no extract()).
+$view = (array) ( $args['view'] ?? array() );
+
 $rtbp_fmt   = static fn( $iso, $type = 'datetime' ) => $iso ? Dates::format( Dates::from_iso( (string) $iso ), $type ) : '';
 $rtbp_state = array(
 	'pending'     => __( 'We have received your booking. The hotel will confirm it shortly.', 'radius-hotel-booking' ),
@@ -41,38 +43,7 @@ $rtbp_due   = (float) $view['balance_due'];
 	echo esc_html( sprintf( __( 'Booking %1$s · %2$s', 'radius-hotel-booking' ), $view['reference'], $view['hotel']['name'] ) );
 	?>
 	</title>
-	<style>
-		* { box-sizing: border-box; }
-		body { margin: 0; background: #f3f4f6; color: #111827; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.55; }
-		.wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
-		.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-		.hotel { text-align: center; padding: 8px 0 16px; }
-		.hotel img { max-height: 56px; max-width: 200px; }
-		.hotel h1 { margin: 8px 0 0; font-size: 18px; }
-		h2 { margin: 0 0 12px; font-size: 16px; }
-		.ref { font-size: 22px; font-weight: 700; letter-spacing: 0.02em; margin: 4px 0 0; }
-		.muted { color: #6b7280; font-size: 13px; }
-		.lead { margin: 12px 0 0; }
-		.row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
-		.row + .row { border-top: 1px solid #f3f4f6; }
-		.strong { font-weight: 700; }
-		.due { color: #b45309; }
-		.ok { color: #047857; }
-		.bad { color: #b91c1c; }
-		.deadline { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #fde68a; }
-		.deadline.late { background: #fef2f2; border-color: #fecaca; }
-		.method { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px 14px; margin-top: 10px; }
-		.method h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 15px; }
-		.method-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: #eef2ff; background: color-mix(in srgb, <?php echo esc_attr( $rtbp_color ); ?> 12%, #fff); color: <?php echo esc_attr( $rtbp_color ); ?>; }
-		.method-icon svg { width: 18px; height: 18px; }
-		.method p { margin: 0; white-space: pre-line; }
-		.account { margin-top: 6px; padding: 8px 10px; background: #f9fafb; border-radius: 6px; font-family: ui-monospace, Menlo, monospace; white-space: pre-line; }
-		.quote { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #eff6ff; }
-		.btn { display: inline-block; padding: 10px 16px; border-radius: 8px; background: <?php echo esc_attr( $rtbp_color ); ?>; color: #fff; text-decoration: none; font-weight: 600; }
-		.links a { color: <?php echo esc_attr( $rtbp_color ); ?>; }
-		.links a.btn { color: #fff; }
-		.strike { text-decoration: line-through; color: #9ca3af; }
-	</style>
+	<?php wp_print_styles( 'rtbp-booking-confirmation' ); ?>
 </head>
 <body>
 <div class="wrap">
@@ -254,38 +225,10 @@ $rtbp_due   = (float) $view['balance_due'];
 	<div class="card muted">
 		<?php echo esc_html( implode( ' · ', array_filter( array( $view['hotel']['phone'], $view['hotel']['email'] ) ) ) ); ?>
 		<?php if ( '' !== $view['hotel']['address'] ) : ?>
-			<div style="white-space: pre-line;"><?php echo esc_html( $view['hotel']['address'] ); ?></div>
+			<div class="address"><?php echo esc_html( $view['hotel']['address'] ); ?></div>
 		<?php endif; ?>
 	</div>
 </div>
-<script>
-( function () {
-	var box = document.querySelector( '.deadline[data-due]' );
-	var out = box && box.querySelector( '.rtbp-left' );
-	if ( ! out ) { return; }
-	var due = new Date( box.getAttribute( 'data-due' ) ).getTime();
-	var tpl = 
-	<?php
-	echo wp_json_encode(
-		array(
-			/* translators: 1: days, 2: hours. */
-			'd' => __( '(%1$d d %2$d h left)', 'radius-hotel-booking' ),
-			/* translators: 1: hours, 2: minutes. */
-			'h' => __( '(%1$d h %2$d min left)', 'radius-hotel-booking' ),
-			/* translators: %d: minutes. */
-			'm' => __( '(%d min left)', 'radius-hotel-booking' ),
-		)
-	);
-	?>
-	;
-	function tick() {
-		var min = Math.max( 0, Math.round( ( due - Date.now() ) / 60000 ) );
-		var d = Math.floor( min / 1440 ), h = Math.floor( ( min % 1440 ) / 60 ), m = min % 60;
-		out.textContent = ' ' + ( d ? tpl.d.replace( '%1$d', d ).replace( '%2$d', h ) : h ? tpl.h.replace( '%1$d', h ).replace( '%2$d', m ) : tpl.m.replace( '%d', m ) );
-	}
-	tick();
-	setInterval( tick, 30000 );
-}() );
-</script>
+<?php wp_print_scripts( 'rtbp-booking-confirmation' ); ?>
 </body>
 </html>

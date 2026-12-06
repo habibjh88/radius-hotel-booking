@@ -66,7 +66,7 @@ require __DIR__ . '/inc/header.php';
 
 			<h3 id="other-emails">Other e-mails</h3>
 			<ul>
-				<li><strong>Express booking code.</strong> When <strong>Verify the phone with a code</strong> is on, a guest using Express booking receives a 6-digit code, valid for 10 minutes. See <a href="guest-accounts.php#express-booking">Guest accounts</a>.</li>
+				<li><strong>Express booking code.</strong> A guest using Express booking receives a 6-digit code, valid for 10 minutes. See <a href="guest-accounts.php#express-booking">Guest accounts</a>.</li>
 				<li><strong>Account e-mails.</strong> When an account is created for a new guest after a booking, WordPress sends them its usual e-mail to set their password. When a guest creates an account on the booking form, the site administrator gets WordPress's "new user" e-mail.</li>
 			</ul>
 			<div class="callout">The plugin sends no e-mail to staff about new bookings. Staff are alerted on screen instead, while any dashboard screen is open: see <strong>Alert on new bookings</strong> under <span class="path">Settings → Notifications</span>.</div>

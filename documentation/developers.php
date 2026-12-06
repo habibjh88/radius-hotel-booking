@@ -32,24 +32,25 @@ require __DIR__ . '/inc/header.php';
 			</ul>
 
 			<h3 id="authentication">Authentication</h3>
-			<p>Staff endpoints are meant for the plugin's own dashboard, so they check three things:</p>
+			<p>Every route has a <code>permission_callback</code>, checked by WordPress before the route runs:</p>
+			<ul>
+				<li><strong>Staff routes</strong> (the default): a signed-in user who may enter the hotel dashboard (<code>rtbp_view_dashboard</code>; administrators always may). Anyone else gets 401 or 403 from WordPress.</li>
+				<li><strong>Guest routes</strong> under <code>public/</code> (availability, holds, bookings, the guest account, express booking, a booking or an iCal feed by its secret token) are open on purpose. They hold no staff data, check their own token or one-time code, are rate-limited and never return another guest's data.</li>
+				<li><strong>Protected file downloads</strong> need any signed-in user; the file's own permission is then checked, and anything else answers 404.</li>
+			</ul>
+			<p>After that, staff routes check:</p>
 			<ol>
 				<li>A valid REST nonce in the <code>X-WP-Nonce</code> header (<code>wp_create_nonce( 'wp_rest' )</code>, with the user's login cookie).</li>
 				<li>A <code>Referer</code> header on the site's exact origin: same scheme, host and port as <code>home_url()</code>. A request without a Referer gets 403 "Invalid request source".</li>
-				<li>The user's plugin capability, then the access key of the screen or action (open, locked, or passcode with Pro). See <a href="permissions.php">Permissions</a>.</li>
+				<li>The access key of the screen or action (open, locked, or passcode with Pro). See <a href="permissions.php">Permissions</a>.</li>
 			</ol>
-			<p>Guest-facing endpoints live under <code>public/</code> (availability, holds, bookings, the guest account and the booking confirmation by token). They are rate-limited and never return another guest's data.</p>
-			<p>To let an add-on endpoint skip the capability check, list it on one of these filters. The nonce and Referer checks still apply.</p>
-			<pre><code>add_filter( 'rtbp_public_api_routes', function ( $routes ) {
-	$routes[] = 'POST /radius-hotel-booking/v1/my-addon/enquiry';
-	return $routes;
-} );
-
-add_filter( 'rtbp_public_api_route_patterns', function ( $patterns ) {
-	$patterns['GET'][] = '#^/radius-hotel-booking/v1/my-addon/items/\d+$#';
-	return $patterns;
-} );</code></pre>
-			<div class="callout warn"><strong>Important</strong> A route marked public is open to anyone with a nonce from your site. Validate every input, rate-limit it and return nothing private.</div>
+			<p>An add-on route gets the staff check unless it says otherwise. For a route visitors can reach, put it under <code>public/</code>, or pass your own check as the route's third argument:</p>
+			<pre><code>$router->post(
+	'my-addon/enquiry',
+	array( My_Controller::class, 'store' ),
+	array( 'permission_callback' => '__return_true' ) // Public on purpose: validate, rate-limit, return nothing private.
+);</code></pre>
+			<div class="callout warn"><strong>Important</strong> A public route is open to anyone. Validate every input, rate-limit it and return nothing private.</div>
 
 			<h3 id="add-routes">Adding routes</h3>
 			<ul>
@@ -148,6 +149,7 @@ add_filter( 'rtbp_public_api_route_patterns', function ( $patterns ) {
 						<tr><td><code>rtbp_room_type_base</code></td><td><code>'rooms'</code></td><td>The URL base of the public room type pages.</td></tr>
 						<tr><td><code>rtbp_enqueue_site_assets</code></td><td><code>$needed</code> (bool)</td><td>Force the booking app's script and styles onto a page where the plugin did not find a shortcode or block. From PHP you can also call <code>LoadAssets::enqueue_site_app()</code>.</td></tr>
 						<tr><td><code>rtbp_email_classes</code></td><td><code>$classes</code>: class names</td><td>Add an e-mail: a subclass of <code>Abstracts\BaseEmail</code> that names the action it sends on in <code>get_trigger_action()</code>.</td></tr>
+						<tr><td><code>rtbp_translation_dirs</code></td><td><code>$dirs</code>: folders, <code>$domain</code></td><td>Add a folder the plugin's translations are read from (PHP <code>.mo</code> and the screens' JSON). The newest file across all folders wins. Use it to ship translations for a client in an add-on.</td></tr>
 						<tr><td><code>rtbp_register_addon_integrations</code> (action)</td><td>none</td><td>Fires once the plugin has fully booted. Hook your add-on here.</td></tr>
 						<tr><td><code>rtbp_admin_enqueue_scripts</code> (action)</td><td><code>$handle</code> (<code>radius-hotel-booking-admin</code>)</td><td>Enqueue your dashboard script with this handle as a dependency.</td></tr>
 						<tr><td><code>rtbp_migration_classes</code></td><td><code>$classes</code></td><td>Add database table migrations. Add-on tables share the plugin's table prefix.</td></tr>
@@ -198,13 +200,14 @@ add_filter( 'rtbp_public_api_route_patterns', function ( $patterns ) {
 					<tbody>
 						<tr><td><code>templates/booking/confirmation.php</code></td><td><code>radius-hotel-booking/booking/confirmation.php</code></td><td>The guest's booking confirmation page.</td></tr>
 						<tr><td><code>templates/booking/room-type.php</code></td><td><code>radius-hotel-booking/booking/room-type.php</code></td><td>A room type's public page.</td></tr>
-						<tr><td><code>templates/embeds/search.php</code>, <code>booking.php</code>, <code>rooms.php</code></td><td><code>radius-hotel-booking/embeds/…</code></td><td>The wrappers of the shortcodes, blocks and widgets.</td></tr>
+						<tr><td><code>templates/embeds/search.php</code>, <code>booking.php</code>, <code>rooms.php</code>, <code>stays.php</code></td><td><code>radius-hotel-booking/embeds/…</code></td><td>The wrappers of the shortcodes, blocks and widgets.</td></tr>
 						<tr><td><code>templates/documents/invoice.php</code>, <code>receipt.php</code>, <code>document-style.php</code></td><td><code>radius-hotel-booking/documents/…</code></td><td>Invoices and receipts.</td></tr>
 						<tr><td><code>templates/dashboard/app-page.php</code>, <code>login.php</code>, <code>no-access.php</code></td><td><code>radius-hotel-booking/dashboard/…</code></td><td>The Hotel Dashboard page on the website.</td></tr>
 					</tbody>
 				</table>
 			</div>
 			<p>The folder name can be changed with the <code>rtbp_template_path</code> filter, and any located file with <code>rtbp_locate_template</code> (<code>$template</code>, <code>$template_name</code>, <code>$template_path</code>). Keep your copies up to date when the plugin's templates change.</p>
+			<p>A template receives its data in <code>$args</code> (as WordPress' <code>load_template()</code> passes it), for example <code>$args['doc']</code> in an invoice or <code>$args['view']</code> on the confirmation page. The top of each plugin template lists its arguments and reads them into variables; keep those lines in your copy.</p>
 
 			<h3 id="email-templates">E-mail templates</h3>
 			<p>E-mail templates are not overridden from the theme: they are always loaded from the plugin. Change e-mails with their settings (see <a href="emails.php">E-mails</a>) or with these actions:</p>

@@ -16,14 +16,7 @@ Hotel room booking by time window: half day, overnight or 24 hours, at the front
 
 Most booking plugins sell a room by the night. Radius Hotel Booking sells a room by **time window**. A window can be a half day from 08:30 to 17:00, an overnight stay from 20:00 to 08:00, or 24 hours from the moment the guest checks in. You define the windows and their prices, so one room can be sold for an afternoon and sold again for the night that follows. The plugin keeps the windows apart, so a room is never sold twice for the same hours.
 
-It is a complete system on its own: rooms, rates, bookings, guests, payments, invoices, e-mails and reports. It does not need WooCommerce, and no booking or guest detail ever leaves your site.
-
-= Who it is for =
-
-* Hotels and residences that sell short stays, day rooms or hourly rest as well as nights.
-* Small and mid-sized hotels that want a front desk on a laptop, tablet or phone.
-* Guest houses and serviced apartments that take most bookings by phone or in person.
-* Any property that wants online booking on its own website without paying a commission per booking.
+It is a complete system on its own: rooms, rates, bookings, guests, payments, invoices, e-mails and reports. It does not need WooCommerce, and it keeps your bookings and guests in your own WordPress database.
 
 = Stay windows (rate plans) =
 
@@ -191,19 +184,7 @@ Radius Hotel Booking has its own booking flow, payments and invoices. It does no
 
 = Radius Hotel Booking Pro =
 
-The free plugin is complete and has no time limit. Radius Hotel Booking Pro is a separate plugin that adds features for larger hotels and teams, including:
-
-* Availability calendar with prices per date, and blocked dates for a room, floor or the whole hotel.
-* Seasonal, occupancy, early-bird and last-minute pricing rules.
-* iCal calendar sync with online travel agencies.
-* PDF invoices and receipts attached to e-mails, and booking QR codes.
-* Floors, adding a room to a booking, moving a guest to another room and extending a stay.
-* Cash register per shift, receipt photos and automatic release of unpaid bookings.
-* Occupancy, revenue and room reports, Excel exports and archiving.
-* Activity log, staff PINs, passcode-protected actions and custom access roles.
-* Staff records, payroll, attendance and final settlements.
-
-Every Pro feature can be switched on or off. Administrators see Pro items marked with a PRO badge; turn off Settings → Display → "Show Pro features" to hide them.
+The free plugin is complete and has no time limit. Radius Hotel Booking Pro is a separate plugin for larger hotels and teams: availability calendar, seasonal and occupancy pricing, iCal sync, PDF documents, cash register, advanced reports, activity log, staff PINs and payroll. Every Pro feature can be switched on or off.
 
 = Source code and build =
 
@@ -215,7 +196,9 @@ Parts of the plugin's framework layer are based on work by Code Rex, released un
 
 = External services =
 
-This plugin does not connect to any external service. It sends no data off your site, loads no remote scripts or fonts, and uses WordPress's own mail function for e-mails.
+This plugin does not connect to any external service or API by itself, and loads no remote scripts or fonts. Bookings, guests and settings are stored in your own WordPress database.
+
+The plugin sends e-mails (booking confirmations, reminders, staff notices) through WordPress's own mail function. These e-mails contain the guest's name, booking details and, where needed, contact details, and they go to the guest's and the hotel's e-mail addresses. How they are delivered depends on your site: your web host's mail server, or the SMTP or e-mail service plugin you have installed, which then handles that data under its own terms.
 
 == Installation ==
 

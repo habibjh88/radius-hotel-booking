@@ -65,18 +65,8 @@ function rtbp_get_template( $template_name, $args = array(), $template_path = ''
 		'args'          => $args,
 	);
 
-	if ( ! empty( $args ) && is_array( $args ) ) {
-		if ( isset( $args['action_args'] ) ) {
-			_doing_it_wrong(
-				__FUNCTION__,
-				esc_html__( 'action_args should not be overwritten when calling rtbp_get_template.', 'radius-hotel-booking' ),
-				'1.0.0'
-			);
-			unset( $args['action_args'] );
-		}
-		// EXTR_SKIP: an argument can never overwrite $template (the file included below) or $action_args.
-		extract( $args, EXTR_SKIP ); // phpcs:ignore WordPress.PHP.DontExtract.extract_extract -- template variables, the WooCommerce convention.
-	}
+	// The template reads its arguments from `$args` (as load_template() passes them); nothing is extracted.
+	$args = is_array( $args ) ? $args : array();
 
 	do_action( 'rtbp_before_template_part', $action_args['template_name'], $action_args['template_path'], $action_args['located'], $action_args['args'] );
 

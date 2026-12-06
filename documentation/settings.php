@@ -96,7 +96,9 @@ require __DIR__ . '/inc/header.php';
 					</thead>
 					<tbody>
 						<tr><td><strong>Sell them at the front desk</strong></td><td>Any slot, overnight too: a walk-in at 15:00 can take a Half Day 08:30–17:00.</td><td>Off</td></tr>
-						<tr><td><strong>Sell them on the website</strong></td><td>Same-day slots only, such as Half Day. <strong>Same-day bookings</strong> must be on.</td><td>Off</td></tr>
+						<tr><td><strong>Sell them on the website</strong></td><td>Same-day slots such as Half Day. <strong>Same-day bookings</strong> must be on.</td><td>Off</td></tr>
+						<tr><td><strong>Overnight slots too, on the website</strong></td><td>As at the front desk: a guest at 22:00 can book an Overnight 20:00–08:00.</td><td>Off</td></tr>
+						<tr><td><strong>Offer tonight's midnight slots for today</strong></td><td>Once today's slot starting at midnight has passed, booking it for today gives tonight's, shown as Tonight. Desk and website.</td><td>Off</td></tr>
 						<tr><td><strong>Stop selling before the slot ends</strong></td><td>With 30 minutes, a Half Day ending at 17:00 can be booked until 16:30.</td><td>30 minutes</td></tr>
 					</tbody>
 				</table>
@@ -163,9 +165,7 @@ require __DIR__ . '/inc/header.php';
 					<tbody>
 						<tr><td><strong>Buttons above the rooms</strong></td><td>Which of <strong>Express booking</strong>, <strong>Sign in</strong> and <strong>Create an account</strong> show at the top of the booking form for guests not signed in. Turn off all three to hide the line.</td><td>All on</td></tr>
 						<tr><td><strong>Require sign-in to book</strong></td><td>Only signed-in guests can book on the website.</td><td>Off</td></tr>
-						<tr><td><strong>Offer express booking on the booking form</strong></td><td>Returning guests enter their phone number; if the hotel knows it, their details are used.</td><td>On</td></tr>
-						<tr><td><strong>Verify the phone with a code</strong></td><td>A 6-digit code is sent to the guest's e-mail on file; entering it fills in their details.</td><td>Off</td></tr>
-						<tr><td><strong>Without a code, fill in the details on file</strong></td><td>A known phone number is enough to book with the details on file. When off, the visitor types every detail.</td><td>On</td></tr>
+						<tr><td><strong>Offer express booking on the booking form</strong></td><td>Returning guests enter their phone number; if the hotel knows it, a 6-digit code is sent to their e-mail on file, and entering it fills in their details.</td><td>On</td></tr>
 						<tr><td><strong>Mask guest details on public pages</strong></td><td>Invoice and receipt links show a shortened name, e-mail and phone. Staff screens and e-mails always show everything.</td><td>On</td></tr>
 						<tr><td><strong>Create an account for new guests</strong></td><td>Guests can register in the popup, and a booking from an unknown phone and e-mail creates an account with an e-mail to set the password.</td><td>Off</td></tr>
 						<tr><td><strong>Username</strong></td><td>What guests type to sign in: <strong>Phone number</strong> or <strong>E-mail address</strong>.</td><td>Phone number</td></tr>
@@ -173,7 +173,6 @@ require __DIR__ . '/inc/header.php';
 					</tbody>
 				</table>
 			</div>
-			<div class="callout warn"><strong>Important</strong> With <strong>Without a code, fill in the details on file</strong> on, anyone who knows a guest's phone number can book in that guest's name. Keep <strong>Mask guest details on public pages</strong> on.</div>
 			<p>Details: <a href="guest-accounts.php">Guest accounts</a>.</p>
 
 			<h2 id="phone-numbers">Phone numbers</h2>

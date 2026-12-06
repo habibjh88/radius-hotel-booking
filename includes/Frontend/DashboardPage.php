@@ -158,9 +158,10 @@ class DashboardPage {
 		}
 
 		// WordPress only switches to a language whose core files are
-		// installed. The plugin ships its own translations, so its screens
-		// still follow the user: the plugin's catalog and the app's locale
-		// data (both read determine_locale()) are reloaded in that language.
+		// installed. The plugin's translations may be installed without them
+		// (Loco, an add-on), so its screens still follow the user: the
+		// catalogue is dropped and reloads just in time in that language, and
+		// the app's locale data reads determine_locale() too.
 		add_filter(
 			'determine_locale',
 			static function () use ( $locale ) {
@@ -168,7 +169,6 @@ class DashboardPage {
 			}
 		);
 		unload_textdomain( 'radius-hotel-booking', true );
-		radius_hotel_booking()->load_textdomain();
 	}
 
 	/**

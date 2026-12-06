@@ -134,7 +134,15 @@ class DocumentEndpoint {
 		header( 'Content-Type: ' . ( $out['content_type'] ?? 'text/html; charset=utf-8' ) );
 		header( 'X-Robots-Tag: noindex, nofollow' );
 		header( 'Content-Disposition: ' . ( $save ? 'attachment' : 'inline' ) . '; filename="' . sanitize_file_name( (string) ( $out['filename'] ?? 'document' ) ) . '"' );
-		echo $out['body']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes every value; a PDF is binary.
+		$body = (string) $out['body'];
+		// Shown in the browser: the Print button's script, registered (never inline).
+		if ( ! $save && 0 === strpos( (string) ( $out['content_type'] ?? 'text/html' ), 'text/html' ) && false !== strpos( $body, '</body>' ) ) {
+			wp_register_script( 'rtbp-document-print', RADIUS_HOTEL_BOOKING_ASSETS . '/js/document-print.js', array(), RADIUS_HOTEL_BOOKING_VERSION, true );
+			ob_start();
+			wp_print_scripts( 'rtbp-document-print' );
+			$body = str_replace( '</body>', (string) ob_get_clean() . '</body>', $body );
+		}
+		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the template escapes every value; a PDF is binary.
 		exit;
 	}
 

@@ -21,6 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use RadiusTheme\RadiusHotelBooking\Controllers\AccessController;
+use RadiusTheme\RadiusHotelBooking\Core\Api\Routes\RoutePermissions;
 use RadiusTheme\RadiusHotelBooking\Controllers\DashboardController;
 use RadiusTheme\RadiusHotelBooking\Controllers\AccountController;
 use RadiusTheme\RadiusHotelBooking\Controllers\ExportController;
@@ -66,7 +67,8 @@ $this->router->get( 'reports/(?P<name>[a-z0-9-]+)', array( ReportController::cla
 $this->router->get( 'notifications/poll', array( NotificationController::class, 'poll' ) );
 
 /** Protected file download (plain links; see FileController). */
-$this->router->get( 'files/(?P<token>[a-f0-9]{32})', array( FileController::class, 'download' ) );
+// Plain links (no nonce header): any signed-in user; the controller checks the file and answers 404 otherwise.
+$this->router->get( 'files/(?P<token>[a-f0-9]{32})', array( FileController::class, 'download' ), array( 'permission_callback' => array( RoutePermissions::class, 'signedIn' ) ) );
 
 /** Settings routes. */
 // Fixed paths before the {section} pattern, which would also match them.

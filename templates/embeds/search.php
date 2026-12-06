@@ -21,6 +21,11 @@ use RadiusTheme\RadiusHotelBooking\Support\Dates;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- the template's documented variables, local to rtbp_get_template().
+// The template's arguments, from rtbp_get_template() (no extract()).
+$action = (string) ( $args['action'] ?? '' );
+$rules  = (array) ( $args['rules'] ?? array() );
+
 // The first and last arrival a guest may pick — the server's own rules.
 $rtbp_now   = Dates::now()->setTimezone( Dates::timezone() );
 $rtbp_today = $rtbp_now->format( 'Y-m-d' );

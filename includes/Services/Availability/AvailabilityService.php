@@ -63,7 +63,39 @@ class AvailabilityService {
 		}
 		return self::PUBLIC === $audience
 			&& (bool) rtbp_setting( 'booking', 'startedSlotsWebsite', false )
-			&& ( null === $window || ! $window->crossesMidnight() );
+			&& ( null === $window || ! $window->crossesMidnight() || (bool) rtbp_setting( 'booking', 'startedSlotsWebsiteOvernight', false ) );
+	}
+
+	/**
+	 * The date a slot starts on (§10 #50): the arrival date, or, with
+	 * `booking.tonightSlots` on, the next day for a single slot that starts
+	 * at midnight when today's has already passed. "Midnight to 8 AM" booked
+	 * for today at 22:00 is then tonight's, not this morning's. The search,
+	 * the quote and the write path all use it, so they never disagree. The
+	 * date rules (booking window, same-day cut-off) still read the arrival.
+	 *
+	 * @param RatePlan|array    $plan     The plan.
+	 * @param string            $arrival  Local arrival date `Y-m-d`.
+	 * @param int               $units    Units.
+	 * @param string            $audience `staff` or `public`.
+	 * @param DateTimeImmutable $now      Now.
+	 * @return string Local date `Y-m-d`.
+	 */
+	public static function startDate( $plan, string $arrival, int $units, string $audience, DateTimeImmutable $now ): string {
+		$plan = $plan instanceof RatePlan ? $plan->toArray() : (array) $plan;
+		if ( 1 !== $units
+			|| ! rtbp_setting( 'booking', 'tonightSlots', false )
+			|| RatePlan::FIXED !== ( $plan['type'] ?? '' )
+			|| '00:00' !== substr( (string) ( $plan['start_time'] ?? '' ), 0, 5 )
+			|| $arrival !== $now->setTimezone( Dates::timezone() )->format( 'Y-m-d' ) ) {
+			return $arrival;
+		}
+		try {
+			$today = StayWindow::for( $plan, $arrival, 1 );
+		} catch ( DomainException $e ) {
+			return $arrival;
+		}
+		return self::tooLate( $today, $audience, $now ) ? Dates::add_days( Dates::local( $arrival ), 1 )->format( 'Y-m-d' ) : $arrival;
 	}
 
 	/**
@@ -173,7 +205,7 @@ class AvailabilityService {
 		foreach ( $types as $type_id => $type ) {
 			$types[ $type_id ]['buffer'] = null === $type['buffer_minutes'] ? $default_buffer : max( 0, (int) $type['buffer_minutes'] );
 			foreach ( $type['rates'] as $plan_id => $rate ) {
-				$candidate                           = $this->candidate( $rate, $request );
+				$candidate                           = $this->candidate( $rate, $request, $audience, $now );
 				$candidates[ $type_id ][ $plan_id ] = $candidate;
 				if ( ! $candidate['window'] ) {
 					continue;
@@ -228,6 +260,7 @@ class AvailabilityService {
 			foreach ( $type['rates'] as $plan_id => $rate ) {
 				$candidate = $candidates[ $type_id ][ $plan_id ];
 				$window    = $candidate['window'];
+				$tonight   = $window && $candidate['start_date'] !== $request['arrival'];
 				$reason    = $candidate['reason'] ?? $this->ruleReason( $type_id, $plan_id, $type, $rate, $candidate, $request, $audience, $now, count( $sellable ) );
 
 				$out = array(
@@ -243,7 +276,9 @@ class AvailabilityService {
 						'from'  => substr( (string) ( $rate['checkin_from'] ?? '00:00' ), 0, 5 ),
 						'until' => substr( (string) ( $rate['checkin_until'] ?? '23:30' ), 0, 5 ),
 					) : null,
-					'window'       => $window ? $window->toArray() : null,
+					// `tonight`: starts the night after the arrival date (startDate()); the label says so.
+					'window'       => $window ? array_merge( $window->toArray(), $tonight ? array( 'tonight' => true ) : array() ) : null,
+					'tonight'      => $tonight,
 					'units'        => $candidate['units'],
 					'available'    => false,
 					'free_count'   => 0,
@@ -571,11 +606,13 @@ class AvailabilityService {
 	 * does not fit the span gets its single-unit window on the arrival date
 	 * and the reason `incompatible_span`.
 	 *
-	 * @param array $rate    Rate (with plan fields).
-	 * @param array $request Request.
-	 * @return array `{ units, window: ?StayWindow, reason: ?array }`.
+	 * @param array             $rate     Rate (with plan fields).
+	 * @param array             $request  Request.
+	 * @param string            $audience Audience.
+	 * @param DateTimeImmutable $now      Now.
+	 * @return array `{ units, start_date, window: ?StayWindow, reason: ?array }`.
 	 */
-	private function candidate( array $rate, array $request ): array {
+	private function candidate( array $rate, array $request, string $audience, DateTimeImmutable $now ): array {
 		$nights = $request['nights'];
 		$units  = 1;
 		$fits   = true;
@@ -585,14 +622,16 @@ class AvailabilityService {
 			$fits = false;
 		}
 
+		$start_date = self::startDate( $rate, $request['arrival'], $units, $audience, $now );
 		try {
-			$window = StayWindow::for( $rate, $request['arrival'], $units, RatePlan::FLEXIBLE === $rate['type'] ? $request['checkin_time'] : null );
+			$window = StayWindow::for( $rate, $start_date, $units, RatePlan::FLEXIBLE === $rate['type'] ? $request['checkin_time'] : null );
 		} catch ( DomainException $e ) {
 			$code = 'invalid_checkin_time' === $e->getErrorCode() ? 'invalid_checkin_time' : 'invalid_window';
 			return array(
-				'units'  => $units,
-				'window' => null,
-				'reason' => self::reason( $code ),
+				'units'      => $units,
+				'start_date' => $start_date,
+				'window'     => null,
+				'reason'     => self::reason( $code ),
 			);
 		}
 
@@ -602,9 +641,10 @@ class AvailabilityService {
 		}
 
 		return array(
-			'units'  => $units,
-			'window' => $window,
-			'reason' => $fits ? null : self::reason( 'incompatible_span' ),
+			'units'      => $units,
+			'start_date' => $start_date,
+			'window'     => $window,
+			'reason'     => $fits ? null : self::reason( 'incompatible_span' ),
 		);
 	}
 

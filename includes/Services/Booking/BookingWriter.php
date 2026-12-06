@@ -150,6 +150,15 @@ class BookingWriter {
 			$checkin = isset( $request['checkin_time'] ) && '' !== $request['checkin_time'] ? (string) $request['checkin_time'] : null;
 			$arrival = (string) ( $request['arrival'] ?? '' );
 
+			$plan = $this->plans->find( $plan_id );
+			if ( ! $plan instanceof RatePlan ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
+				throw DomainException::invalid( array( 'rate_plan_id' => __( 'Choose a rate plan.', 'radius-hotel-booking' ) ) );
+			}
+			// The date the slot starts on: tonight's midnight slot starts tomorrow (§10 #50).
+			// The date rules below still read the arrival.
+			$start_date = $importing || ! Dates::is_date( $arrival ) ? $arrival : AvailabilityService::startDate( $plan, $arrival, $units, $audience, $now );
+
 			// Refuses a rate no longer sold, a bad date, units outside the bounds.
 			// Occupancy as the search counted it: without the requester's own
 			// holds or the line being edited, else the price shown never matches.
@@ -158,7 +167,7 @@ class BookingWriter {
 				$quote = OccupancyCalculator::excluding(
 					$hold_token,
 					(int) ( $options['exclude_line'] ?? 0 ),
-					fn() => $this->prices->quote( $type_id, $plan_id, $arrival, $units, $checkin, $booked_at )
+					fn() => $this->prices->quote( $type_id, $plan_id, $start_date, $units, $checkin, $booked_at )
 				);
 			} catch ( DomainException $e ) {
 				// An imported booking may use a rate the room type no longer sells, or a stay
@@ -171,18 +180,13 @@ class BookingWriter {
 				$quote       = null;
 				$quote_error = $e;
 			}
-			$plan = $this->plans->find( $plan_id );
-			if ( ! $plan instanceof RatePlan ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
-				throw DomainException::invalid( array( 'rate_plan_id' => __( 'Choose a rate plan.', 'radius-hotel-booking' ) ) );
-			}
-			$window = StayWindow::for( $plan, $arrival, $units, $checkin );
+			$window = StayWindow::for( $plan, $start_date, $units, $checkin );
 			$kept   = self::keeps( $options['keep'] ?? null, $room_id, $plan_id, $window );
 			if ( $kept ) {
 				// A line sold after its slot started keeps its own start.
 				$window = $window->from( Dates::from_gmt( (string) $options['keep']['start_at_gmt'] ) );
 			} elseif ( ! $importing ) {
-				// A started same-day slot that may be sold runs from now (§10 #49).
+				// A started slot that may be sold runs from now (§10 #49).
 				$window = AvailabilityService::soldFrom( $window, $audience, $now );
 			}
 			if ( $importing && isset( $request['price_override'] ) ) {
@@ -198,7 +202,7 @@ class BookingWriter {
 				$this->unavailable( $index, $room_id, (string) $room['number'], (string) $room['state'], null, $audience );
 			}
 
-			if ( ! $importing && AvailabilityService::tooLate( StayWindow::for( $plan, $arrival, $units, $checkin ), $audience, $now ) ) {
+			if ( ! $importing && AvailabilityService::tooLate( StayWindow::for( $plan, $start_date, $units, $checkin ), $audience, $now ) ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
 				throw DomainException::conflict( 'past', __( 'This time has already passed.', 'radius-hotel-booking' ), array( 'index' => $index ) );
 			}
@@ -222,7 +226,7 @@ class BookingWriter {
 
 			// The search's public date rules and the guest limits: a request
 			// posted directly must not skip them (critical review, M08).
-			$rule = ! $selling ? null : AvailabilityService::dateRuleReason( $arrival, $audience, $now, StayWindow::for( $plan, $arrival, $units, $checkin ) );
+			$rule = ! $selling ? null : AvailabilityService::dateRuleReason( $arrival, $audience, $now, StayWindow::for( $plan, $start_date, $units, $checkin ) );
 			if ( $rule ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
 				throw DomainException::conflict( $rule['code'], $rule['message'], array( 'index' => $index ) );

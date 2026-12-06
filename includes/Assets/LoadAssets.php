@@ -781,6 +781,35 @@ class LoadAssets {
 	}
 
 	/**
+	 * The folders a domain's translations are read from: the plugin's own
+	 * languages folder, Loco's (Custom) and WordPress' (System), plus any an
+	 * add-on adds. The newest file across them wins.
+	 *
+	 * @param string $domain Text domain.
+	 * @param string $dir    The plugin's own languages folder ('' = this plugin's).
+	 * @return string[]
+	 */
+	private function translation_dirs( $domain, $dir = '' ) {
+		$dirs = array(
+			'' !== $dir ? $dir : RADIUS_HOTEL_BOOKING_DIR . '/languages',
+			WP_LANG_DIR . '/loco/plugins',
+			WP_LANG_DIR . '/plugins',
+		);
+
+		/**
+		 * Filters the folders a text domain's translations are read from
+		 * (.mo for PHP, .mo and JSON for the React screens). An add-on that
+		 * ships translations for this plugin adds its folder here.
+		 *
+		 * @param string[] $dirs   Absolute folders, no trailing slash.
+		 * @param string   $domain Text domain.
+		 */
+		$dirs = (array) apply_filters( 'rtbp_translation_dirs', $dirs, (string) $domain );
+
+		return array_values( array_unique( array_filter( array_map( 'strval', $dirs ) ) ) );
+	}
+
+	/**
 	 * Find the newest radius-hotel-booking .mo for a locale across the three folders a
 	 * translator's file can live in (plugin-local, Loco "Custom", WP "System").
 	 *
@@ -794,11 +823,7 @@ class LoadAssets {
 	 * @return string Absolute path to the newest .mo, or '' if none found.
 	 */
 	private function find_newest_mofile( $locale, $domain = 'radius-hotel-booking', $dir = '' ) {
-		$dirs = array(
-			'' !== $dir ? $dir : RADIUS_HOTEL_BOOKING_DIR . '/languages',
-			WP_LANG_DIR . '/loco/plugins',
-			WP_LANG_DIR . '/plugins',
-		);
+		$dirs = $this->translation_dirs( $domain, $dir );
 
 		$best      = '';
 		$best_time = -1;
@@ -833,11 +858,7 @@ class LoadAssets {
 	 * @return string[] List of absolute file paths.
 	 */
 	private function find_translation_json_files( array $locales, $domain = 'radius-hotel-booking', $dir = '' ) {
-		$dirs = array(
-			'' !== $dir ? $dir : RADIUS_HOTEL_BOOKING_DIR . '/languages',
-			WP_LANG_DIR . '/loco/plugins',
-			WP_LANG_DIR . '/plugins',
-		);
+		$dirs = $this->translation_dirs( $domain, $dir );
 
 		$found = array();
 		foreach ( $dirs as $dir ) {
@@ -919,11 +940,7 @@ class LoadAssets {
 			return $cache[ $basename ];
 		}
 
-		$dirs = array(
-			RADIUS_HOTEL_BOOKING_DIR . '/languages',
-			WP_LANG_DIR . '/loco/plugins',
-			WP_LANG_DIR . '/plugins',
-		);
+		$dirs = $this->translation_dirs( $domain );
 
 		// Start from whatever WordPress/Loco already resolved. Only an existing,
 		// strictly-newer file is allowed to replace it.

@@ -48,7 +48,7 @@ inside `boot()`**, list the free symbols it needs in `requires_free()`, and unsc
    } );
    ```
    Register it in `Databases\DatabaseManager::setupMigrations()` (order = dependency order) and
-   **bump `RadiusHotelBooking::DBVERSION`** in `radius-hotel-booking.php`. Migration keys embed the
+   **bump `Radius_Hotel_Booking::DBVERSION`** in `radius-hotel-booking.php`. Migration keys embed the
    DB version, so a bump re-runs `Schema::create` (dbDelta-style) for every table — make `up()`
    idempotent. Columns and indexes must match `docs/project/architecture.md` §Data model; if you
    change the model, update that doc in the same task.

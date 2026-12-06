@@ -1,5 +1,6 @@
 @import './tokens.css';
 @import './focus.css';
+@import './scoped-reset.css';
 
 @tailwind base;
 @tailwind components;
@@ -23,6 +24,18 @@
 	position: sticky;
 	top: var(--rtbp-top);
 	z-index: 20;
+}
+
+/*
+ * The front-end staff dashboard drops the theme's CSS, so nothing sets a
+ * font there: use Tailwind's sans stack (its global preflight used to set it
+ * on `html`). In wp-admin the app keeps the admin font.
+ */
+body:not(.wp-admin) .rtbp-root {
+	font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+		'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+	font-feature-settings: normal;
+	font-variation-settings: normal;
 }
 
 /* wp-admin resets so the app can own the full page. */

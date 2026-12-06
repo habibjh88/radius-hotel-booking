@@ -118,7 +118,7 @@ wp radius-hotel-booking artisan make:module Floor
 
 scaffolds the model, controller, service, repository and resource. Then add the
 table under `includes/Databases/Table/`, register it in
-`Databases\DatabaseManager`, **bump `RadiusHotelBooking::DBVERSION`**, bind the
+`Databases\DatabaseManager`, **bump `Radius_Hotel_Booking::DBVERSION`**, bind the
 repository and service in `includes/Core/config/bindings.php`, and add the
 routes. The `rtbp-backend-slice` skill in `.claude/skills/` has the full
 checklist.
@@ -159,9 +159,14 @@ build didn't run.
 
 ## Internationalisation
 
-English strings in code, French shipped in `languages/`
-(`radius-hotel-booking-fr_FR.po`). Staff see the language in their WordPress
-profile, both in wp-admin and on the Hotel Dashboard page.
+English strings in code. The free plugin ships only the template
+(`languages/radius-hotel-booking.pot`): wordpress.org takes no bundled
+translations and serves them from translate.wordpress.org. The client's French
+for this plugin ships in the TATA add-on
+(`radius-hotel-booking-residencetata/languages/radius-hotel-booking/`), which
+adds that folder through the `rtbp_translation_dirs` filter. Staff see the
+language in their WordPress profile, both in wp-admin and on the Hotel
+Dashboard page.
 
 ```js
 import { __, sprintf } from '@wordpress/i18n';
@@ -174,7 +179,7 @@ After adding strings:
 
 ```bash
 bun run i18n:pot                                  # refresh the template
-msgmerge --update languages/radius-hotel-booking-fr_FR.po languages/radius-hotel-booking.pot
+msgmerge --update ../radius-hotel-booking-residencetata/languages/radius-hotel-booking/radius-hotel-booking-fr_FR.po languages/radius-hotel-booking.pot
 # translate the new entries, then:
 bin/i18n-build.sh fr_FR
 ```

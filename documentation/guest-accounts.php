@@ -48,32 +48,10 @@ require __DIR__ . '/inc/header.php';
 			<p>Express booking lets a returning guest fill in their details without an account, from their phone number alone.</p>
 			<ol class="steps">
 				<li>The guest clicks <strong>Express booking</strong> and enters their phone number.</li>
-				<li>If the hotel knows the number, what happens depends on your settings (below). The guest then chooses their room.</li>
+				<li>If the hotel knows the number, a 6-digit code is sent to the guest's e-mail on file. Entering it fills in their details, and the guest then chooses their room. The code is valid for 10 minutes, a number gets at most 3 codes in 15 minutes, and 5 wrong tries cancel the code.</li>
 				<li>If the number is new, the form says "We do not know this number yet. Choose your room, then enter your details at checkout." Only the phone is filled in.</li>
 			</ol>
-			<p>Three ways to handle a known number:</p>
-			<div class="table-wrap">
-				<table>
-					<thead>
-						<tr><th>Settings</th><th>What the guest sees</th></tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td><strong>Verify the phone with a code</strong> on</td>
-							<td>A 6-digit code is sent to the guest's e-mail on file. Entering it fills in their details. The code is valid for 10 minutes. Guests without an e-mail address need an SMS add-on to receive a code.</td>
-						</tr>
-						<tr>
-							<td>No code, <strong>Without a code, fill in the details on file</strong> on (the default)</td>
-							<td>A masked name, e-mail and document, such as "M••• L•••". The booking uses the details on file, identity document included, and is added to that guest. It is not linked to their account.</td>
-						</tr>
-						<tr>
-							<td>No code, <strong>Without a code, fill in the details on file</strong> off</td>
-							<td>The number is recognised, but the guest types every detail and nothing is taken from the record.</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-			<div class="callout warn"><strong>Important</strong> Without a code, anyone who knows a guest's phone number can book in that guest's name. Keep <strong>Mask guest details on public pages</strong> on, or turn on <strong>Verify the phone with a code</strong>.</div>
+			<p>A phone number alone never shows or uses a guest's details: the code is always asked. Guests without an e-mail address cannot receive a code unless an SMS add-on is installed; they fill in their details at checkout like a new guest. The identity document number on file never reaches the browser.</p>
 
 			<h2 id="require-sign-in">Requiring sign-in</h2>
 			<p>With <strong>Require sign-in to book</strong> on, only signed-in guests can book on the website. Others see <strong>Sign in to book</strong> with buttons to sign in or create an account.</p>
@@ -108,9 +86,7 @@ require __DIR__ . '/inc/header.php';
 						<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
 					</thead>
 					<tbody>
-						<tr><td><strong>Offer express booking on the booking form</strong></td><td>On</td><td>The guest enters their phone number; a known number fills in their details.</td></tr>
-						<tr><td><strong>Verify the phone with a code</strong></td><td>Off</td><td>A 6-digit code is e-mailed to the guest before their details are used.</td></tr>
-						<tr><td><strong>Without a code, fill in the details on file</strong></td><td>On</td><td>Shown while no code is asked. Off: the guest types every detail.</td></tr>
+						<tr><td><strong>Offer express booking on the booking form</strong></td><td>On</td><td>The guest enters their phone number and the code sent to their e-mail on file; their details are then filled in.</td></tr>
 						<tr><td><strong>Mask guest details on public pages</strong></td><td>On</td><td>See <a href="#masking">below</a>.</td></tr>
 					</tbody>
 				</table>

@@ -69,7 +69,7 @@ require __DIR__ . '/inc/header.php';
 				<img src="images/languages-content-translations.png" alt="The Translations screen" loading="lazy">
 				<figcaption>Room type and rate plan names, with their French translations.</figcaption>
 			</figure>
-			<p>Each text shows under the language it is typed in, already filled in as the original. The edit forms for room types and rate plans always show the text as you typed it; translations apply only to what guests see.</p>
+			<p>Each text shows under the language it is typed in, already filled in as the original. A badge next to each text shows the language it is typed in. Pick a language tab at the top to translate into it: each box shows the translation saved for that language, or the original text greyed out as a hint while it is empty. The copy button in a box fills it with the original text, to change only the words that differ. The edit forms for room types and rate plans always show the text as you typed it; translations apply only to what guests see.</p>
 			<p>If no other language is installed, the screen says so: install a language in WordPress first. Staff need the matching permission to open this screen (see <a href="permissions.php">Permissions</a>).</p>
 			<div class="callout">Prefer Loco Translate? Your hotel content also appears there as a second translation set of the plugin, named <code>radius-hotel-booking-content</code>. Translations saved on the Translations screen take priority over Loco's.</div>
 

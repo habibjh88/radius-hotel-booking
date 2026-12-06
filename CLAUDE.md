@@ -36,8 +36,9 @@ bun run package          # Build plugin zip via bin/build-plugin-zip.sh
 bun run check:woocommerce # Fail on any WooCommerce dependency (18.6); run by package
 bun run check:bundle-size # Fail when site.js + site.css exceed 160 KB gzip (4.10); run by package
 bun run i18n:pot         # Regenerate languages/radius-hotel-booking.pot
-msgmerge --update languages/radius-hotel-booking-fr_FR.po languages/radius-hotel-booking.pot
-bin/i18n-build.sh --all  # Compile .po -> .mo / .l10n.php / .json
+# Free ships only the .pot (wp.org rule); the client's French lives in the TATA add-on:
+msgmerge --update ../radius-hotel-booking-residencetata/languages/radius-hotel-booking/radius-hotel-booking-fr_FR.po languages/radius-hotel-booking.pot
+bin/i18n-build.sh --all  # Compile .po -> .mo / .l10n.php / .json (TATA folder; RTBP_LANG_DIR to override)
 ```
 
 ## What this repository is
@@ -150,6 +151,9 @@ post content (an Elementor widget, a theme template) calls
 
 `tailwind.config.js` sets `important: '.rtbp-root'`, so every utility is scoped
 under that class and the plugin's CSS cannot leak into wp-admin or a theme.
+Tailwind's global preflight (and `.container`) is **off** in both configs;
+`src/scoped-reset.css` does the reset inside `.rtbp-root` only, so the admin
+screen never restyles WordPress' menu or admin bar. Never turn preflight back on.
 Anything rendered in a portal (Radix dialogs, dropdowns, selects) mounts outside
 the app tree, so **those elements need `rtbp-root` on their own content node**
 (e.g. `<DialogContent className="rtbp-root …">`). Design tokens are CSS variables
@@ -167,7 +171,7 @@ are named `<ModelFqcn>.<event>`.
 Tables are prefixed with `radius_hotel_booking_` via `rtbp_table_prefix()`. Table
 schemas live in `includes/Databases/Table/` and are registered in
 `Databases\DatabaseManager`. Migrations run on activation and on the first
-request after `RadiusHotelBooking::DBVERSION` changes — `Setup\Installer` is
+request after `Radius_Hotel_Booking::DBVERSION` changes — `Setup\Installer` is
 hooked on both `admin_init` and `plugins_loaded`, so a schema upgrade also
 happens on anonymous front-end traffic (this matters: `admin_init` never fires
 for logged-out visitors, and without it a release can serve "Unknown column"
@@ -254,7 +258,7 @@ that says which plugin each task belongs to.
 ### Bootstrap flow
 
 `radius-hotel-booking.php` → Composer autoloader → constants →
-`RadiusHotelBooking::init()` (singleton) → `Config` on `plugins_loaded` (loads
+`Radius_Hotel_Booking::init()` (singleton) → `Config` on `plugins_loaded` (loads
 `bindings.php` + `events.php`) → components resolved lazily from the container.
 
 Key constants: `RADIUS_HOTEL_BOOKING_VERSION`, `_DB_VERSION`, `_SLUG`, `_DIR`,

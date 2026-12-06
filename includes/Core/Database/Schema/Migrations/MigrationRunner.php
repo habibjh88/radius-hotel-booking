@@ -185,11 +185,7 @@ class MigrationRunner {
 			$migration = new $class_name();
 			$migration->up();
 			$this->recordMigration( $name );
-
-			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- progress, only with WP_DEBUG.
-				error_log( "[radius-hotel-booking] Migration executed: {$name}" );
-			}
+			// Success is silent: activation must leave nothing in debug.log. Failures are logged below.
 		} catch ( Exception $e ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- server-side record of a failed schema change.
 			error_log( "[radius-hotel-booking] Migration failed: {$name} - " . $e->getMessage() );

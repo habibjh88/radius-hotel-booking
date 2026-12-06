@@ -3,9 +3,14 @@
 # i18n-build.sh — compile .po files into the artifacts WordPress needs at runtime.
 #
 # For each locale you pass, this script:
-#   1. msgfmt → languages/radius-hotel-booking-{LOCALE}.mo
-#   2. wp i18n make-json → languages/radius-hotel-booking-{LOCALE}-{hash}.json (per-bundle)
-#   3. wp i18n make-php  → languages/radius-hotel-booking-{LOCALE}.l10n.php
+#   1. msgfmt → radius-hotel-booking-{LOCALE}.mo
+#   2. wp i18n make-json → radius-hotel-booking-{LOCALE}-{hash}.json (per-bundle)
+#   3. wp i18n make-php  → radius-hotel-booking-{LOCALE}.l10n.php
+#
+# Where: the free plugin ships no translations (wordpress.org rule). The
+# client's French lives in the TATA add-on, ../radius-hotel-booking-residencetata/
+# languages/radius-hotel-booking/, used when that folder exists; otherwise
+# languages/. Set RTBP_LANG_DIR to build another folder.
 #
 # Usage:
 #   bin/i18n-build.sh es_ES                # one locale
@@ -17,7 +22,14 @@
 set -euo pipefail
 
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LANG_DIR="${PLUGIN_ROOT}/languages"
+TATA_LANG_DIR="${PLUGIN_ROOT}/../radius-hotel-booking-residencetata/languages/radius-hotel-booking"
+if [ -n "${RTBP_LANG_DIR:-}" ]; then
+	LANG_DIR="$RTBP_LANG_DIR"
+elif [ -d "$TATA_LANG_DIR" ]; then
+	LANG_DIR="$(cd "$TATA_LANG_DIR" && pwd)"
+else
+	LANG_DIR="${PLUGIN_ROOT}/languages"
+fi
 TEXT_DOMAIN="radius-hotel-booking"
 
 # log_info prints a labelled informational line to stdout.

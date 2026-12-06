@@ -91,6 +91,7 @@ require __DIR__ . '/inc/header.php';
 				</table>
 			</div>
 			<p>Throughout these pages, anything that needs Pro carries a <span class="badge pro">Pro</span> badge.</p>
+			<p>See the <a href="features.php">full features list</a>.</p>
 
 			<h2 id="requirements">Requirements</h2>
 			<ul>

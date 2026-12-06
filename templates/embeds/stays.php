@@ -17,6 +17,13 @@ use RadiusTheme\RadiusHotelBooking\Support\Icons;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- the template's documented variables, local to rtbp_get_template().
+// The template's arguments, from rtbp_get_template() (no extract()).
+$plans      = (array) ( $args['plans'] ?? array() );
+$columns    = min( 4, max( 2, (int) ( $args['columns'] ?? 3 ) ) );
+$show_price = ! empty( $args['show_price'] );
+$book_url   = (string) ( $args['book_url'] ?? '' );
+
 // Literal classes, so Tailwind compiles them.
 $rtbp_grid = array(
 	2 => 'sm:grid-cols-2',

@@ -255,6 +255,16 @@ final class CoreSettings {
 				'type'    => 'bool',
 				'default' => false,
 			),
+			// … the website also overnight and multi-day slots (20:00→08:00 booked at 22:00), like the desk.
+			'startedSlotsWebsiteOvernight' => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			// A slot that starts at midnight, booked for today once today's has passed, is tonight's (desk and website).
+			'tonightSlots'      => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
 			// … until this many minutes before the slot ends.
 			'startedSlotsStopMinutes' => array(
 				'type'    => 'int',

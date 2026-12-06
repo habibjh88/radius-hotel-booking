@@ -4,6 +4,14 @@ module.exports = {
 	// Scopes every utility under the plugin's root elements so the plugin's CSS
 	// can never leak into wp-admin or the theme.
 	important: '.rtbp-root',
+	corePlugins: {
+		// Preflight styles every element on the page (`body`, `h1`, `ul`, `button`…):
+		// in wp-admin that reaches WordPress' own menu and admin bar, on a guest page
+		// the theme. src/scoped-reset.css does the same job inside `.rtbp-root` only.
+		preflight: false,
+		// `.container` is not scoped by `important`, and nothing here uses it.
+		container: false,
+	},
 	// Templates too: the room type page and the embeds are server-rendered.
 	content: [ './src/**/*.{js,jsx,ts,tsx}', './templates/**/*.php' ],
 	// Classes add-on screens (Pro, client) rely on although the free app may

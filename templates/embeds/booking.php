@@ -31,19 +31,21 @@ defined( 'ABSPATH' ) || exit;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- the template's documented variables, local to rtbp_get_template(); renaming them would break theme overrides.
 
-$layout      = $layout ?? \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['layout'];
-$display     = $display ?? 'inline';
-$button_text = $button_text ?? __( 'Book now', 'radius-hotel-booking' );
-$page_url    = $page_url ?? '';
-$room_details = $room_details ?? \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['room_details'];
-$room_card    = $room_card ?? \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['room_card'];
-$rates_shown  = (int) ( $rates_shown ?? \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['rates_shown'] );
-$breakdown    = $breakdown ?? 'yes' === \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['price_breakdown'];
+// The template's arguments, from rtbp_get_template() (no extract()).
+$phone       = (string) ( $args['phone'] ?? '' );
+$layout      = $args['layout'] ?? \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['layout'];
+$display     = $args['display'] ?? 'inline';
+$button_text = $args['button_text'] ?? __( 'Book now', 'radius-hotel-booking' );
+$page_url    = $args['page_url'] ?? '';
+$room_details = $args['room_details'] ?? \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['room_details'];
+$room_card    = $args['room_card'] ?? \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['room_card'];
+$rates_shown  = (int) ( $args['rates_shown'] ?? \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['rates_shown'] );
+$breakdown    = $args['breakdown'] ?? 'yes' === \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['price_breakdown'];
 $breakdown    = ! empty( $breakdown );
-$room_counts  = $room_counts ?? 'yes' === \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['room_counts'];
+$room_counts  = $args['room_counts'] ?? 'yes' === \RadiusTheme\RadiusHotelBooking\Frontend\Embeds::BOOKING_DEFAULTS['room_counts'];
 $room_counts  = ! empty( $room_counts );
-$express      = in_array( $express ?? '', array( 'yes', 'no' ), true ) ? $express : '';
-$express_key  = 'yes' === $express ? (string) ( $express_key ?? '' ) : '';
+$express      = in_array( $args['express'] ?? '', array( 'yes', 'no' ), true ) ? $args['express'] : '';
+$express_key  = 'yes' === $express ? (string) ( $args['express_key'] ?? '' ) : '';
 ?>
 <?php if ( 'modal' === $display ) : ?>
 	<?php // Before the app starts (or without JavaScript) the button is a link to the booking page. ?>

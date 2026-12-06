@@ -39,6 +39,8 @@ use RadiusTheme\RadiusHotelBooking\Databases\Table\RoomsTable;
 use RadiusTheme\RadiusHotelBooking\Databases\Table\RoomTypeRatesTable;
 use RadiusTheme\RadiusHotelBooking\Databases\Table\RoomTypesTable;
 use RadiusTheme\RadiusHotelBooking\Databases\Table\SequencesTable;
+
+defined( 'ABSPATH' ) || exit;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }

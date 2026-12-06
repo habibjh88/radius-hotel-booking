@@ -21,15 +21,36 @@ use RadiusTheme\RadiusHotelBooking\Emails\TemplateHooks;
 
 defined( 'ABSPATH' ) || exit;
 
+/*
+ * The PHP mbstring extension (multibyte text: names, search, exports) is
+ * required. Without it the plugin does not start and says why, instead of
+ * failing on the first guest name.
+ */
+if ( ! extension_loaded( 'mbstring' ) ) {
+	add_action(
+		'admin_notices',
+		static function () {
+			if ( ! current_user_can( 'activate_plugins' ) ) {
+				return;
+			}
+			printf(
+				'<div class="notice notice-error"><p>%s</p></div>',
+				esc_html__( 'Radius Hotel Booking needs the PHP mbstring extension, which is not installed on this server. Ask your host to enable it; the plugin stays inactive until then.', 'radius-hotel-booking' )
+			);
+		}
+	);
+	return;
+}
+
 /**
- * Class RadiusHotelBooking
+ * Class Radius_Hotel_Booking
  *
  * Main plugin class: defines constants, wires the activation/deactivation
  * lifecycle, boots the container and instantiates the plugin's components.
  *
  * @since 1.0.0
  */
-final class RadiusHotelBooking {
+final class Radius_Hotel_Booking {
 
 	/**
 	 * Plugin version. Keep in sync with the header above and readme.txt.
@@ -93,14 +114,14 @@ final class RadiusHotelBooking {
 	/**
 	 * Singleton accessor.
 	 *
-	 * @return RadiusHotelBooking
+	 * @return Radius_Hotel_Booking
 	 * @since 1.0.0
 	 */
 	public static function init() {
 		static $instance = false;
 
 		if ( ! $instance ) {
-			$instance = new RadiusHotelBooking();
+			$instance = new Radius_Hotel_Booking();
 		}
 
 		return $instance;
@@ -300,7 +321,6 @@ final class RadiusHotelBooking {
 	 * @return void
 	 */
 	public function init_hooks() {
-		add_action( 'init', array( $this, 'load_textdomain' ), 0 );
 		add_action( 'init', array( $this, 'init_classes' ) );
 		add_action( 'plugins_loaded', array( $this, 'loaded_bootstrap' ) );
 
@@ -308,17 +328,18 @@ final class RadiusHotelBooking {
 	}
 
 	/**
-	 * Register the translations shipped in languages/ (French).
+	 * Let the plugin's translations load again, in the language
+	 * determine_locale() now gives (after a language switch).
 	 *
-	 * Recent WordPress (7.0) registers the Domain Path folder by itself; the
-	 * older versions the plugin supports only read wp-content/languages, so
-	 * there the bundled .mo would never load for PHP strings. A language pack
-	 * in wp-content/languages still takes priority.
+	 * WordPress loads them just in time, from wp-content/languages (language
+	 * packs, Loco) or a folder an add-on registers, so nothing is loaded here:
+	 * the catalogue is only dropped, and the next string reloads it. Kept
+	 * under this name because add-ons call it.
 	 *
 	 * @return void
 	 */
 	public function load_textdomain() {
-		load_plugin_textdomain( 'radius-hotel-booking', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- loads the bundled translations in languages/.
+		unload_textdomain( 'radius-hotel-booking', true );
 	}
 
 	/**
@@ -443,11 +464,11 @@ final class RadiusHotelBooking {
 /**
  * Plugin entry point.
  *
- * @return RadiusHotelBooking
+ * @return Radius_Hotel_Booking
  * @since 1.0.0
  */
 function radius_hotel_booking() { // phpcs:ignore
-	return RadiusHotelBooking::init();
+	return Radius_Hotel_Booking::init();
 }
 
 radius_hotel_booking();

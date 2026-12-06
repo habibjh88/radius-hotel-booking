@@ -182,7 +182,7 @@ in each module doc.
 | `PdfRenderer` | M05 | M05, M15 |
 | `ExportWriter` | M10/M11 | M10, M11, M14, M15 |
 | `AvailabilityService` / `PriceResolver` | M08 / M07 | M02, M03, M04, M10 |
-| `Support\ContentText` (hotel-typed text in the reader's language: own text domain `radius-hotel-booking-content`, a template built from the data in `wp-content/languages/plugins/`, listed by Loco through `loco_bundle_configured`; applied where guests see the text, never in edit forms; translations saved on System → Translations (`content-translations`, key `room_types.translate`, option `rtbp_content_translations`) come before Loco's; each text is typed in the site language unless marked otherwise, option `rtbp_content_sources`, filter `rtbp_content_source_language`) | M04 / M06 | `AvailabilityResource::public()`, `RoomTypePage` (room page, `[rtbp_rooms]`) |
+| `Support\ContentText` (hotel-typed text in the reader's language: own text domain `radius-hotel-booking-content`, a template built from the data in `uploads/radius-hotel-booking/languages/` (translations still saved in `wp-content/languages/plugins/` by Loco), listed by Loco through `loco_bundle_configured`; applied where guests see the text, never in edit forms; translations saved on System → Translations (`content-translations`, key `room_types.translate`, option `rtbp_content_translations`) come before Loco's; each text is typed in the site language unless marked otherwise, option `rtbp_content_sources`, filter `rtbp_content_source_language`) | M04 / M06 | `AvailabilityResource::public()`, `RoomTypePage` (room page, `[rtbp_rooms]`) |
 
 ## 6. Hooks (public contract)
 
@@ -204,6 +204,7 @@ in each module doc.
 | `rtbp_room_moved` | RoomService (M06) | room, from type id, to type id, upcoming count |
 | `rtbp_access_changed` / `rtbp_access_denied` / `rtbp_passcode_failed` / `rtbp_page_viewed` | M13 | … |
 | `rtbp_price_steps` (filter) | PriceResolver (M07) | `name => [ position, apply( float $before, array $context ): ?[ after, label, rule_id ] ]`. Core positions: base 10, sale 20, date_override 30, floor_round 90 (base stays first, floor_round last; add-ons are clamped to 11–89). Pro: seasonal 40, occupancy 50, booking_window 60. Context: room_type_id, rate_plan_id, date (the unit's local date), unit, units, arrival, booked_at, rate (row), window (StayWindow) |
+| `rtbp_translation_dirs` (filter) | LoadAssets | `( string[] $dirs, string $domain )`: extra folders a domain's .mo and JSON translations are read from (newest file wins). TATA adds `languages/radius-hotel-booking/` with the free plugin's French. |
 | `rtbp_price_date_override` (filter) | PriceResolver (M07); filled by `RateCalendar` (M08) | null, room type id, rate plan id, local date → a price replacing base + sale |
 | `rtbp_occupied_rooms` (filter) | OccupancyCalculator (M07); filled by the engine (M08: sellable rooms with a line, live hold or block that day) | 0, room type id, local date → rooms occupied that day |
 | `rtbp_access_keys`, `rtbp_activity_actions`, `rtbp_settings`, `rtbp_email_classes`, `rtbp_id_document_types` (filters) | registries | add-on extension points |

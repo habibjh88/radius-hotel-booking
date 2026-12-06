@@ -2,6 +2,8 @@
 /**
  * Shared print style for invoices and receipts. Plain CSS and tables only:
  * Pro renders the same HTML to PDF (dompdf), which has no flexbox or grid.
+ * Kept inside the document on purpose (not enqueued): the HTML is a standalone
+ * file — printed, saved as .html and rendered to PDF — with no wp_head().
  *
  * Override from a theme at `radius-hotel-booking/documents/document-style.php`.
  *

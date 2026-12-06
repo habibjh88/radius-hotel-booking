@@ -263,8 +263,14 @@ class PublicBookingService {
 			$on_file = GuestAccount::fields( $account );
 		} else {
 			$proof = ExpressCheckout::proof( (string) ( $input['express_token'] ?? '' ), $session );
-			if ( $proof && ! $proof['verified'] && ! rtbp_setting( 'accounts', 'expressAutofill' ) ) {
-				// Settings → Accounts: without a code, nothing comes from the record.
+			/**
+			 * Filters whether a guest recognised without a code (only possible when an
+			 * add-on turns the code off) gets their details on file at booking.
+			 *
+			 * @param bool $autofill Fill them (default false: nothing comes from the record).
+			 */
+			if ( $proof && ! $proof['verified'] && ! apply_filters( 'rtbp_express_unverified_autofill', false ) ) {
+				// Without a code, nothing comes from the record.
 				$proof = null;
 			}
 			if ( $proof ) {

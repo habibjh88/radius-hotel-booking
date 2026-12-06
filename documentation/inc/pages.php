@@ -15,6 +15,7 @@ if ( count( get_included_files() ) === 1 ) {
 return array(
 	'Getting started' => array(
 		'index.php'        => array( 'Overview', '', 'home free pro compare' ),
+		'features.php'     => array( 'Features', '', 'features list free pro everything' ),
 		'installation.php' => array( 'Installation', '', 'install requirements activate license upgrade' ),
 		'quick-start.php'  => array( 'Quick start', '', 'setup first booking checklist' ),
 		'concepts.php'     => array( 'Key concepts', '', 'room type rate plan window hold booking line terms' ),

@@ -13,6 +13,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- the template's documented variables, local to rtbp_get_template().
+// The template's arguments, from rtbp_get_template() (no extract()).
+$page_url = (string) ( $args['page_url'] ?? '' );
+
 $rtbp_site = get_bloginfo( 'name' );
 ?>
 <div class="rtbp-gate">

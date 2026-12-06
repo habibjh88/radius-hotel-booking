@@ -59,7 +59,37 @@ class BookingConfirmationPage {
 			);
 		}
 		status_header( 200 );
+		self::register_assets();
 		rtbp_get_template( 'booking/confirmation.php', array( 'view' => GuestBookingView::publicData( $booking ) ) );
 		exit;
+	}
+
+	/**
+	 * The page's stylesheet and deadline countdown, printed by the template
+	 * (`wp_print_styles()` / `wp_print_scripts()`): the page is a document of
+	 * its own, without the theme's wp_head().
+	 *
+	 * @return void
+	 */
+	private static function register_assets(): void {
+		$color = sanitize_hex_color( (string) rtbp_setting( 'display', 'primaryColor', '#1d4ed8' ) );
+		wp_register_style( 'rtbp-booking-confirmation', RADIUS_HOTEL_BOOKING_ASSETS . '/css/booking-confirmation.css', array(), RADIUS_HOTEL_BOOKING_VERSION );
+		wp_add_inline_style( 'rtbp-booking-confirmation', ':root{--rtbp-primary:' . ( $color ? $color : '#1d4ed8' ) . '}' );
+
+		wp_register_script( 'rtbp-booking-confirmation', RADIUS_HOTEL_BOOKING_ASSETS . '/js/booking-confirmation.js', array(), RADIUS_HOTEL_BOOKING_VERSION, true );
+		wp_add_inline_script(
+			'rtbp-booking-confirmation',
+			'window.rtbpConfirmation = ' . wp_json_encode(
+				array(
+					/* translators: 1: days, 2: hours. */
+					'd' => __( '(%1$d d %2$d h left)', 'radius-hotel-booking' ),
+					/* translators: 1: hours, 2: minutes. */
+					'h' => __( '(%1$d h %2$d min left)', 'radius-hotel-booking' ),
+					/* translators: %d: minutes. */
+					'm' => __( '(%d min left)', 'radius-hotel-booking' ),
+				)
+			) . ';',
+			'before'
+		);
 	}
 }

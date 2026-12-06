@@ -123,8 +123,8 @@ final class ContentText {
 			return $saved;
 		}
 		self::load();
-		// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction, WordPress.WP.I18n.NonSingularStringLiteralText, WordPress.WP.I18n.NonSingularStringLiteralContext, WordPress.WP.I18n.NonSingularStringLiteralDomain -- hotel content, translated in its own domain.
-		return translate_with_gettext_context( $text, $context, self::DOMAIN );
+		// Hotel content is data, not code strings: look it up in its own catalogue (no gettext call with a variable).
+		return StoredText::translate( $text, self::DOMAIN, $context );
 	}
 
 	/**
@@ -407,7 +407,8 @@ final class ContentText {
 		$domain  = new \Loco_package_TextDomain( self::DOMAIN );
 		$project = $domain->createProject( $bundle, __( 'Radius Hotel Booking – Content', 'radius-hotel-booking' ) );
 		$project->setSlug( self::DOMAIN );
-		$project->addTargetDirectory( dirname( $pot ) );
+		// Loco saves the hotel's translations in the usual language folder; only the template lives in uploads.
+		$project->addTargetDirectory( WP_LANG_DIR . '/plugins' );
 		$project->setPot( new \Loco_fs_File( $pot ) );
 		// The template is built from the hotel's data, never from code.
 		$project->setPotLock( true );
@@ -415,20 +416,44 @@ final class ContentText {
 	}
 
 	/**
-	 * Write the template when its strings changed.
+	 * The folder of the template: `uploads/radius-hotel-booking/languages`,
+	 * found at runtime, with the deny-all guards of the plugin's uploads.
+	 *
+	 * @return string Absolute folder ('' when uploads are not available).
+	 */
+	public static function templateDir(): string {
+		$uploads = wp_upload_dir( null, false );
+		if ( ! empty( $uploads['error'] ) || empty( $uploads['basedir'] ) ) {
+			return '';
+		}
+		return trailingslashit( $uploads['basedir'] ) . 'radius-hotel-booking/languages';
+	}
+
+	/**
+	 * Write the template when its strings changed (only when Loco Translate
+	 * opens the plugin).
 	 *
 	 * @return string Template path ('' when it cannot be written).
 	 */
 	public static function refresh(): string {
-		$dir = WP_LANG_DIR . '/plugins';
-		if ( ! wp_mkdir_p( $dir ) ) {
+		$dir = self::templateDir();
+		if ( '' === $dir ) {
 			return '';
 		}
+		try {
+			\RadiusTheme\RadiusHotelBooking\Storage\ProtectedFiles::ensure_protected_dir( $dir );
+		} catch ( \RuntimeException $e ) {
+			return '';
+		}
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		if ( ! WP_Filesystem() ) {
+			return '';
+		}
+		global $wp_filesystem;
 		$file = $dir . '/' . self::DOMAIN . '.pot';
 		$pot  = self::pot( self::strings() );
-		if ( ! is_readable( $file ) || (string) file_get_contents( $file ) !== $pot ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file.
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- the language folder, as translation tools write it.
-			if ( false === file_put_contents( $file, $pot ) ) {
+		if ( ! $wp_filesystem->exists( $file ) || (string) $wp_filesystem->get_contents( $file ) !== $pot ) {
+			if ( ! $wp_filesystem->put_contents( $file, $pot, FS_CHMOD_FILE ) ) {
 				return '';
 			}
 		}

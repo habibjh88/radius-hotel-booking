@@ -225,7 +225,8 @@ class RouteRegistrar {
 				array(
 					'methods'             => array_keys( $route['methods'] ),
 					'callback'            => $this->createRouteCallback( $route['methods'] ),
-					'permission_callback' => $route['options']['permission_callback'] ?? '__return_true',
+					// Every route is checked before its callback: staff by default, `public/` routes open (RoutePermissions).
+					'permission_callback' => $route['options']['permission_callback'] ?? RoutePermissions::forRoute( $route['route'] ),
 				)
 			);
 		}

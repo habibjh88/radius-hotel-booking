@@ -29,8 +29,6 @@ class TemplateRenderer {
 	 * @return string The rendered HTML email content.
 	 */
 	public static function render( $template_file, $args = array() ) {
-		extract( $args ); //phpcs:ignore
-
 		ob_start();
 		self::include_template( 'email-header.php', $args );
 		self::include_template( $template_file, $args );
@@ -52,7 +50,8 @@ class TemplateRenderer {
 			return;
 		}
 
-		extract( $args ); //phpcs:ignore
+		// The template reads its arguments from `$args`; nothing is extracted.
+		$args = is_array( $args ) ? $args : array();
 		include $template_path;
 	}
 

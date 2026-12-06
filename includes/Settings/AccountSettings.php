@@ -51,16 +51,6 @@ class AccountSettings {
 				'type'    => 'bool',
 				'default' => true,
 			),
-			// Express booking sends the code first; off (default, as e-mail is optional): a known number is recognised at once (masked hint, no document on file).
-			'expressVerify'   => array(
-				'type'    => 'bool',
-				'default' => false,
-			),
-			// Without a code, a recognised phone fills the guest's details from their record (the booking is filed on it). Off: the visitor types every detail.
-			'expressAutofill' => array(
-				'type'    => 'bool',
-				'default' => true,
-			),
 			// Show the guest's name, e-mail and phone masked (Alice D., a•••@gmail.com, •••• 56) on the public confirmation page and the guest's invoice / receipt links.
 			'maskGuestContact' => array(
 				'type'    => 'bool',

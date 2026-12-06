@@ -17,6 +17,10 @@ use RadiusTheme\RadiusHotelBooking\Support\Money;
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- the template's documented variables, local to rtbp_get_template().
+// The template's arguments, from rtbp_get_template() (no extract()).
+$doc = (array) ( $args['doc'] ?? array() );
+
 $rtbp_date  = static fn( $iso ) => $iso ? Dates::format( Dates::from_iso( (string) $iso ), 'datetime' ) : '';
 $rtbp_day   = static fn( $iso ) => $iso ? Dates::format( Dates::from_iso( (string) $iso ), 'date' ) : '';
 $rtbp_hotel = (array) ( $doc['hotel'] ?? array() );
@@ -40,7 +44,7 @@ $rtbp_rate  = static fn( $rate ) => rtrim( rtrim( number_format( (float) $rate, 
 </head>
 <body>
 <?php if ( empty( $doc['pdf'] ) ) : ?>
-<div class="actions"><button type="button" onclick="window.print()"><?php esc_html_e( 'Print', 'radius-hotel-booking' ); ?></button></div>
+<div class="actions" hidden><button type="button" data-rtbp-print><?php esc_html_e( 'Print', 'radius-hotel-booking' ); ?></button></div>
 <?php endif; ?>
 <div class="sheet">
 	<?php if ( 'cancelled' === ( $doc['status'] ?? '' ) ) : ?>

@@ -349,6 +349,9 @@ The plugin does not build its own language layer.
   WordPress site or user locale; e-mails and PDFs use the site locale.
 - **No French catalogue maintained per module.** The `fr_FR` files shipped in M00 T8 stay as
   they are, but modules no longer update them. Acceptance runs in English.
+  *Amended 2026-12-06 (wordpress.org review):* the free plugin bundles no translations. Its
+  `fr_FR` files moved to the TATA add-on (`languages/radius-hotel-booking/`), registered with
+  the `rtbp_translation_dirs` filter.
 - Layouts still leave room for longer translations (no fixed-width buttons).
 - The client documents in `docs/requiremetnt/` promise French and English. This decision meets
   that through a translation plugin, not bundled French. Confirm with the client before handover.

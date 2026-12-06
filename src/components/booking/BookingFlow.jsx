@@ -380,7 +380,10 @@ export default function BookingFlow( {
 		rate_plan_id: rate.rate_plan_id,
 		rate_name: rate.name,
 		arrival: search.arrival,
-		arrival_label: formatDate( search.arrival ),
+		// Tonight's midnight slot starts the next day: show that date.
+		arrival_label: formatDate(
+			rate.tonight && rate.window ? rate.window.start : search.arrival
+		),
 		units: rate.units,
 		checkin_time: rate.checkin ? search.checkin_time : '',
 		adults: Number( search.adults ),

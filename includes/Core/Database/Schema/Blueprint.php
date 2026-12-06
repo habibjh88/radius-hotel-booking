@@ -51,17 +51,17 @@ class Blueprint {
 	 */
 	private string $engine = 'InnoDB';
 	/**
-	 * The character set to be used for database connections.
+	 * The character set of the table. Null: the site's own (`$wpdb->get_charset_collate()`).
 	 *
-	 * @var string
+	 * @var string|null
 	 */
-	private string $charset = 'utf8mb4';
+	private ?string $charset = null;
 	/**
-	 * The collation to be used for the table.
+	 * The collation of the table. Null: the site's own (`$wpdb->get_charset_collate()`).
 	 *
-	 * @var string
+	 * @var string|null
 	 */
-	private string $collation = 'utf8mb4_unicode_ci';
+	private ?string $collation = null;
 	/**
 	 * The primary key column name, if set.
 	 *
@@ -725,8 +725,31 @@ class Blueprint {
 		// Note: Foreign keys are often problematic with dbDelta, so we'll skip them
 		// They can be added separately after table creation
 
-		$sql .= "\n) ENGINE={$this->engine} DEFAULT CHARSET={$this->charset} COLLATE={$this->collation};";
+		$sql .= "\n) ENGINE={$this->engine} " . $this->charsetCollate() . ';';
 
+		return $sql;
+	}
+
+	/**
+	 * The table's character set and collation: the site's own, as WordPress
+	 * creates its tables, unless a migration set them explicitly.
+	 *
+	 * @return string E.g. `DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci`.
+	 */
+	private function charsetCollate(): string {
+		global $wpdb;
+
+		if ( null === $this->charset && null === $this->collation ) {
+			return $wpdb->get_charset_collate();
+		}
+
+		$sql = '';
+		if ( null !== $this->charset && preg_match( '/^[A-Za-z0-9_]+$/', $this->charset ) ) {
+			$sql .= "DEFAULT CHARACTER SET {$this->charset}";
+		}
+		if ( null !== $this->collation && preg_match( '/^[A-Za-z0-9_]+$/', $this->collation ) ) {
+			$sql .= ( '' === $sql ? '' : ' ' ) . "COLLATE {$this->collation}";
+		}
 		return $sql;
 	}
 

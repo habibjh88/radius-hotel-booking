@@ -10,7 +10,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
-import { Languages, Search } from 'lucide-react';
+import { Copy, Languages, Search } from 'lucide-react';
 
 import EmptyState from '@/components/common/EmptyState';
 import FilterTabs from '@/components/common/FilterTabs';
@@ -19,16 +19,10 @@ import Panel from '@/components/common/Panel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast, toastError } from '@/lib/toast';
+import { cn } from '@/lib/utils';
 
 import { useContentTranslations, useSaveContentTranslations } from './api';
 
@@ -118,9 +112,8 @@ export default function ContentTranslations() {
 	const [ locale, setLocale ] = useState( '' );
 	const [ show, setShow ] = useState( 'all' );
 	const [ search, setSearch ] = useState( '' );
-	// Unsaved edits: locale => key => text, and key => typed-in language.
+	// Unsaved edits: locale => key => text.
 	const [ drafts, setDrafts ] = useState( {} );
-	const [ sourceDrafts, setSourceDrafts ] = useState( {} );
 
 	useEffect( () => {
 		if ( ! locale && languages.length ) {
@@ -129,13 +122,14 @@ export default function ContentTranslations() {
 	}, [ locale, languages ] );
 
 	const saved = ( item, loc ) => item.translations?.[ loc ] || '';
-	const sourceOf = ( item ) => sourceDrafts[ item.key ] ?? item.source;
-	// In its own language a text is the original, not a translation.
-	const isOriginal = ( item ) => sourceOf( item ) === locale;
+	// In the language it is typed in, a text is the original, not a translation.
+	const isOriginal = ( item ) => item.source === locale;
 	const valueOf = ( item ) =>
 		isOriginal( item )
 			? item.text
 			: drafts[ locale ]?.[ item.key ] ?? saved( item, locale );
+	const copyTitle = __( 'Copy the original text', 'radius-hotel-booking' );
+	const languageOf = ( loc ) => languages.find( ( l ) => l.locale === loc );
 
 	// Only the edits that differ from what is saved.
 	const changed = useMemo( () => {
@@ -150,19 +144,7 @@ export default function ContentTranslations() {
 		} );
 		return out;
 	}, [ drafts, items ] );
-	const changedSources = useMemo( () => {
-		const out = {};
-		Object.entries( sourceDrafts ).forEach( ( [ key, loc ] ) => {
-			const item = items.find( ( i ) => i.key === key );
-			if ( item && loc !== item.source ) {
-				out[ key ] = loc;
-			}
-		} );
-		return out;
-	}, [ sourceDrafts, items ] );
-	const dirty =
-		Object.keys( changed ).length > 0 ||
-		Object.keys( changedSources ).length > 0;
+	const dirty = Object.keys( changed ).length > 0;
 
 	const needsTranslation = ( item ) =>
 		! isOriginal( item ) && ! valueOf( item ).trim();
@@ -187,10 +169,8 @@ export default function ContentTranslations() {
 		try {
 			await save.mutateAsync( {
 				translations: changed,
-				sources: changedSources,
 			} );
 			setDrafts( {} );
-			setSourceDrafts( {} );
 			toast.success(
 				__( 'Translations saved.', 'radius-hotel-booking' )
 			);
@@ -379,86 +359,92 @@ export default function ContentTranslations() {
 										key={ item.key }
 										className="grid gap-2 px-5 py-3 md:grid-cols-2 md:gap-4"
 									>
-										<div className="min-w-0 space-y-2">
+										<div className="flex min-w-0 flex-wrap items-start gap-2">
 											<label
 												htmlFor={ id }
-												className="m-0 block whitespace-pre-wrap break-words text-sm text-heading"
+												className="m-0 block min-w-0 whitespace-pre-wrap break-words text-sm text-heading"
 											>
 												{ item.text }
 											</label>
-											<div className="flex items-center gap-2 text-xs text-muted-foreground">
-												<span id={ `${ id }-typed` }>
-													{ __(
-														'Typed in',
+											<Badge
+												variant="outline"
+												className="shrink-0 font-normal text-muted-foreground"
+											>
+												{ sprintf(
+													/* translators: %s: language, e.g. 🇬🇧 English. */
+													__(
+														'Typed in %s',
 														'radius-hotel-booking'
-													) }
-												</span>
-												<Select
-													value={ sourceOf( item ) }
-													onValueChange={ ( loc ) =>
-														setSourceDrafts(
-															( d ) => ( {
-																...d,
-																[ item.key ]:
-																	loc,
-															} )
-														)
-													}
-												>
-													<SelectTrigger
-														className="h-7 w-auto gap-1 px-2 text-xs"
-														aria-labelledby={ `${ id }-typed` }
-													>
-														<SelectValue />
-													</SelectTrigger>
-													<SelectContent className="rtbp-root">
-														{ languages.map(
-															( l ) => (
-																<SelectItem
-																	key={
-																		l.locale
-																	}
-																	value={
-																		l.locale
-																	}
-																>
-																	{ languageLabel(
-																		l
-																	) }
-																</SelectItem>
-															)
-														) }
-													</SelectContent>
-												</Select>
-											</div>
+													),
+													languageOf( item.source )
+														? languageLabel(
+																languageOf(
+																	item.source
+																)
+														  )
+														: item.source
+												) }
+											</Badge>
 										</div>
 										<div className="min-w-0 space-y-1">
-											<Control
-												id={ id }
-												value={ valueOf( item ) }
-												onChange={ ( e ) =>
-													edit(
-														item.key,
-														e.target.value
-													)
-												}
-												// The original is changed on its own screen, not here.
-												readOnly={ isOriginal( item ) }
-												className={
-													isOriginal( item )
-														? 'bg-muted text-muted-foreground'
-														: undefined
-												}
-												// Empty: guests see the text as typed.
-												placeholder={ item.text }
-												rows={
-													kind.long ? 3 : undefined
-												}
-												lang={ locale.replace(
-													'_',
-													'-'
-												) }
-											/>
+											<div className="relative">
+												<Control
+													id={ id }
+													value={ valueOf( item ) }
+													onChange={ ( e ) =>
+														edit(
+															item.key,
+															e.target.value
+														)
+													}
+													// The original is changed on its own screen, not here.
+													readOnly={ isOriginal(
+														item
+													) }
+													className={
+														isOriginal( item )
+															? 'bg-muted text-muted-foreground'
+															: 'pr-10'
+													}
+													// Empty: guests see the text as typed.
+													placeholder={ item.text }
+													rows={
+														kind.long
+															? 3
+															: undefined
+													}
+													lang={ locale.replace(
+														'_',
+														'-'
+													) }
+												/>
+												{ ! isOriginal( item ) ? (
+													<Button
+														type="button"
+														variant="ghost"
+														size="icon"
+														className={ cn(
+															'absolute right-1 h-8 w-8 text-muted-foreground hover:text-foreground',
+															kind.long
+																? 'top-1'
+																: 'top-1/2 -translate-y-1/2'
+														) }
+														title={ copyTitle }
+														aria-label={ copyTitle }
+														onClick={ () =>
+															edit(
+																item.key,
+																item.text
+															)
+														}
+													>
+														<Copy
+															className="h-4 w-4"
+															aria-hidden="true"
+														/>
+													</Button>
+												) : null }
+											</div>
 											{ isOriginal( item ) ? (
 												<Badge variant="secondary">
 													{ __(
@@ -483,7 +469,6 @@ export default function ContentTranslations() {
 						variant="ghost"
 						onClick={ () => {
 							setDrafts( {} );
-							setSourceDrafts( {} );
 						} }
 					>
 						{ __( 'Discard changes', 'radius-hotel-booking' ) }

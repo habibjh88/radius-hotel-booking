@@ -16,6 +16,7 @@ import {
 	CalendarDays,
 	Check,
 	ChevronDown,
+	CircleAlert,
 	CircleCheck,
 	Clock,
 	Loader2,
@@ -178,12 +179,9 @@ function RateSummary( { rate, large = false, added = [] } ) {
 					/>
 				</Suspense>
 			) : null }
-			{ ! rate.available ? (
+			{ ! rate.available && rate.oneDay ? (
 				<p className="m-0 text-xs text-muted-foreground">
-					{ rate.oneDay
-						? singleStay( rate ).label
-						: rate.reasons?.[ 0 ]?.message ||
-						  __( 'Unavailable', 'radius-hotel-booking' ) }
+					{ singleStay( rate ).label }
 				</p>
 			) : null }
 		</div>
@@ -305,8 +303,36 @@ function RateCard( {
 						className="w-full sm:w-auto"
 					/>
 				</div>
-			) : null }
+			) : (
+				<UnavailableBadge rate={ rate } />
+			) }
 		</li>
+	);
+}
+
+/**
+ * Why a rate cannot be booked, as a clear badge beside it: a slot whose time
+ * has passed reads "Not available right now"; other reasons give their own
+ * message (fully booked, same-day bookings closed…).
+ *
+ * @param {Object} props      Props.
+ * @param {Object} props.rate The rate.
+ * @return {JSX.Element|null} Badge.
+ */
+function UnavailableBadge( { rate } ) {
+	if ( rate.oneDay ) {
+		return null;
+	}
+	const reason = rate.reasons?.[ 0 ];
+	const label =
+		! reason || 'past' === reason.code
+			? __( 'Not available right now', 'radius-hotel-booking' )
+			: reason.message;
+	return (
+		<span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive sm:ml-auto sm:self-center">
+			<CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+			{ label }
+		</span>
 	);
 }
 
@@ -362,7 +388,9 @@ function RateRow( {
 						onClick={ () => onSelect( rate ) }
 					/>
 				</div>
-			) : null }
+			) : (
+				<UnavailableBadge rate={ rate } />
+			) }
 		</li>
 	);
 }

@@ -96,11 +96,19 @@ function rtbp_uninstall_site(): void {
 		}
 	}
 
-	// The hotel-content translation template the plugin wrote (Support\ContentText).
+	// The hotel-content translation template (Support\ContentText), in uploads/radius-hotel-booking/languages:
+	// already gone with the folder above unless protected files live elsewhere (RTBP_PROTECTED_DIR).
 	// Translations saved by the hotel (Loco's .po/.mo files) are kept.
-	$content_pot = WP_LANG_DIR . '/plugins/radius-hotel-booking-content.pot';
-	if ( is_file( $content_pot ) ) {
-		wp_delete_file( $content_pot );
+	if ( defined( 'RTBP_PROTECTED_DIR' ) ) {
+		$uploads     = wp_upload_dir( null, false );
+		$content_dir = trailingslashit( $uploads['basedir'] ) . 'radius-hotel-booking/languages';
+		if ( is_dir( $content_dir ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			if ( WP_Filesystem() ) {
+				global $wp_filesystem;
+				$wp_filesystem->delete( $content_dir, true );
+			}
+		}
 	}
 
 	// Options and transients last, so the steps above could still read them.

@@ -13,6 +13,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- the template's documented variables, local to rtbp_get_template().
+// The template's arguments, from rtbp_get_template() (no extract()).
+$settings   = (array) ( $args['settings'] ?? array() );
+$data       = (array) ( $args['data'] ?? array() );
+$merge_tags = (array) ( $args['merge_tags'] ?? array() );
+$email      = $args['email'] ?? null;
+
 $rtbp_color = sanitize_hex_color( (string) rtbp_setting( 'display', 'primaryColor', '#1d4ed8' ) );
 $rtbp_color = $rtbp_color ? $rtbp_color : '#1d4ed8';
 

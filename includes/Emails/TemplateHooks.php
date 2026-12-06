@@ -38,7 +38,8 @@ class TemplateHooks {
 	}
 
 	/**
-	 * Inline the email stylesheet.
+	 * Inline the email stylesheet (e-mail clients load no stylesheets, so it
+	 * cannot be enqueued).
 	 *
 	 * @return void
 	 */

@@ -7,6 +7,8 @@
 
 namespace RadiusTheme\RadiusHotelBooking\ActivityLog;
 
+use RadiusTheme\RadiusHotelBooking\Support\StoredText;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -302,18 +304,10 @@ final class ActivityText {
 		}
 		$domain  = $recipe['d'];
 		$context = isset( $recipe['c'] ) ? (string) $recipe['c'] : '';
-		if ( isset( $recipe['p'] ) ) {
-			$number = (int) ( $recipe['n'] ?? 1 );
-			// phpcs:disable WordPress.WP.I18n -- re-translating a stored original.
-			$format = '' !== $context
-				? _nx( $recipe['f'], (string) $recipe['p'], $number, $context, $domain )
-				: _n( $recipe['f'], (string) $recipe['p'], $number, $domain );
-		} else {
-			$format = '' !== $context
-				? _x( $recipe['f'], $context, $domain )
-				: __( $recipe['f'], $domain );
-			// phpcs:enable WordPress.WP.I18n
-		}
+		// The stored original was a literal __() where the entry was made; look it up in the reader's language.
+		$format = isset( $recipe['p'] )
+			? StoredText::translatePlural( $recipe['f'], (string) $recipe['p'], (int) ( $recipe['n'] ?? 1 ), $domain, $context )
+			: StoredText::translate( $recipe['f'], $domain, $context );
 		$args = array();
 		foreach ( (array) ( $recipe['a'] ?? array() ) as $arg ) {
 			$args[] = is_array( $arg ) ? self::render( $arg, (string) ( $arg['v'] ?? '' ) ) : ( is_scalar( $arg ) ? $arg : '' );

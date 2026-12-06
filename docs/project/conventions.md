@@ -70,7 +70,7 @@ in that repo only:
    `rtbp_public_api_routes` filter.
 10. **Sensitive fields** (identity document numbers, PINs, passcode hashes) never appear in list
     responses, in logs or in localized JS data.
-11. **Bump `RadiusHotelBooking::DBVERSION`** in the same task that adds or changes a table.
+11. **Bump `Radius_Hotel_Booking::DBVERSION`** in the same task that adds or changes a table.
     **Bump `PermissionsInstaller::ROLES_VERSION`** when the capability set changes.
 12. **Never rename or drop** a stored key, column, hook or route after it ships. Before the
     first release, renaming is free.

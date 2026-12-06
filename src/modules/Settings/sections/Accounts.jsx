@@ -127,56 +127,13 @@ export default function Accounts( { value, setField, errors } ) {
 						'radius-hotel-booking'
 					) }
 					description={ __(
-						'The guest enters their phone number. If the hotel knows it, their details are used for the booking. A new number only fills in the phone.',
+						"The guest enters their phone number. If the hotel knows it, a 6-digit code is sent to the guest's e-mail on file, and entering the code fills in their details. A new number only fills in the phone. Guests without an e-mail address need an SMS add-on to receive a code.",
 						'radius-hotel-booking'
 					) }
 					checked={ value.expressCheckout }
 					onChange={ setField( 'expressCheckout' ) }
 					error={ errors.expressCheckout }
-				>
-					<ToggleRow
-						label={ __(
-							'Verify the phone with a code',
-							'radius-hotel-booking'
-						) }
-						description={
-							value.expressVerify
-								? __(
-										"A 6-digit code is sent to the guest's e-mail on file, and entering it fills in their details. Guests without an e-mail address need an SMS add-on to receive a code.",
-										'radius-hotel-booking'
-								  )
-								: __(
-										'No code: a known number shows only a masked name, e-mail and document, and the booking uses the details on file, identity document included. The booking is not linked to their account.',
-										'radius-hotel-booking'
-								  )
-						}
-						checked={ value.expressVerify }
-						onChange={ setField( 'expressVerify' ) }
-						error={ errors.expressVerify }
-					/>
-					{ ! value.expressVerify && (
-						<ToggleRow
-							label={ __(
-								'Without a code, fill in the details on file',
-								'radius-hotel-booking'
-							) }
-							description={
-								value.expressAutofill
-									? __(
-											'A known phone number is enough: the booking uses the details on file and is added to that guest. Anyone who knows the number can book in that guest’s name, so keep “Mask guest details on public pages” on.',
-											'radius-hotel-booking'
-									  )
-									: __(
-											'A known number is recognised, but the visitor types every detail and nothing is taken from the record. Safer; returning guests type a little more.',
-											'radius-hotel-booking'
-									  )
-							}
-							checked={ value.expressAutofill }
-							onChange={ setField( 'expressAutofill' ) }
-							error={ errors.expressAutofill }
-						/>
-					) }
-				</ToggleRow>
+				/>
 				<ToggleRow
 					label={ __(
 						'Mask guest details on public pages',
