@@ -16,10 +16,10 @@ import {
 	X,
 } from 'lucide-react';
 
-import { TimePicker } from '@/components/common/DatePicker';
+import { DatePicker, TimePicker } from '@/components/common/DatePicker';
 import { Button } from '@/components/ui/button';
 import { NumberStepper } from '@/components/ui/number-stepper';
-import { formatDate, formatTime } from '@/lib/format';
+import { addDaysYmd, formatDate, formatTime } from '@/lib/format';
 
 /**
  * The arrival-time help: the stay is counted from it, plus the allowed range
@@ -511,6 +511,305 @@ export function RoomCountPrompt( {
 							),
 							fit( count )
 						) }
+					</Button>
+				</div>
+			</form>
+		</div>
+	);
+}
+
+/**
+ * The stay's own dates, asked when a rate that can last more than one day
+ * (a flexible stay, or several days or nights) is chosen while the search
+ * has the arrival date only (Settings → Website → Ask the arrival date
+ * only): check-in date and, for a flexible stay, its time; check-out date
+ * for a stay of several days (a single stay shows when it ends). Without a
+ * choice of room it also asks how many rooms, so the guest meets one popup,
+ * not two. Continue checks that exact stay; a refusal shows here.
+ *
+ * @param {Object}   props           Props.
+ * @param {Object}   props.type      The room type (`name`).
+ * @param {Object}   props.rate      The rate (`name`, `checkin`, `multi_unit`, `window`).
+ * @param {Object}   props.initial   `{ arrival, checkin_time, departure, count }` to start from.
+ * @param {Object}   props.limits    `{ min, max }` arrivals.
+ * @param {number}   props.most      Most rooms (0: no room count, the guest picks rooms).
+ * @param {Object}   props.search    `{ adults, children }`: the party of each room.
+ * @param {boolean}  props.checking  The stay is being checked.
+ * @param {string}   props.error     Why the last stay asked cannot be booked.
+ * @param {Function} props.onConfirm Called with `{ arrival, departure, checkin_time, count }`.
+ * @param {Function} props.onCancel  Close.
+ * @return {JSX.Element} Prompt.
+ */
+export function StayPrompt( {
+	type,
+	rate,
+	initial,
+	limits,
+	most = 0,
+	search,
+	checking = false,
+	error = '',
+	onConfirm,
+	onCancel,
+} ) {
+	const checkin = rate.checkin || null;
+	const severalDays = Boolean( rate.multi_unit );
+	const [ arrival, setArrival ] = useState( initial.arrival );
+	const [ time, setTime ] = useState( initial.checkin_time || '' );
+	const [ departure, setDeparture ] = useState(
+		initial.departure && initial.departure > initial.arrival
+			? initial.departure
+			: addDaysYmd( initial.arrival, 1 )
+	);
+	const [ count, setCount ] = useState( initial.count || 1 );
+	const cancelRef = useRef( onCancel );
+	cancelRef.current = onCancel;
+	useEffect( () => {
+		const onKey = ( event ) => {
+			// Escape first closes an open calendar or time list.
+			if (
+				'Escape' === event.key &&
+				! document.querySelector(
+					'[data-radix-popper-content-wrapper]'
+				)
+			) {
+				cancelRef.current();
+			}
+		};
+		document.addEventListener( 'keydown', onKey );
+		return () => document.removeEventListener( 'keydown', onKey );
+	}, [] );
+
+	const fit = ( value ) =>
+		Math.min(
+			Math.max( 1, most ),
+			Math.max( 1, Math.floor( Number( value ) || 1 ) )
+		);
+	const minDeparture = arrival ? addDaysYmd( arrival, 1 ) : '';
+	const ready =
+		Boolean( arrival ) &&
+		( ! checkin || Boolean( time ) ) &&
+		( ! severalDays || ( departure && departure >= minDeparture ) );
+
+	// A single stay ends by itself: show when (the plan's length from check-in).
+	let ends = '';
+	if ( ! severalDays && checkin && arrival && time && rate.window?.minutes ) {
+		const [ h, m ] = time.split( ':' ).map( Number );
+		const total = h * 60 + m + Number( rate.window.minutes );
+		const end = `${ String( Math.floor( total / 60 ) % 24 ).padStart(
+			2,
+			'0'
+		) }:${ String( total % 60 ).padStart( 2, '0' ) }`;
+		const endDate = addDaysYmd( arrival, Math.floor( total / 1440 ) );
+		ends = sprintf(
+			/* translators: 1: check-out date, 2: check-out time. */
+			__( 'Check-out: %1$s at %2$s', 'radius-hotel-booking' ),
+			formatDate( endDate ),
+			formatTime( `${ endDate } ${ end }` )
+		);
+	}
+
+	const submit = ( event ) => {
+		event.preventDefault();
+		if ( ! ready || checking ) {
+			return;
+		}
+		onConfirm( {
+			arrival,
+			departure: severalDays ? departure : arrival,
+			checkin_time: checkin ? time : '',
+			count: most > 1 ? fit( count ) : 1,
+		} );
+	};
+
+	const label =
+		'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground';
+	// One row on wider screens: check-in, a narrow time, check-out; the
+	// fields a stay does not ask share the row out.
+	let columns = 'sm:grid-cols-1';
+	if ( checkin && severalDays ) {
+		columns = 'sm:grid-cols-[minmax(0,1fr)_7.5rem_minmax(0,1fr)]';
+	} else if ( checkin ) {
+		columns = 'sm:grid-cols-[minmax(0,1fr)_7.5rem]';
+	} else if ( severalDays ) {
+		columns = 'sm:grid-cols-2';
+	}
+
+	return (
+		<div
+			className="fixed inset-0 z-[100001] flex items-center justify-center bg-black/50 p-4"
+			onClick={ ( event ) => {
+				if ( event.target === event.currentTarget ) {
+					onCancel();
+				}
+			} }
+			role="presentation"
+		>
+			<form
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="rtbp-stay-title"
+				className="relative w-full max-w-xl overflow-hidden rounded-2xl bg-card shadow-xl"
+				onSubmit={ submit }
+			>
+				<div className="flex items-start justify-between gap-4 border-0 border-b border-solid border-border px-6 py-5">
+					<div className="min-w-0 space-y-1">
+						<h2
+							id="rtbp-stay-title"
+							className="m-0 text-lg font-bold leading-tight text-heading"
+						>
+							{ __( 'Your stay', 'radius-hotel-booking' ) }
+						</h2>
+						<p className="m-0 text-sm text-muted-foreground">
+							{ type.name } · { rate.name }
+						</p>
+					</div>
+					<button
+						type="button"
+						className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted-foreground shadow-none hover:bg-muted hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						onClick={ onCancel }
+						aria-label={ __( 'Close', 'radius-hotel-booking' ) }
+					>
+						<X className="h-4 w-4" aria-hidden="true" />
+					</button>
+				</div>
+
+				<div className="space-y-5 px-6 py-5">
+					<div className={ `grid grid-cols-1 gap-3 ${ columns }` }>
+						<div className="min-w-0">
+							<span className={ label }>
+								{ __( 'Check-in', 'radius-hotel-booking' ) }
+							</span>
+							<DatePicker
+								min={ limits?.min }
+								max={ limits?.max || undefined }
+								value={ arrival }
+								onChange={ ( value ) => {
+									setArrival( value );
+									if ( value && departure <= value ) {
+										setDeparture( addDaysYmd( value, 1 ) );
+									}
+								} }
+							/>
+						</div>
+						{ checkin ? (
+							<div className="min-w-0">
+								<span className={ label }>
+									{ __( 'Time', 'radius-hotel-booking' ) }
+								</span>
+								<TimePicker
+									minuteStep={ 30 }
+									min={ checkin.from }
+									max={ checkin.until }
+									value={ time }
+									onChange={ setTime }
+								/>
+							</div>
+						) : null }
+						{ severalDays ? (
+							<div className="min-w-0">
+								<span className={ label }>
+									{ __(
+										'Check-out',
+										'radius-hotel-booking'
+									) }
+								</span>
+								<DatePicker
+									min={ minDeparture }
+									value={ departure }
+									onChange={ setDeparture }
+									align="end"
+								/>
+							</div>
+						) : null }
+					</div>
+					{ ends ? (
+						<p className="m-0 -mt-2 text-sm text-muted-foreground">
+							{ ends }
+						</p>
+					) : null }
+
+					{ most > 1 ? (
+						<div className="flex flex-col gap-3 rounded-xl border border-solid border-border bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+							<div className="min-w-0">
+								<span className="block text-sm font-semibold text-heading">
+									{ __( 'Rooms', 'radius-hotel-booking' ) }
+								</span>
+								<span className="block text-xs text-muted-foreground">
+									{ sprintf(
+										/* translators: %s: the party, e.g. 2 adults · 1 child. */
+										__(
+											'Each room: %s.',
+											'radius-hotel-booking'
+										),
+										partyLabel( search )
+									) }
+								</span>
+							</div>
+							<NumberStepper
+								id="rtbp-stay-rooms"
+								min={ 1 }
+								max={ most }
+								step={ 1 }
+								value={ count }
+								aria-label={ __(
+									'Number of rooms',
+									'radius-hotel-booking'
+								) }
+								decrementLabel={ __(
+									'One room less',
+									'radius-hotel-booking'
+								) }
+								incrementLabel={ __(
+									'One room more',
+									'radius-hotel-booking'
+								) }
+								onChange={ ( event ) =>
+									setCount( event.target.value )
+								}
+								onBlur={ () => setCount( fit( count ) ) }
+								className="h-10 self-start sm:self-auto"
+								inputClassName="w-14 text-base font-bold"
+							/>
+						</div>
+					) : null }
+
+					{ error ? (
+						<p
+							className="m-0 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm font-medium text-destructive"
+							role="alert"
+						>
+							<AlertTriangle
+								className="mt-0.5 h-4 w-4 shrink-0"
+								aria-hidden="true"
+							/>
+							{ error }
+						</p>
+					) : null }
+				</div>
+
+				<div className="flex flex-col-reverse gap-2 border-0 border-t border-solid border-border bg-muted/30 px-6 py-4 sm:flex-row sm:justify-end">
+					<Button
+						type="button"
+						variant="outline"
+						className="h-11 min-w-[7rem] rounded-lg text-sm font-semibold"
+						onClick={ onCancel }
+					>
+						{ __( 'Cancel', 'radius-hotel-booking' ) }
+					</Button>
+					<Button
+						type="button"
+						onClick={ submit }
+						disabled={ ! ready || checking }
+						className="h-11 min-w-[9rem] rounded-lg text-sm font-semibold normal-case tracking-normal"
+					>
+						{ checking ? (
+							<Loader2
+								className="animate-spin"
+								aria-hidden="true"
+							/>
+						) : null }
+						{ __( 'Continue', 'radius-hotel-booking' ) }
 					</Button>
 				</div>
 			</form>

@@ -97,7 +97,7 @@ require __DIR__ . '/inc/header.php';
 					<tbody>
 						<tr><td><strong>Sell them at the front desk</strong></td><td>Any slot, overnight too: a walk-in at 15:00 can take a Half Day 08:30–17:00.</td><td>Off</td></tr>
 						<tr><td><strong>Sell them on the website</strong></td><td>Same-day slots such as Half Day. <strong>Same-day bookings</strong> must be on.</td><td>Off</td></tr>
-						<tr><td><strong>Overnight slots too, on the website</strong></td><td>As at the front desk: a guest at 22:00 can book an Overnight 20:00–08:00.</td><td>Off</td></tr>
+						<tr><td><strong>Overnight slots too, on the website</strong></td><td>As at the front desk: a guest at 22:00 can book an Overnight 20:00–08:00. In the early morning, guests can also pick yesterday to book last night's stay while it still sells.</td><td>Off</td></tr>
 						<tr><td><strong>Offer tonight's midnight slots for today</strong></td><td>Once today's slot starting at midnight has passed, booking it for today gives tonight's, shown as Tonight. Desk and website.</td><td>Off</td></tr>
 						<tr><td><strong>Stop selling before the slot ends</strong></td><td>With 30 minutes, a Half Day ending at 17:00 can be booked until 16:30.</td><td>30 minutes</td></tr>
 					</tbody>
@@ -122,6 +122,7 @@ require __DIR__ . '/inc/header.php';
 			<ul>
 				<li><strong>Booking page</strong>: the page with the <code>[rtbp_booking]</code> shortcode or the booking block. The search bar sends guests there. Activation creates a <strong>Book a room</strong> page and chooses it; if none is chosen, click <strong>Create the booking page</strong>.</li>
 				<li><strong>Adults preselected</strong>: default 2.</li>
+				<li><strong>Ask the arrival date only</strong>: the search shows only the arrival date, with every stay for that day. A flexible stay, or one sold for several days or nights, asks its check-in and check-out when chosen. Default off (arrival and departure dates).</li>
 				<li><strong>Ask how many rooms</strong>: adds a rooms field to the search bar, for groups. Default off.</li>
 				<li><strong>Ask for children</strong>: adds a children field. Turn it off when children are not accepted. Default on.</li>
 			</ul>

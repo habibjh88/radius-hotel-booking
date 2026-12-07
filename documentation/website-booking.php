@@ -15,7 +15,7 @@ require __DIR__ . '/inc/header.php';
 			<p>Three pieces make up the guest's side of your site:</p>
 			<ul>
 				<li><strong>The booking page.</strong> A page with the <strong>Hotel booking</strong> form. Guests choose dates, a stay and a room, then book. This is the one page you must have.</li>
-				<li><strong>The search bar</strong> (optional). Arrival, departure and guests in one bar, for your home page. <strong>Find a room</strong> sends the guest to the booking page with their dates filled in.</li>
+				<li><strong>The search bar</strong> (optional). <strong>Check-in</strong>, <strong>Check-out</strong> and guests in one bar, for your home page. <strong>Find a room</strong> sends the guest to the booking page with their dates filled in.</li>
 				<li><strong>Room type pages and cards</strong> (optional). Each room type has its own page with photos and prices, and the <strong>Hotel room types</strong> cards list them all.</li>
 			</ul>
 			<p>Rooms are not shop products. Nothing from the hotel appears in a WooCommerce shop, its search or its feeds.</p>
@@ -61,11 +61,13 @@ require __DIR__ . '/inc/header.php';
 			<p>The form has two layouts. <strong>One page</strong> (the default) shows everything on a single page. <strong>Steps</strong> shows one step at a time, with a progress bar: <strong>Rates</strong>, <strong>Room</strong> (only when guests choose their room, or choose an arrival time), <strong>Your details</strong> and <strong>Review</strong>. On a phone, a bar at the bottom of the screen keeps the number of rooms, the total and the next button in reach.</p>
 
 			<h3 id="step-dates">1. Dates and guests</h3>
-			<p>The guest picks an arrival and a departure date and the number of adults (and children, if you ask for them). A guest who came from the search bar finds these already filled in. The date picker only offers dates the guest may book:</p>
+			<p>The guest picks a <strong>Check-in</strong> and a <strong>Check-out</strong> date and the number of adults (and children, if you ask for them). A guest who came from the search bar finds these already filled in. The date picker only offers dates the guest may book:</p>
 			<ul>
 				<li><strong>Today</strong> only when same-day bookings are on and the cut-off time has not passed.</li>
+				<li><strong>Yesterday</strong> in the early morning, while last night's stay can still be sold: with <strong>Overnight slots too, on the website</strong> on, a guest arriving at 03:00 picks yesterday to book the Overnight 20:00–08:00 that is still running. Yesterday disappears once those stays stop selling.</li>
 				<li>No date further ahead than the booking window, if you set one.</li>
 			</ul>
+			<p>With <strong>Ask the arrival date only</strong> on (<span class="path">Settings → Website</span>), the form and the search bar show only the <strong>Check-in</strong> date, and the form opens on today. Every stay for that day is listed; a stay that can last more than one day asks its own dates when it is chosen (see below).</p>
 			<p>Both rules are in <span class="path">Settings → Booking rules</span> under <strong>Online bookings</strong>, and the server checks them again when the guest books.</p>
 
 			<h3 id="step-rates">2. Choose a room type and a stay</h3>
@@ -74,9 +76,20 @@ require __DIR__ . '/inc/header.php';
 				<li><strong>Room details</strong> opens the room type's description and photos, in a popup or on its own page (your choice in the form's options).</li>
 				<li>When the price breakdown is on, an info icon next to the price shows how it is made: the stay, any discount and the total.</li>
 				<li>When rooms left are shown, the card says how many rooms are free, such as "Only 2 rooms left".</li>
-				<li>Rooms that cannot be booked for these dates are either hidden or shown greyed out with the reason, depending on <strong>Unavailable rooms in search results</strong> (<span class="path">Settings → Booking rules</span>).</li>
+				<li>Rooms that cannot be booked for these dates are either hidden or shown greyed out with the reason and an <strong>Unavailable</strong> button in place of Select, depending on <strong>Unavailable rooms in search results</strong> (<span class="path">Settings → Booking rules</span>). Shown as unavailable, a rate keeps its place in the list, in the order set on the room type's <strong>Rates</strong> tab.</li>
 				<li>A rate plan with a flexible start, such as 24 hours from check-in, asks the guest for their arrival time.</li>
 			</ul>
+			<p id="stay-popup">With <strong>Ask the arrival date only</strong> on, <strong>Select</strong> on a stay that can last more than one day opens a <strong>Your stay</strong> window first:</p>
+			<ul>
+				<li>a flexible plan (such as 24 hours from check-in) asks the check-in date and time;</li>
+				<li>a plan <a href="rate-plans.php#several-nights">sold for several days or nights</a> asks the check-out date;</li>
+				<li>when guests do not choose their room, it also asks how many rooms.</li>
+			</ul>
+			<p><strong>Continue</strong> checks that exact stay. If it cannot be booked, the window says why and the guest can change the dates. Other plans (Half Day, a single Overnight) are booked for the chosen day straight from Select.</p>
+			<figure class="shot narrow" data-shot="website-booking-stay-popup" data-how="Front end: the Book a room page with Settings → Website → Ask the arrival date only on and Guests choose their room off; an arrival date picked, then Select on a 24 hours plan: the Your stay window with Check-in date, Time 08:00, Check-out the next day and Rooms 1">
+				<img src="images/website-booking-stay-popup.png" alt="The Your stay window: check-in date and time, check-out date and number of rooms" loading="lazy">
+				<figcaption>A stay longer than a day asks its own check-in and check-out.</figcaption>
+			</figure>
 
 			<figure class="shot" data-shot="website-booking-rates" data-how="Front end: the Book a room page with dates filled in (2 adults, tomorrow to the day after), two room types (Standard Room, Deluxe Room) with their rates and prices in USD, Split room type design">
 				<img src="images/website-booking-rates.png" alt="Room types and their rates on the booking form" loading="lazy">
@@ -198,6 +211,7 @@ require __DIR__ . '/inc/header.php';
 					<tbody>
 						<tr><td><strong>Booking page</strong></td><td>Book a room</td><td>The page with the booking form. The search bar and room type pages send guests there.</td></tr>
 						<tr><td><strong>Adults preselected</strong></td><td>2</td><td>The number of adults the search starts with.</td></tr>
+						<tr><td><strong>Ask the arrival date only</strong></td><td>Off</td><td>The search shows only the arrival date. A stay that can last more than one day asks its check-in and check-out when chosen.</td></tr>
 						<tr><td><strong>Ask how many rooms</strong></td><td>Off</td><td>Adds a rooms field to the search bar, for groups.</td></tr>
 						<tr><td><strong>Ask for children</strong></td><td>On</td><td>Adds a children field to the search bars. Off: guests book for adults only.</td></tr>
 						<tr><td><strong>Guests choose their room</strong></td><td>On</td><td>Guests pick the room number. Off: the first free room is given to them.</td></tr>

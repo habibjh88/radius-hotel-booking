@@ -108,6 +108,44 @@ class AvailabilityService {
 	}
 
 	/**
+	 * Until what time of day (site time, `H:i`) the website may still sell a
+	 * stay that started yesterday evening: the latest end of an overnight
+	 * rate plan on sale (fixed, crossing midnight), less the stop margin.
+	 * A guest who arrives at 03:00 can then book last night's Overnight
+	 * 20:00→08:00 by choosing yesterday. '' when the website sells no such
+	 * stay (same-day bookings off, started overnight slots off, or no
+	 * overnight plan on sale). The search and the write path still decide
+	 * each stay with `tooLate()`; this only opens yesterday in the calendar.
+	 *
+	 * @return string `H:i`, or ''.
+	 */
+	public static function startedOvernightUntil(): string {
+		if ( ! rtbp_setting( 'booking', 'sameDayEnabled', false ) || ! self::sellsStarted( self::PUBLIC ) || ! rtbp_setting( 'booking', 'startedSlotsWebsiteOvernight', false ) ) {
+			return '';
+		}
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one small read per page that holds the booking form.
+		$end = (string) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT MAX( p.end_time ) FROM %i p
+				INNER JOIN %i r ON r.rate_plan_id = p.id AND r.enabled = 1
+				INNER JOIN %i t ON t.id = r.room_type_id AND t.deleted_at IS NULL
+				WHERE p.type = %s AND p.is_active = 1 AND p.deleted_at IS NULL
+					AND p.start_time IS NOT NULL AND p.end_time IS NOT NULL AND p.end_time <= p.start_time',
+				rtbp_table( 'rate_plans' ),
+				rtbp_table( 'room_type_rates' ),
+				rtbp_table( 'room_types' ),
+				RatePlan::FIXED
+			)
+		);
+		if ( ! preg_match( '/^([01]\d|2[0-3]):([0-5]\d)$/', $end, $m ) ) {
+			return '';
+		}
+		$minutes = (int) $m[1] * 60 + (int) $m[2] - self::startedStopMinutes();
+		return $minutes > 0 ? sprintf( '%02d:%02d', intdiv( $minutes, 60 ), $minutes % 60 ) : '';
+	}
+
+	/**
 	 * Whether a window can no longer be sold (`past`). A same-day slot that
 	 * may be sold started: from `startedStopMinutes()` before its end. Else
 	 * once it started (staff: more than the grace ago).
@@ -368,6 +406,10 @@ class AvailabilityService {
 		$ahead = max( 0, (int) rtbp_setting( 'booking', 'bookingWindowDays', 0 ) );
 		if ( $ahead && $arrival > Dates::add_days( Dates::local( $today ), $ahead )->format( 'Y-m-d' ) ) {
 			return self::reason( 'booking_window' );
+		}
+		// A stay from an earlier day is still running (last night's Overnight): a same-day sale.
+		if ( $arrival < $today && ! rtbp_setting( 'booking', 'sameDayEnabled', false ) ) {
+			return self::reason( 'same_day_cutoff' );
 		}
 		if ( $arrival === $today ) {
 			if ( ! rtbp_setting( 'booking', 'sameDayEnabled', false ) ) {

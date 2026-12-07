@@ -6,6 +6,9 @@
  *   reached (the server refuses at `now >= cutoff`), or, past it, while the
  *   website sells slots that have already started (the server then decides
  *   slot by slot: started ones until their stop time, the rest refused);
+ * - yesterday while a stay that started yesterday evening is still on sale
+ *   (`startedOvernightUntil`, site time): a guest arriving at 03:00 books last
+ *   night's Overnight 20:00→08:00 by choosing yesterday, as the server allows;
  * - no later than today + the booking window (0 = no limit).
  */
 import { addDaysYmd, siteNowTime, siteToday } from '@/lib/format';
@@ -16,6 +19,7 @@ import { addDaysYmd, siteNowTime, siteToday } from '@/lib/format';
  * @param {boolean} rules.sameDayEnabled    Same-day bookings allowed.
  * @param {string}  rules.sameDayCutoff     `HH:MM`, site time.
  * @param {boolean} rules.startedSlots      Started same-day slots on sale.
+ * @param {string}  rules.startedOvernightUntil `HH:MM` until which yesterday's overnight stays sell ('' = never).
  * @return {{min: string, max: string}} First and last arrival, `Y-m-d` ('' = no limit).
  */
 export function guestDateLimits( rules = {} ) {
@@ -25,8 +29,15 @@ export function guestDateLimits( rules = {} ) {
 		( Boolean( rules.startedSlots ) ||
 			siteNowTime() < ( rules.sameDayCutoff || '14:00' ) );
 	const window = Number( rules.bookingWindowDays ) || 0;
+	const lastNightOpen =
+		Boolean( rules.startedOvernightUntil ) &&
+		siteNowTime() < rules.startedOvernightUntil;
+	let min = sameDayOpen ? today : addDaysYmd( today, 1 );
+	if ( lastNightOpen ) {
+		min = addDaysYmd( today, -1 );
+	}
 	return {
-		min: sameDayOpen ? today : addDaysYmd( today, 1 ),
+		min,
 		max: window > 0 ? addDaysYmd( today, window ) : '',
 	};
 }
@@ -59,9 +70,17 @@ export function searchFromUrl( rules, limits ) {
 		/^\d{4}-\d{2}-\d{2}$/.test( ymd || '' ) &&
 		ymd >= limits.min &&
 		( ! limits.max || ymd <= limits.max );
-	const arrival = valid( url.get( 'arrival' ) ) ? url.get( 'arrival' ) : '';
+	// Arrival only: the form opens on today, like a hotel's desk.
+	const today = siteToday();
+	const fallback =
+		'arrival' === rules.searchDates && valid( today ) ? today : '';
+	const arrival = valid( url.get( 'arrival' ) )
+		? url.get( 'arrival' )
+		: fallback;
+	// Arrival only (Settings → Website): the search is that one day.
 	const departure =
 		arrival &&
+		'arrival' !== rules.searchDates &&
 		valid( url.get( 'departure' ) ) &&
 		url.get( 'departure' ) >= arrival
 			? url.get( 'departure' )
@@ -83,4 +102,27 @@ export function searchFromUrl( rules, limits ) {
 		// From a room type page's *Book this room* (0 = every room type).
 		room_type_id: between( url.get( 'room_type' ), 1, 1000000000, 0 ),
 	};
+}
+
+/**
+ * Whether the website asks the arrival date only (Settings → Website): a
+ * stay longer than a day then asks its dates when chosen (`needsStayDates`).
+ *
+ * @param {Object} rules Public booking rules.
+ * @return {boolean} Arrival only.
+ */
+export function arrivalOnly( rules = {} ) {
+	return 'arrival' === rules.searchDates;
+}
+
+/**
+ * Whether a rate asks its own check-in and check-out when the search has the
+ * arrival date only: a flexible stay (its check-in time) or one that can
+ * last several days or nights (`multi_unit`). Others are that day's slot.
+ *
+ * @param {Object} rate A rate from the search.
+ * @return {boolean} Asks its dates.
+ */
+export function needsStayDates( rate ) {
+	return Boolean( rate?.checkin || rate?.multi_unit );
 }

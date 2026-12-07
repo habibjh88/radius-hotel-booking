@@ -99,11 +99,11 @@ require __DIR__ . '/inc/header.php';
 			<ul>
 				<li><strong>Sell them at the front desk</strong> (off by default): any window, overnight too. A walk-in at 15:00 can take a Half Day 08:30–17:00.</li>
 				<li><strong>Sell them on the website</strong> (off by default): same-day windows such as Half Day. <strong>Same-day bookings</strong> must be on.</li>
-				<li><strong>Overnight slots too, on the website</strong> (off by default): as at the desk, a guest at 22:00 can book an Overnight 20:00–08:00.</li>
+				<li><strong>Overnight slots too, on the website</strong> (off by default): as at the desk, a guest at 22:00 can book an Overnight 20:00–08:00. After midnight the booking calendar also offers yesterday, so a guest arriving at 03:00 can still book last night's Overnight, until it stops selling.</li>
 				<li><strong>Offer tonight's midnight slots for today</strong> (off by default): once today's slot starting at midnight has passed, booking it for today gives tonight's (00:00–08:00 the next morning), shown as <em>Tonight</em>. At the desk and on the website.</li>
 				<li><strong>Stop selling before the slot ends</strong> (default 30 minutes): with 30 minutes, a Half Day ending at 17:00 can be booked until 16:30.</li>
 			</ul>
-			<p>A window guests can no longer book stays in the list with a <strong>Not available right now</strong> badge, unless <span class="path">Unavailable rooms in search results</span> is set to hide them.</p>
+			<p>A window guests can no longer book stays in the list with a <strong>Not available right now</strong> note and an <strong>Unavailable</strong> button, unless <span class="path">Unavailable rooms in search results</span> is set to hide them.</p>
 
 			<h2 id="availability-calendar">Availability calendar <span class="badge pro">Pro</span></h2>
 			<p>The calendar shows, for one room type and one month, what each rate sells for and how many rooms are free on each date. Use it to set a special price for a date, or to stop selling a rate or the whole room type on some dates.</p>

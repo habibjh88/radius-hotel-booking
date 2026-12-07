@@ -12,6 +12,7 @@ import { lazy, Suspense, useState } from 'react';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	AlertTriangle,
+	Ban,
 	BedDouble,
 	CalendarDays,
 	Check,
@@ -242,7 +243,8 @@ function SelectButton( {
 
 /**
  * One rate as its own card (the split room type card): name and times on
- * the left; what the price covers, the price and Select on the right.
+ * the left; on the right, what the price covers and the price at the top,
+ * Select below them (the client's classic layout). Stacked on phones.
  *
  * @param {Object}   props          Props.
  * @param {Object}   props.rate     The rate.
@@ -269,7 +271,7 @@ function RateCard( {
 	return (
 		<li
 			className={ cn(
-				'flex flex-col gap-4 rounded-xl border bg-card p-4 transition-all duration-200 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-5',
+				'flex flex-col gap-4 rounded-xl border bg-card p-4 transition-all duration-200 sm:flex-row sm:items-stretch sm:justify-between sm:p-5',
 				selected && 'border-primary shadow-md ring-2 ring-primary/15',
 				! selected &&
 					added.length &&
@@ -283,7 +285,7 @@ function RateCard( {
 		>
 			<RateSummary rate={ rate } large added={ added } />
 			{ available ? (
-				<div className="flex max-w-full flex-col gap-3 border-t border-border pt-3 sm:ml-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-x-5 sm:border-0 sm:pt-0 sm:text-right">
+				<div className="flex max-w-full flex-col gap-3 border-t border-border pt-3 sm:ml-auto sm:shrink-0 sm:items-end sm:justify-between sm:border-0 sm:pt-0 sm:text-right">
 					<div className="space-y-0.5">
 						<span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
 							{ totalFor( rate ) }
@@ -304,35 +306,55 @@ function RateCard( {
 					/>
 				</div>
 			) : (
-				<UnavailableBadge rate={ rate } />
+				<UnavailableAction rate={ rate } />
 			) }
 		</li>
 	);
 }
 
 /**
- * Why a rate cannot be booked, as a clear badge beside it: a slot whose time
- * has passed reads "Not available right now"; other reasons give their own
- * message (fully booked, same-day bookings closed…).
+ * Where Select would be, for a rate that cannot be booked: why (a slot whose
+ * time has passed reads "Not available right now"; other reasons give their
+ * own message, fully booked, same-day bookings closed…) above a disabled
+ * "Unavailable" button. A one-day-only rate explains itself under its
+ * summary, so only the button shows.
  *
  * @param {Object} props      Props.
  * @param {Object} props.rate The rate.
- * @return {JSX.Element|null} Badge.
+ * @return {JSX.Element} Reason and button.
  */
-function UnavailableBadge( { rate } ) {
-	if ( rate.oneDay ) {
-		return null;
-	}
+function UnavailableAction( { rate } ) {
 	const reason = rate.reasons?.[ 0 ];
-	const label =
-		! reason || 'past' === reason.code
-			? __( 'Not available right now', 'radius-hotel-booking' )
-			: reason.message;
+	let label = '';
+	if ( ! rate.oneDay ) {
+		label =
+			! reason || 'past' === reason.code
+				? __( 'Not available right now', 'radius-hotel-booking' )
+				: reason.message;
+	}
 	return (
-		<span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full border border-destructive/30 bg-destructive/10 px-3 py-1 text-xs font-semibold text-destructive sm:ml-auto sm:self-center">
-			<CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-			{ label }
-		</span>
+		<div className="flex max-w-full flex-col gap-2 border-t border-border pt-3 sm:ml-auto sm:shrink-0 sm:items-end sm:justify-between sm:border-0 sm:pt-0 sm:text-right">
+			{ label ? (
+				<span className="inline-flex max-w-full items-start gap-1.5 text-xs font-semibold text-destructive sm:max-w-[14rem] sm:justify-end">
+					<CircleAlert
+						className="mt-px h-3.5 w-3.5 shrink-0"
+						aria-hidden="true"
+					/>
+					{ label }
+				</span>
+			) : (
+				<span aria-hidden="true" />
+			) }
+			<Button
+				type="button"
+				variant="outline"
+				disabled
+				className="h-11 w-full min-w-[7.5rem] cursor-not-allowed border-dashed bg-muted text-muted-foreground disabled:opacity-100 sm:mt-auto sm:w-auto"
+			>
+				<Ban aria-hidden="true" />
+				{ __( 'Unavailable', 'radius-hotel-booking' ) }
+			</Button>
+		</div>
 	);
 }
 
@@ -389,7 +411,7 @@ function RateRow( {
 					/>
 				</div>
 			) : (
-				<UnavailableBadge rate={ rate } />
+				<UnavailableAction rate={ rate } />
 			) }
 		</li>
 	);
@@ -434,9 +456,9 @@ function RoomTypeCard( {
 	);
 	const [ showDetails, setShowDetails ] = useState( false );
 	const details = type.details || {};
-	// The order set on the room type's Rates tab (as sent), with bookable rates
-	// first; then the unavailable ones; last, the rates made for other dates
-	// (a day rate on a stay of several nights). The sort is stable.
+	// The order set on the room type's Rates tab (as sent), bookable or not,
+	// so a rate never moves when it becomes unavailable; then the rates made
+	// for other dates (a day rate on a stay of several nights).
 	const rates = [
 		...( type.rates || [] ),
 		...other.map( ( rate ) => ( {
@@ -444,15 +466,7 @@ function RoomTypeCard( {
 			available: false,
 			oneDay: true,
 		} ) ),
-	].sort( ( a, b ) => {
-		if ( Boolean( a.oneDay ) !== Boolean( b.oneDay ) ) {
-			return a.oneDay ? 1 : -1;
-		}
-		if ( Boolean( a.available ) !== Boolean( b.available ) ) {
-			return a.available ? -1 : 1;
-		}
-		return 0;
-	} );
+	];
 	const open = rates.filter( ( rate ) => rate.available );
 	const from = open.length
 		? Math.min(

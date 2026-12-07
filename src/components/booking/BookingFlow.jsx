@@ -42,11 +42,13 @@ import GuestBookingSteps from './GuestBookingSteps';
 import { EMPTY_GUEST_FORM } from './GuestForm';
 import { lockedFieldsOf } from './expressPatch';
 import {
+	arrivalOnly,
 	guestDateLimits,
+	needsStayDates,
 	searchFromUrl,
 	siteBookingRules,
 } from './guestLimits';
-import { RoomCountPrompt } from './GuestParts';
+import { RoomCountPrompt, StayPrompt } from './GuestParts';
 import { useHolds } from './holds';
 import { allowLeave } from './leaveGuard';
 import { checkinRange, defaultCheckin } from './rates';
@@ -195,6 +197,11 @@ export default function BookingFlow( {
 	// Until staff set the time themselves, it follows the arrival date.
 	const [ timeTouched, setTimeTouched ] = useState( false );
 	const [ choice, setChoice ] = useState( null );
+	// Arrival only (Settings → Website): the stay asked for a longer rate, and
+	// the rate waiting for that stay's search before it is held.
+	const onlyArrival = guestMode && arrivalOnly( rules );
+	const [ stayAsk, setStayAsk ] = useState( null );
+	const [ pendingStay, setPendingStay ] = useState( null );
 	// The booking's rooms so far (2.12), each held (2.14).
 	const [ lines, setLines ] = useState( [] );
 	const [ pending, setPending ] = useState( 0 );
@@ -270,7 +277,11 @@ export default function BookingFlow( {
 		}
 		setSearch( ( prev ) => {
 			const next = { ...prev, ...fields };
-			if ( fields.arrival && ! timeTouched ) {
+			if (
+				fields.arrival &&
+				! timeTouched &&
+				! ( 'checkin_time' in fields )
+			) {
 				next.checkin_time = defaultCheckin( fields.arrival, checkin );
 			}
 			return next;
@@ -278,6 +289,28 @@ export default function BookingFlow( {
 	};
 
 	const select = ( type, rate ) => {
+		// Arrival only (Settings → Website): a stay of more than one day first
+		// asks its own dates (StayPrompt), checked before anything is held.
+		if ( onlyArrival && needsStayDates( rate ) ) {
+			setStayAsk( {
+				type,
+				rate,
+				error: '',
+				most:
+					false === rules.guestPicksRoom
+						? Math.min( left, Number( rate.free_count ) || 1 )
+						: 0,
+				initial: {
+					arrival: search.arrival,
+					checkin_time: rate.checkin
+						? defaultCheckin( search.arrival, rate.checkin )
+						: '',
+					departure: '',
+					count: 1,
+				},
+			} );
+			return;
+		}
 		// On the website without a choice of room, choosing a fixed rate holds a
 		// room at once; a flexible one first asks its arrival time with the rate.
 		if ( guestMode && false === rules.guestPicksRoom && ! rate.checkin ) {
@@ -352,6 +385,128 @@ export default function BookingFlow( {
 		).finally( () => setHolding( null ) );
 	};
 
+	// The stay's dates from StayPrompt: search that exact stay; the effect
+	// below holds the rate once the answer is in, or says why it cannot.
+	const confirmStay = ( values ) => {
+		setStayAsk( ( prev ) =>
+			prev ? { ...prev, initial: values, error: '' } : prev
+		);
+		setPendingStay( {
+			room_type_id: stayAsk.type.id,
+			rate_plan_id: stayAsk.rate.rate_plan_id,
+			count: values.count,
+		} );
+		change( {
+			arrival: values.arrival,
+			departure: values.departure,
+			...( values.checkin_time
+				? { checkin_time: values.checkin_time }
+				: {} ),
+		} );
+	};
+	useEffect( () => {
+		if (
+			! pendingStay ||
+			availability.isFetching ||
+			availability.isPlaceholderData
+		) {
+			return;
+		}
+		const data = availability.data;
+		if (
+			! data?.span ||
+			data.span.arrival !== search.arrival ||
+			data.span.departure !== search.departure
+		) {
+			return;
+		}
+		const found = findChoice( data, pendingStay );
+		const wanted = pendingStay.count || 1;
+		setPendingStay( null );
+		const reason = found?.rate?.reasons?.[ 0 ];
+		if ( ! found || ! found.rate.available ) {
+			setStayAsk( ( prev ) =>
+				prev
+					? {
+							...prev,
+							error:
+								reason && 'past' !== reason.code
+									? reason.message
+									: __(
+											'This stay is not available for these dates. Please choose other dates.',
+											'radius-hotel-booking'
+									  ),
+					  }
+					: prev
+			);
+			return;
+		}
+		const free = Number( found.rate.free_count ) || 1;
+		if ( false === rules.guestPicksRoom && wanted > free ) {
+			setStayAsk( ( prev ) =>
+				prev
+					? {
+							...prev,
+							most: Math.min( left, free ),
+							error: sprintf(
+								/* translators: %d: rooms free for the stay. */
+								_n(
+									'Only %d room is free for these dates.',
+									'Only %d rooms are free for these dates.',
+									free,
+									'radius-hotel-booking'
+								),
+								free
+							),
+					  }
+					: prev
+			);
+			return;
+		}
+		setStayAsk( null );
+		if ( false === rules.guestPicksRoom ) {
+			assignCount( found.type, found.rate, Math.max( 1, wanted ) );
+		} else {
+			setChoice( {
+				room_type_id: found.type.id,
+				rate_plan_id: found.rate.rate_plan_id,
+			} );
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [
+		pendingStay,
+		availability.isFetching,
+		availability.isPlaceholderData,
+		availability.data,
+		search.arrival,
+		search.departure,
+	] );
+	// Arrival only: once nothing is being chosen or held, the search is that
+	// one day again (a longer stay set its own departure to be checked).
+	useEffect( () => {
+		if (
+			! onlyArrival ||
+			choice ||
+			pendingStay ||
+			stayAsk ||
+			holding ||
+			pending ||
+			search.departure === search.arrival
+		) {
+			return;
+		}
+		setSearch( ( prev ) => ( { ...prev, departure: prev.arrival } ) );
+	}, [
+		onlyArrival,
+		choice,
+		pendingStay,
+		stayAsk,
+		holding,
+		pending,
+		search.arrival,
+		search.departure,
+	] );
+
 	// What every hold of this rate sends.
 	const holdRequest = ( type, rate ) => ( {
 		room_type_id: type.id,
@@ -396,7 +551,11 @@ export default function BookingFlow( {
 	// ticked); the website moves on to the details, and remembers the rate.
 	const held = ( type, rate ) => {
 		const at = { room_type_id: type.id, rate_plan_id: rate.rate_plan_id };
-		setLastChoice( at );
+		// A stay with its own dates is chosen again from the rates (new dates).
+		setLastChoice( {
+			...at,
+			stay: onlyArrival && needsStayDates( rate ),
+		} );
 		setChoice( guestMode ? null : at );
 	};
 
@@ -887,7 +1046,9 @@ export default function BookingFlow( {
 						chosen && assign( chosen.type, chosen.rate )
 					}
 					left={ left }
-					onAddAnother={ () => setChoice( lastChoice ) }
+					onAddAnother={ () =>
+						setChoice( lastChoice?.stay ? null : lastChoice )
+					}
 					lines={ lines }
 					onRemove={ remove }
 					failed={ failed }
@@ -907,6 +1068,23 @@ export default function BookingFlow( {
 					submitting={ submitting }
 					onConfirm={ confirmGuest }
 				/>
+				{ stayAsk ? (
+					<StayPrompt
+						type={ stayAsk.type }
+						rate={ stayAsk.rate }
+						initial={ stayAsk.initial }
+						limits={ limits }
+						most={ stayAsk.most }
+						search={ search }
+						checking={ Boolean( pendingStay ) }
+						error={ stayAsk.error }
+						onConfirm={ confirmStay }
+						onCancel={ () => {
+							setPendingStay( null );
+							setStayAsk( null );
+						} }
+					/>
+				) : null }
 				{ askCount ? (
 					<RoomCountPrompt
 						type={ askCount.type }

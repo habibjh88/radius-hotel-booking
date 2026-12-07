@@ -67,6 +67,7 @@ require __DIR__ . '/inc/header.php';
 
 			<h3 id="several-nights">Sold for several days or nights</h3>
 			<p>Turn it <strong>on</strong> for Overnight or 24-hour plans a guest can book several times in a row: a three-night stay is three Overnight windows back to back, each priced for its own date. Turn it <strong>off</strong> for part-day plans such as Half Day, which are always one window.</p>
+			<p>With <a href="website-booking.php#stay-popup">Ask the arrival date only</a> on, a plan sold for several days or nights asks guests for its check-out date when they select it. Turn the option off for a plan that is always one night (such as a single Overnight) and Select books it straight away.</p>
 
 			<h3 id="guest-information">Features, policy and check-in rules</h3>
 			<ul>

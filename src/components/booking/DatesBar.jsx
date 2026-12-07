@@ -68,7 +68,8 @@ export default function DatesBar( {
 	showChildren = true,
 } ) {
 	const today = siteToday();
-	const first = limits?.min && limits.min > today ? limits.min : today;
+	// The website's first arrival (guestDateLimits): yesterday while last night's stays are on sale.
+	const first = limits?.min || today;
 	const last = limits?.max || undefined;
 	const badSpan = search.departure && search.departure < search.arrival;
 

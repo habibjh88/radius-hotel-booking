@@ -24,6 +24,7 @@ import {
 	PopoverTrigger,
 } from '@/components/ui/popover';
 import {
+	arrivalOnly,
 	guestDateLimits,
 	searchFromUrl,
 	siteBookingRules,
@@ -270,9 +271,11 @@ export default function SearchBar() {
 	const handingOver = useRef( false );
 	const showChildren = false !== rules.childrenField;
 	const showRooms = !! rules.showRoomsField;
+	const onlyArrival = arrivalOnly( rules );
 
 	const today = siteToday();
-	const first = limits?.min && limits.min > today ? limits.min : today;
+	// The website's first arrival (guestDateLimits): yesterday while last night's stays are on sale.
+	const first = limits?.min || today;
 	const last = limits?.max || undefined;
 	const badSpan =
 		search.arrival && search.departure && search.departure < search.arrival;
@@ -310,6 +313,12 @@ export default function SearchBar() {
 	}
 
 	const pickArrival = ( arrival ) => {
+		// Arrival only (Settings → Website): the search is that one day.
+		if ( onlyArrival ) {
+			update( { arrival, departure: arrival } );
+			setPanel( '' );
+			return;
+		}
 		// Keep the stay's length when the arrival moves.
 		const keep =
 			search.arrival &&
@@ -363,10 +372,17 @@ export default function SearchBar() {
 			className="rounded-2xl border border-border bg-card p-2 text-foreground shadow-lg"
 			aria-label={ __( 'Find a room', 'radius-hotel-booking' ) }
 		>
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.15fr_auto] lg:items-stretch">
+			<div
+				className={ cn(
+					'grid grid-cols-1 sm:grid-cols-2 lg:items-stretch',
+					onlyArrival
+						? 'lg:grid-cols-[1fr_1.15fr_auto]'
+						: 'lg:grid-cols-[1fr_1fr_1.15fr_auto]'
+				) }
+			>
 				<div className="border-0 border-b border-solid border-border sm:border-r lg:border-b-0">
 					<DateSegment
-						label={ __( 'Arrival', 'radius-hotel-booking' ) }
+						label={ __( 'Check-in', 'radius-hotel-booking' ) }
 						value={ search.arrival }
 						min={ first }
 						max={ last }
@@ -381,22 +397,28 @@ export default function SearchBar() {
 						} }
 					/>
 				</div>
-				<div className="border-0 border-b border-solid border-border lg:border-b-0 lg:border-r">
-					<DateSegment
-						label={ __( 'Departure', 'radius-hotel-booking' ) }
-						value={ search.departure }
-						min={ search.arrival || first }
-						hint={ stayHint }
-						invalid={ !! badSpan }
-						open={ 'departure' === panel }
-						onOpen={ opener( 'departure' ) }
-						onChange={ ( departure ) => {
-							update( { departure } );
-							setPanel( '' );
-						} }
-					/>
-				</div>
-				<div className="sm:col-span-2 lg:col-span-1">
+				{ onlyArrival ? null : (
+					<div className="border-0 border-b border-solid border-border lg:border-b-0 lg:border-r">
+						<DateSegment
+							label={ __( 'Check-out', 'radius-hotel-booking' ) }
+							value={ search.departure }
+							min={ search.arrival || first }
+							hint={ stayHint }
+							invalid={ !! badSpan }
+							open={ 'departure' === panel }
+							onOpen={ opener( 'departure' ) }
+							onChange={ ( departure ) => {
+								update( { departure } );
+								setPanel( '' );
+							} }
+						/>
+					</div>
+				) }
+				<div
+					className={
+						onlyArrival ? undefined : 'sm:col-span-2 lg:col-span-1'
+					}
+				>
 					<Popover
 						open={ 'guests' === panel }
 						onOpenChange={ opener( 'guests' ) }
@@ -495,7 +517,7 @@ export default function SearchBar() {
 			{ badSpan ? (
 				<p className="m-0 px-5 pb-2 pt-1 text-sm text-destructive">
 					{ __(
-						'The departure cannot be before the arrival.',
+						'The check-out cannot be before the check-in.',
 						'radius-hotel-booking'
 					) }
 				</p>

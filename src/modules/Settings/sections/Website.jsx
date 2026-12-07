@@ -576,6 +576,21 @@ export default function Website( { value, setField, errors, schema, accept } ) {
 				</Field>
 
 				<ToggleRow
+					label={ __(
+						'Ask the arrival date only',
+						'radius-hotel-booking'
+					) }
+					description={ __(
+						'The search shows only the arrival date, with every stay for that day. A stay that can last more than one day (24 hours, several nights) asks its check-in and check-out when chosen.',
+						'radius-hotel-booking'
+					) }
+					checked={ 'arrival' === value.searchDates }
+					onChange={ ( on ) =>
+						setField( 'searchDates' )( on ? 'arrival' : 'span' )
+					}
+					error={ errors.searchDates }
+				/>
+				<ToggleRow
 					label={ __( 'Ask how many rooms', 'radius-hotel-booking' ) }
 					description={ __(
 						'Adds a rooms field to the search bar, for guests booking for a group.',

@@ -891,6 +891,8 @@ class Embeds {
 			'defaultAdults'     => (int) rtbp_setting( 'website', 'defaultAdults', 2 ),
 			'showRoomsField'    => (bool) rtbp_setting( 'website', 'showRoomsField', false ),
 			'childrenField'     => (bool) rtbp_setting( 'website', 'childrenField', true ),
+			// `span` (arrival and departure) or `arrival` only (longer stays ask their dates when chosen).
+			'searchDates'       => 'arrival' === rtbp_setting( 'website', 'searchDates', 'span' ) ? 'arrival' : 'span',
 			// `{ title, rules: [ { icon, text } ], consent }`, or null when off.
 			'houseRules'        => $house_rules ? $house_rules : null,
 			'bookingWindowDays' => max( 0, (int) rtbp_setting( 'booking', 'bookingWindowDays', 0 ) ),
@@ -898,6 +900,8 @@ class Embeds {
 			'sameDayCutoff'     => (string) rtbp_setting( 'booking', 'sameDayCutoff', '14:00' ),
 			// Started same-day slots stay on sale past the cut-off (until their own stop time).
 			'startedSlots'      => \RadiusTheme\RadiusHotelBooking\Services\Availability\AvailabilityService::sellsStarted( 'public' ),
+			// Before this time (`H:i`), yesterday's overnight stays are still on sale: the calendar opens yesterday.
+			'startedOvernightUntil' => \RadiusTheme\RadiusHotelBooking\Services\Availability\AvailabilityService::startedOvernightUntil(),
 			// The booking form (M04 T2b).
 			'guestPicksRoom'    => (bool) rtbp_setting( 'website', 'guestPicksRoom', true ),
 			'privacyConsent'    => (bool) rtbp_setting( 'website', 'privacyConsent', true ),

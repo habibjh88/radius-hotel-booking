@@ -63,6 +63,13 @@ class WebsiteSettings {
 				'type'    => 'bool',
 				'default' => true,
 			),
+			// The search asks `span` (arrival and departure) or `arrival` only; a stay of
+			// more than one day (flexible or multi-day plan) then asks its dates when chosen.
+			'searchDates'       => array(
+				'type'    => 'enum',
+				'options' => array( 'span', 'arrival' ),
+				'default' => 'span',
+			),
 			// A "how many rooms" field in the search bar (4.2).
 			'showRoomsField'    => array(
 				'type'    => 'bool',

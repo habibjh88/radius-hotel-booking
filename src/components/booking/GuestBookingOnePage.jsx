@@ -21,6 +21,7 @@ import HoldChip from './HoldChip';
 import RoomSelection from './RoomSelection';
 import RoomTypeResults from './RoomTypeResults';
 import { searchIsValid } from './api';
+import { arrivalOnly } from './guestLimits';
 import {
 	BackButton,
 	FirstFreeRoom,
@@ -242,15 +243,21 @@ export default function GuestBookingOnePage( props ) {
 							className="h-4 w-4 shrink-0 text-warning"
 							aria-hidden="true"
 						/>
-						{ __(
-							'Please choose your arrival and departure dates first, then select your room.',
-							'radius-hotel-booking'
-						) }
+						{ arrivalOnly( rules )
+							? __(
+									'Please choose your check-in date first, then select your room.',
+									'radius-hotel-booking'
+							  )
+							: __(
+									'Please choose your check-in and check-out dates first, then select your room.',
+									'radius-hotel-booking'
+							  ) }
 					</p>
 				) : null }
 				<GuestSearchPanel
 					bare
 					askDates={ askDates }
+					arrivalOnly={ arrivalOnly( rules ) }
 					search={ search }
 					limits={ limits }
 					onChange={ onSearch }

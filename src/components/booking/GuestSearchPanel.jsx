@@ -205,6 +205,7 @@ export function GuestsField( { adults, children, onChange } ) {
  * @param {Object}      props.limits   Optional `{ min, max }` arrivals (`Y-m-d`).
  * @param {boolean}     props.askDates The guest chose a room before the dates: flag the empty ones.
  * @param {boolean}     props.bare     No box of its own (inside a part that already is one: the one-page form).
+ * @param {boolean}     props.arrivalOnly Arrival date only (Settings → Website): no departure or time; longer stays ask theirs when chosen.
  * @return {JSX.Element} Panel.
  */
 export default function GuestSearchPanel( {
@@ -214,9 +215,11 @@ export default function GuestSearchPanel( {
 	limits,
 	askDates = false,
 	bare = false,
+	arrivalOnly = false,
 } ) {
 	const today = siteToday();
-	const first = limits?.min && limits.min > today ? limits.min : today;
+	// The website's first arrival (guestDateLimits): yesterday while last night's stays are on sale.
+	const first = limits?.min || today;
 	const last = limits?.max || undefined;
 	const badSpan = search.departure && search.departure < search.arrival;
 	const nights =
@@ -254,11 +257,11 @@ export default function GuestSearchPanel( {
 		>
 			<div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))]">
 				<Cell
-					label={ __( 'Arrival', 'radius-hotel-booking' ) }
+					label={ __( 'Check-in', 'radius-hotel-booking' ) }
 					error={
 						askDates && ! search.arrival
 							? __(
-									'Choose your arrival date.',
+									'Choose your check-in date.',
 									'radius-hotel-booking'
 							  )
 							: ''
@@ -278,32 +281,39 @@ export default function GuestSearchPanel( {
 								onChange( { arrival } );
 								return;
 							}
-							// Keep the stay's length when the arrival moves.
+							// Keep the stay's length when the arrival moves
+							// (arrival only: the search is that one day).
 							onChange( {
 								arrival,
-								departure: addDaysYmd( arrival, nights ),
+								departure: arrivalOnly
+									? arrival
+									: addDaysYmd( arrival, nights ),
 							} );
 						} }
 					/>
 				</Cell>
-				<Cell
-					label={ __( 'Departure', 'radius-hotel-booking' ) }
-					hint={ stay }
-					error={
-						badSpan
-							? __(
-									'The departure cannot be before the arrival.',
-									'radius-hotel-booking'
-							  )
-							: ''
-					}
-				>
-					<DatePicker
-						min={ search.arrival || first }
-						value={ search.departure }
-						onChange={ ( departure ) => onChange( { departure } ) }
-					/>
-				</Cell>
+				{ arrivalOnly ? null : (
+					<Cell
+						label={ __( 'Check-out', 'radius-hotel-booking' ) }
+						hint={ stay }
+						error={
+							badSpan
+								? __(
+										'The check-out cannot be before the check-in.',
+										'radius-hotel-booking'
+								  )
+								: ''
+						}
+					>
+						<DatePicker
+							min={ search.arrival || first }
+							value={ search.departure }
+							onChange={ ( departure ) =>
+								onChange( { departure } )
+							}
+						/>
+					</Cell>
+				) }
 				<Cell label={ __( 'Guests', 'radius-hotel-booking' ) }>
 					<GuestsField
 						adults={ Number( search.adults ) }
@@ -311,7 +321,7 @@ export default function GuestSearchPanel( {
 						onChange={ onChange }
 					/>
 				</Cell>
-				{ checkin ? (
+				{ checkin && ! arrivalOnly ? (
 					<Cell
 						label={ __( 'Check-in time', 'radius-hotel-booking' ) }
 						hint={ sprintf(
