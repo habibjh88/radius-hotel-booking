@@ -73,7 +73,7 @@ require __DIR__ . '/inc/header.php';
 					<tbody>
 						<tr><td><strong>Booking window</strong></td><td>0 days</td><td>How many days ahead guests can book. 0 means no limit.</td></tr>
 						<tr><td><strong>Same-day bookings</strong></td><td>Off</td><td>Lets guests book a stay that starts today.</td></tr>
-						<tr><td><strong>Cut-off time</strong></td><td>14:00</td><td>The last time of day guests can book a stay that starts today.</td></tr>
+						<tr><td><strong>Cut-off time</strong></td><td>23:59</td><td>The last time of day guests can book a stay that starts today.</td></tr>
 						<tr><td><strong>Approve bookings manually</strong></td><td>Off</td><td>New bookings stay pending until a staff member approves them. The room stays taken meanwhile.</td></tr>
 						<tr><td><strong>Unavailable rooms in search results</strong></td><td>Show as unavailable</td><td><strong>Hide them</strong>, or <strong>Show as unavailable</strong> (greyed out with the reason).</td></tr>
 					</tbody>

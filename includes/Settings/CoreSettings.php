@@ -211,7 +211,7 @@ final class CoreSettings {
 			// Latest time (site time, HH:MM) for a same-day online booking.
 			'sameDayCutoff'     => array(
 				'type'    => 'time',
-				'default' => '14:00',
+				'default' => '23:59',
 			),
 			// New bookings wait for staff approval (17.9).
 			'manualApproval'    => array(

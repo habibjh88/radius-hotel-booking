@@ -27,7 +27,7 @@ export function guestDateLimits( rules = {} ) {
 	const sameDayOpen =
 		Boolean( rules.sameDayEnabled ) &&
 		( Boolean( rules.startedSlots ) ||
-			siteNowTime() < ( rules.sameDayCutoff || '14:00' ) );
+			siteNowTime() < ( rules.sameDayCutoff || '23:59' ) );
 	const window = Number( rules.bookingWindowDays ) || 0;
 	const lastNightOpen =
 		Boolean( rules.startedOvernightUntil ) &&

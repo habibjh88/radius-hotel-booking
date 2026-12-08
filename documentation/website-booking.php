@@ -225,7 +225,7 @@ require __DIR__ . '/inc/header.php';
 			<h3 id="settings-booking-rules">Settings → Booking rules</h3>
 			<ul>
 				<li><strong>Booking window</strong>: how many days ahead guests can book online (0 = no limit).</li>
-				<li><strong>Same-day bookings</strong> and <strong>Cut-off time</strong>: whether guests can book for today online, and until what time (off by default; cut-off 14:00).</li>
+				<li><strong>Same-day bookings</strong> and <strong>Cut-off time</strong>: whether guests can book for today online, and until what time (off by default; cut-off 23:59).</li>
 				<li><strong>Approve bookings manually</strong>: new bookings wait for staff approval (off by default).</li>
 				<li><strong>Unavailable rooms in search results</strong>: <strong>Hide them</strong> or <strong>Show as unavailable</strong> (the default).</li>
 				<li><strong>Hold a selected room for</strong>: the hold time (15 minutes).</li>

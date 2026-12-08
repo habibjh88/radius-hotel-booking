@@ -237,7 +237,7 @@ function rtbp_get_setting( string $key ) {
  *
  * Use this rather than get_option(), so a fresh install that never opened
  * Settings still gets the schema's defaults. Example:
- * `rtbp_setting( 'booking', 'sameDayCutoff' )` returns '14:00' until changed.
+ * `rtbp_setting( 'booking', 'sameDayCutoff' )` returns '23:59' until changed.
  *
  * @param string $section Section key, e.g. 'general'.
  * @param string $key     Key within the section, e.g. 'currencyCode'.

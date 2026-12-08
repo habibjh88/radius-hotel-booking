@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
  *
  *   SettingsSchema::register( 'booking', array(
  *       'bookingWindowDays' => array( 'type' => 'int', 'default' => 0, 'min' => 0, 'max' => 3650 ),
- *       'sameDayCutoff'     => array( 'type' => 'time', 'default' => '14:00' ),
+ *       'sameDayCutoff'     => array( 'type' => 'time', 'default' => '23:59' ),
  *   ) );
  *
  * Key options:

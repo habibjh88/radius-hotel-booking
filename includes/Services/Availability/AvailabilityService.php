@@ -415,7 +415,7 @@ class AvailabilityService {
 			if ( ! rtbp_setting( 'booking', 'sameDayEnabled', false ) ) {
 				return self::reason( 'same_day_cutoff' );
 			}
-			$cutoff  = (string) rtbp_setting( 'booking', 'sameDayCutoff', '14:00' );
+			$cutoff  = (string) rtbp_setting( 'booking', 'sameDayCutoff', '23:59' );
 			$started = $window && self::sellsStarted( $audience, $window ) && $window->startGmt()->getTimestamp() <= $now->getTimestamp();
 			if ( ! $started && $now->setTimezone( Dates::timezone() )->format( 'H:i' ) >= $cutoff ) {
 				return self::reason( 'same_day_cutoff' );

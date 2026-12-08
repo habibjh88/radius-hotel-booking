@@ -897,7 +897,7 @@ class Embeds {
 			'houseRules'        => $house_rules ? $house_rules : null,
 			'bookingWindowDays' => max( 0, (int) rtbp_setting( 'booking', 'bookingWindowDays', 0 ) ),
 			'sameDayEnabled'    => (bool) rtbp_setting( 'booking', 'sameDayEnabled', false ),
-			'sameDayCutoff'     => (string) rtbp_setting( 'booking', 'sameDayCutoff', '14:00' ),
+			'sameDayCutoff'     => (string) rtbp_setting( 'booking', 'sameDayCutoff', '23:59' ),
 			// Started same-day slots stay on sale past the cut-off (until their own stop time).
 			'startedSlots'      => \RadiusTheme\RadiusHotelBooking\Services\Availability\AvailabilityService::sellsStarted( 'public' ),
 			// Before this time (`H:i`), yesterday's overnight stays are still on sale: the calendar opens yesterday.
