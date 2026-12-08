@@ -8,6 +8,7 @@
 
 namespace RadiusTheme\RadiusHotelBooking\Elementor\Widgets;
 
+use RadiusTheme\RadiusHotelBooking\Assets\LoadAssets;
 use RadiusTheme\RadiusHotelBooking\Frontend\Embeds;
 
 defined( 'ABSPATH' ) || exit;
@@ -60,6 +61,16 @@ class StaysWidget extends \Elementor\Widget_Base {
 	 */
 	public function get_keywords() {
 		return array( 'hotel', 'stay', 'rate plans', 'half day', 'overnight', 'prices' );
+	}
+
+	/**
+	 * The site stylesheet. Elementor loads it in the editor preview, where the
+	 * render's own late enqueue never reaches the page.
+	 *
+	 * @return string[]
+	 */
+	public function get_style_depends() {
+		return array( LoadAssets::SITE_HANDLE );
 	}
 
 	/**
