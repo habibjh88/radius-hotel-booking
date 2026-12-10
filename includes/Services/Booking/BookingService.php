@@ -24,6 +24,7 @@ use RadiusTheme\RadiusHotelBooking\Settings\PaymentSettings;
 use RadiusTheme\RadiusHotelBooking\Services\Availability\HoldService;
 use RadiusTheme\RadiusHotelBooking\Services\Guests\GuestService;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
+use RadiusTheme\RadiusHotelBooking\Support\GuestLanguage;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
 use RadiusTheme\RadiusHotelBooking\Support\Sequence;
 
@@ -227,6 +228,8 @@ class BookingService {
 						'children'         => array_sum( array_column( $data['requests'], 'children' ) ),
 						'special_requests' => $data['note'],
 						'public_token'     => bin2hex( random_bytes( 16 ) ),
+						// A web booking keeps the guest's language for its e-mails and documents.
+						'locale'           => 'web' === $source ? GuestLanguage::forNewBooking() : '',
 						'created_by'       => 'web' === $source || ! $user_id ? null : $user_id,
 						'created_at_gmt'   => Dates::to_gmt_db( $now ),
 					)

@@ -10,6 +10,7 @@ namespace RadiusTheme\RadiusHotelBooking\Services\Inventory;
 use RadiusTheme\RadiusHotelBooking\Exceptions\DomainException;
 use RadiusTheme\RadiusHotelBooking\Models\Floor;
 use RadiusTheme\RadiusHotelBooking\Repositories\FloorRepository;
+use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -48,6 +49,8 @@ class FloorService {
 			static fn( Floor $floor ) => array(
 				'id'         => (int) $floor->id,
 				'name'       => (string) $floor->name,
+				// The name in the reader's language, for lists (edit forms keep `name`).
+				'label'      => ContentText::text( (string) $floor->name, ContentText::FLOOR ),
 				'sort_order' => (int) $floor->sort_order,
 				// Live rooms, and every room incl. removed ones (the delete guard).
 				'rooms'      => $counts[ (int) $floor->id ]['rooms'] ?? 0,

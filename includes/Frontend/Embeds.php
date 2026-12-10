@@ -10,6 +10,7 @@ namespace RadiusTheme\RadiusHotelBooking\Frontend;
 
 use RadiusTheme\RadiusHotelBooking\Assets\LoadAssets;
 use RadiusTheme\RadiusHotelBooking\Support\ContentText;
+use RadiusTheme\RadiusHotelBooking\Support\GuestLanguage;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
 
 defined( 'ABSPATH' ) || exit;
@@ -526,6 +527,17 @@ class Embeds {
 	 * @return string
 	 */
 	public static function search( array $atts = array() ): string {
+		// In the language the visitor picked on the website (GuestLanguage).
+		return GuestLanguage::visitor( static fn() => self::searchHtml( $atts ) );
+	}
+
+	/**
+	 * What search() returns, rendered in the current language.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	private static function searchHtml( array $atts ): string {
 		LoadAssets::enqueue_site_app();
 		$rules = self::rules();
 		ob_start();
@@ -549,6 +561,17 @@ class Embeds {
 	 * @return string
 	 */
 	public static function booking( array $atts = array() ): string {
+		// In the language the visitor picked on the website (GuestLanguage).
+		return GuestLanguage::visitor( static fn() => self::bookingHtml( $atts ) );
+	}
+
+	/**
+	 * What booking() returns, rendered in the current language.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	private static function bookingHtml( array $atts ): string {
 		$atts    = shortcode_atts( self::BOOKING_DEFAULTS, $atts, 'rtbp_booking' );
 		$layout  = in_array( $atts['layout'], array_column( self::bookingLayouts(), 'value' ), true ) ? $atts['layout'] : self::BOOKING_DEFAULTS['layout'];
 		$display = in_array( $atts['display'], array_column( self::bookingDisplays(), 'value' ), true ) ? $atts['display'] : self::BOOKING_DEFAULTS['display'];
@@ -706,6 +729,17 @@ class Embeds {
 	 * @return string
 	 */
 	public static function rooms( array $atts = array() ): string {
+		// In the language the visitor picked on the website (GuestLanguage).
+		return GuestLanguage::visitor( static fn() => self::roomsHtml( $atts ) );
+	}
+
+	/**
+	 * What rooms() returns, rendered in the current language.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	private static function roomsHtml( array $atts ): string {
 		$atts = shortcode_atts( self::ROOMS_DEFAULTS, $atts, 'rtbp_rooms' );
 
 		$ids   = array_values( array_filter( array_map( 'absint', explode( ',', (string) $atts['ids'] ) ) ) );
@@ -733,6 +767,8 @@ class Embeds {
 		if ( wp_style_is( LoadAssets::SITE_HANDLE, 'registered' ) ) {
 			wp_enqueue_style( LoadAssets::SITE_HANDLE );
 		}
+		// A change of language on the page loads it again (GuestLanguage).
+		GuestLanguage::enqueueWatcher();
 
 		ob_start();
 		rtbp_get_template(
@@ -758,6 +794,17 @@ class Embeds {
 	 * @return string
 	 */
 	public static function stays( array $atts = array() ): string {
+		// In the language the visitor picked on the website (GuestLanguage).
+		return GuestLanguage::visitor( static fn() => self::staysHtml( $atts ) );
+	}
+
+	/**
+	 * What stays() returns, rendered in the current language.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	private static function staysHtml( array $atts ): string {
 		$atts = shortcode_atts( self::STAYS_DEFAULTS, $atts, 'rtbp_stays' );
 		$ids  = array_values( array_filter( array_map( 'absint', explode( ',', (string) $atts['ids'] ) ) ) );
 
@@ -795,6 +842,8 @@ class Embeds {
 		if ( wp_style_is( LoadAssets::SITE_HANDLE, 'registered' ) ) {
 			wp_enqueue_style( LoadAssets::SITE_HANDLE );
 		}
+		// A change of language on the page loads it again (GuestLanguage).
+		GuestLanguage::enqueueWatcher();
 
 		ob_start();
 		rtbp_get_template(

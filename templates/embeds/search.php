@@ -32,7 +32,7 @@ $rtbp_today = $rtbp_now->format( 'Y-m-d' );
 $rtbp_min   = $rules['sameDayEnabled'] && $rtbp_now->format( 'H:i' ) < $rules['sameDayCutoff'] ? $rtbp_today : $rtbp_now->modify( '+1 day' )->format( 'Y-m-d' );
 $rtbp_max   = $rules['bookingWindowDays'] ? $rtbp_now->modify( '+' . (int) $rules['bookingWindowDays'] . ' days' )->format( 'Y-m-d' ) : '';
 ?>
-<div class="rtbp-root rtbp-site-mount" data-embed="search">
+<div class="rtbp-root rtbp-site-mount" data-embed="search"<?php echo \RadiusTheme\RadiusHotelBooking\Support\GuestLanguage::rootAttributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed attribute. ?>>
 	<form class="rtbp-search-fallback flex flex-wrap items-end gap-3" method="get" action="<?php echo esc_url( $action ); ?>">
 		<label class="flex flex-col gap-1 text-sm">
 			<?php esc_html_e( 'Arrival', 'radius-hotel-booking' ); ?>

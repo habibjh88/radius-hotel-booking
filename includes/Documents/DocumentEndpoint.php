@@ -12,6 +12,7 @@ use RadiusTheme\RadiusHotelBooking\Core\Permissions\Capabilities;
 use RadiusTheme\RadiusHotelBooking\Exceptions\DomainException;
 use RadiusTheme\RadiusHotelBooking\Repositories\PaymentRepository;
 use RadiusTheme\RadiusHotelBooking\Services\Payments\GuestBookingView;
+use RadiusTheme\RadiusHotelBooking\Support\GuestLanguage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -61,6 +62,8 @@ class DocumentEndpoint {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		$booking = GuestBookingView::byToken( $token );
+		// In the guest's language, like their booking page.
+		GuestLanguage::useLocale( GuestLanguage::forGuestPage( $booking ? $booking : null ) );
 		if ( ! $booking || ! in_array( $type, DocumentService::TYPES, true ) ) {
 			self::fail( __( 'This document does not exist.', 'radius-hotel-booking' ), 404 );
 		}

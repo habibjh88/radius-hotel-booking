@@ -31,7 +31,7 @@ $rtbp_grid = array(
 	4 => 'sm:grid-cols-2 lg:grid-cols-4',
 )[ $columns ];
 ?>
-<div class="rtbp-root rtbp-stays text-foreground">
+<div class="rtbp-root rtbp-stays text-foreground"<?php echo \RadiusTheme\RadiusHotelBooking\Support\GuestLanguage::rootAttributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed attribute. ?>>
 	<?php if ( ! $plans ) : ?>
 		<p class="rounded-xl border border-dashed border-border bg-muted/40 p-6 text-center text-sm text-muted-foreground">
 			<?php esc_html_e( 'No stay options to show yet.', 'radius-hotel-booking' ); ?>

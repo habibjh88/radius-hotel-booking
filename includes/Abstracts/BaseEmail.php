@@ -15,6 +15,9 @@ use RadiusTheme\RadiusHotelBooking\Emails\EmailSender;
 use RadiusTheme\RadiusHotelBooking\Emails\MergeTags;
 use RadiusTheme\RadiusHotelBooking\Emails\TemplateRenderer;
 use RadiusTheme\RadiusHotelBooking\Helpers\SettingsHelper;
+use RadiusTheme\RadiusHotelBooking\Models\Booking;
+use RadiusTheme\RadiusHotelBooking\Support\GuestLanguage;
+use RadiusTheme\RadiusHotelBooking\Support\StoredText;
 
 /**
  * Base Email Abstract Class
@@ -226,6 +229,22 @@ abstract class BaseEmail {
 			return false;
 		}
 
+		// A guest reads it in the language their booking was made in.
+		$locale = $this->locale_for( $args );
+		if ( '' !== $locale ) {
+			return $this->in_language( $locale, fn() => $this->compose( $args, $locale ) );
+		}
+		return $this->compose( $args, '' );
+	}
+
+	/**
+	 * Prepare, then send or queue.
+	 *
+	 * @param array  $args   The trigger's arguments.
+	 * @param string $locale The guest's language ('' = the site's).
+	 * @return bool
+	 */
+	private function compose( array $args, string $locale ) {
 		$email_data = $this->prepare_email_data( $args );
 		if ( empty( $email_data ) || ! isset( $email_data['to'] ) ) {
 			return false;
@@ -233,6 +252,10 @@ abstract class BaseEmail {
 
 		if ( ! $this->validate_email_data( $email_data ) ) {
 			return false;
+		}
+		if ( '' !== $locale ) {
+			// A queued e-mail is sent later: it still goes out in this language.
+			$email_data['locale'] = $locale;
 		}
 
 		$email_data = apply_filters( 'rtbp_be_before_send_email', $email_data, $this );
@@ -289,6 +312,10 @@ abstract class BaseEmail {
 	 * @return bool
 	 */
 	public function send( $email_data ) {
+		$locale = is_array( $email_data ) ? (string) ( $email_data['locale'] ?? '' ) : '';
+		if ( '' !== $locale && determine_locale() !== $locale ) {
+			return $this->in_language( $locale, fn() => $this->send( $email_data ) );
+		}
 		$settings = $this->get_settings();
 
 		$subject = MergeTags::replace( $settings['subject'], $email_data['merge_tags'] );
@@ -316,6 +343,56 @@ abstract class BaseEmail {
 		do_action( 'rtbp_after_send_email_' . $this->get_id(), $result, $email_data, $this );
 
 		return $result;
+	}
+
+	/**
+	 * The language a guest e-mail is written in: the language of the booking
+	 * it is about ('' = the site's). Staff e-mails stay in the site language.
+	 *
+	 * @param array $args The trigger's arguments.
+	 * @return string Locale, or ''.
+	 */
+	protected function locale_for( array $args ): string {
+		if ( 'guest' !== $this->recipient_type ) {
+			return '';
+		}
+		foreach ( $args as $arg ) {
+			if ( $arg instanceof Booking ) {
+				return GuestLanguage::forBooking( $arg );
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Run in a language, with this e-mail's subject and heading read again
+	 * in it: the defaults are translated text, a saved English default is
+	 * looked up in the catalogue, and text the hotel typed stays as typed.
+	 *
+	 * @param string   $locale   Locale.
+	 * @param callable $callback Callback.
+	 * @return mixed
+	 */
+	private function in_language( string $locale, callable $callback ) {
+		return GuestLanguage::run(
+			$locale,
+			function () use ( $callback ) {
+				$kept           = $this->settings;
+				$this->settings = null;
+				$settings       = $this->get_settings();
+				foreach ( array( 'subject', 'heading' ) as $key ) {
+					if ( isset( $settings[ $key ] ) && is_string( $settings[ $key ] ) ) {
+						$settings[ $key ] = StoredText::translate( $settings[ $key ], 'radius-hotel-booking' );
+					}
+				}
+				$this->settings = $settings;
+				try {
+					return $callback();
+				} finally {
+					$this->settings = $kept;
+				}
+			}
+		);
 	}
 
 	/**

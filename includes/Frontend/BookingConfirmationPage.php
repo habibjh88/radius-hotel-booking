@@ -8,6 +8,7 @@
 namespace RadiusTheme\RadiusHotelBooking\Frontend;
 
 use RadiusTheme\RadiusHotelBooking\Services\Payments\GuestBookingView;
+use RadiusTheme\RadiusHotelBooking\Support\GuestLanguage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -50,6 +51,8 @@ class BookingConfirmationPage {
 		$booking = GuestBookingView::byToken( sanitize_key( $token ) );
 		nocache_headers();
 		header( 'X-Robots-Tag: noindex, nofollow' );
+		// The language the guest picked on the website (or here), else the one they booked in.
+		GuestLanguage::useLocale( GuestLanguage::forGuestPage( $booking ? $booking : null ) );
 		if ( ! $booking ) {
 			status_header( 404 );
 			wp_die(
@@ -60,7 +63,15 @@ class BookingConfirmationPage {
 		}
 		status_header( 200 );
 		self::register_assets();
-		rtbp_get_template( 'booking/confirmation.php', array( 'view' => GuestBookingView::publicData( $booking ) ) );
+		$language = '' !== GuestLanguage::active() ? GuestLanguage::active() : GuestLanguage::site();
+		rtbp_get_template(
+			'booking/confirmation.php',
+			array(
+				'view'      => GuestBookingView::publicData( $booking ),
+				// `{ locale, label, flag, url, current }` per language; empty with one language.
+				'languages' => GuestLanguage::switcher( GuestBookingView::pageUrl( $booking ), $language ),
+			)
+		);
 		exit;
 	}
 

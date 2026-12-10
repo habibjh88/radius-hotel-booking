@@ -5,7 +5,8 @@
  *
  * Override from a theme at `radius-hotel-booking/booking/confirmation.php`.
  *
- * @var array $view `GuestBookingView::data()`.
+ * @var array $view      `GuestBookingView::data()`.
+ * @var array $languages The language links `{ locale, label, flag, url, current }`; empty with one language.
  *
  * @package RadiusTheme\RadiusHotelBooking
  */
@@ -17,7 +18,8 @@ defined( 'ABSPATH' ) || exit;
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- the template's documented variables, local to rtbp_get_template().
 // The template's arguments, from rtbp_get_template() (no extract()).
-$view = (array) ( $args['view'] ?? array() );
+$view           = (array) ( $args['view'] ?? array() );
+$rtbp_languages = (array) ( $args['languages'] ?? array() );
 
 $rtbp_fmt   = static fn( $iso, $type = 'datetime' ) => $iso ? Dates::format( Dates::from_iso( (string) $iso ), $type ) : '';
 $rtbp_state = array(
@@ -53,6 +55,19 @@ $rtbp_due   = (float) $view['balance_due'];
 		<?php endif; ?>
 		<h1><?php echo esc_html( $view['hotel']['name'] ); ?></h1>
 	</div>
+
+	<?php if ( $rtbp_languages ) : ?>
+		<nav class="languages" aria-label="<?php esc_attr_e( 'Language', 'radius-hotel-booking' ); ?>">
+			<?php foreach ( $rtbp_languages as $rtbp_language ) : ?>
+				<a href="<?php echo esc_url( $rtbp_language['url'] ); ?>" hreflang="<?php echo esc_attr( str_replace( '_', '-', $rtbp_language['locale'] ) ); ?>" lang="<?php echo esc_attr( str_replace( '_', '-', $rtbp_language['locale'] ) ); ?>"<?php echo $rtbp_language['current'] ? ' aria-current="true"' : ''; ?>>
+					<?php if ( '' !== $rtbp_language['flag'] ) : ?>
+						<span aria-hidden="true"><?php echo esc_html( $rtbp_language['flag'] ); ?></span>
+					<?php endif; ?>
+					<?php echo esc_html( $rtbp_language['label'] ); ?>
+				</a>
+			<?php endforeach; ?>
+		</nav>
+	<?php endif; ?>
 
 	<div class="card">
 		<div class="muted"><?php esc_html_e( 'Booking', 'radius-hotel-booking' ); ?></div>

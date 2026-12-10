@@ -24,7 +24,7 @@ get_header();
 ?>
 <main id="primary" class="site-main">
 	<?php // Utilities only reach elements inside .rtbp-root (Tailwind `important`), so the container is an inner div. ?>
-	<div class="rtbp-root rtbp-room-type">
+	<div class="rtbp-root rtbp-room-type"<?php echo \RadiusTheme\RadiusHotelBooking\Support\GuestLanguage::rootAttributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed attribute. ?>>
 	<div class="mx-auto w-full space-y-8 px-4 py-8 text-foreground" style="max-width: <?php echo (int) $rtbp_width; ?>px">
 		<header class="space-y-2">
 			<h1 class="text-3xl font-bold text-heading"><?php echo esc_html( $rtbp_type['name'] ); ?></h1>

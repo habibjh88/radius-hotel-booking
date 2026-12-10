@@ -33,6 +33,7 @@ defined( 'ABSPATH' ) || exit;
  * @property int         $children
  * @property string|null $special_requests
  * @property string|null $public_token
+ * @property string      $locale
  * @property int|null    $created_by
  * @property string|null $created_at_gmt
  */
@@ -99,6 +100,7 @@ class Booking extends BaseModel {
 		'children',
 		'special_requests',
 		'public_token',
+		'locale',
 		'created_by',
 		'approved_by',
 		'approved_at',

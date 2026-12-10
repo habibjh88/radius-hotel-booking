@@ -10,6 +10,7 @@ namespace RadiusTheme\RadiusHotelBooking\Settings;
 defined( 'ABSPATH' ) || exit;
 
 use RadiusTheme\RadiusHotelBooking\Support\Icons;
+use RadiusTheme\RadiusHotelBooking\Support\StoredText;
 
 /**
  * The payment methods the hotel accepts, with the instructions guests see
@@ -293,9 +294,11 @@ class PaymentSettings {
 	 * @return string
 	 */
 	public static function display_text( string $text ): string {
-		static $known = null;
-		if ( null === $known ) {
-			$known = apply_filters(
+		// Per language: a guest's page or e-mail may switch it (GuestLanguage).
+		static $cache = array();
+		$locale = determine_locale();
+		if ( ! isset( $cache[ $locale ] ) ) {
+			$known            = apply_filters(
 				'rtbp_payment_default_texts',
 				array(
 					'Cash at the desk' => __( 'Cash at the desk', 'radius-hotel-booking' ),
@@ -306,9 +309,39 @@ class PaymentSettings {
 					'Reference'        => __( 'Reference', 'radius-hotel-booking' ),
 				)
 			);
-			$known = is_array( $known ) ? $known : array();
+			$cache[ $locale ] = is_array( $known ) ? $known : array();
 		}
+		$known = $cache[ $locale ];
 		return isset( $known[ $text ] ) && is_string( $known[ $text ] ) ? $known[ $text ] : $text;
+	}
+
+	/**
+	 * A method's saved payment instructions in the reader's language when they
+	 * are still a default written in code (saved as English text): the
+	 * original is looked up in each text domain listed on
+	 * `rtbp_payment_text_domains` (this plugin's; an add-on adds its own for
+	 * the defaults it ships). Instructions the hotel typed are kept as typed.
+	 *
+	 * @param string $text Saved instructions.
+	 * @return string
+	 */
+	public static function display_instructions( string $text ): string {
+		if ( '' === trim( $text ) ) {
+			return $text;
+		}
+		/**
+		 * Filters the text domains whose catalogues may hold a saved payment
+		 * instruction's original.
+		 *
+		 * @param string[] $domains Text domains.
+		 */
+		foreach ( (array) apply_filters( 'rtbp_payment_text_domains', array( 'radius-hotel-booking' ) ) as $domain ) {
+			$translated = StoredText::translate( $text, (string) $domain );
+			if ( $translated !== $text ) {
+				return $translated;
+			}
+		}
+		return $text;
 	}
 
 	/**

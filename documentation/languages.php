@@ -74,11 +74,19 @@ require __DIR__ . '/inc/header.php';
 			<div class="callout">Prefer Loco Translate? Your hotel content also appears there as a second translation set of the plugin, named <code>radius-hotel-booking-content</code>. Translations saved on the Translations screen take priority over Loco's.</div>
 
 			<h3>Which language do guests see?</h3>
-			<p>Guests see the language WordPress serves the page in: your site language, or the visitor's language when a multilingual plugin sets it for the page.</p>
+			<p>Guests see the language WordPress serves the page in: your site language, or the visitor's language when a multilingual plugin sets it for the page. When a page translator such as GTranslate picks the language in the browser, the plugin follows that choice too (see below).</p>
 
 			<h2 id="page-translators">Page translators (GTranslate, Google Translate)</h2>
 			<p>Tools that translate the page in the visitor's browser, such as GTranslate, the Google Translate widget or the browser's own Translate button, work with the booking form and the dashboard. They rewrite the text on screen; the plugin is built to keep working while they do, so prices, availability and the hold countdown keep updating.</p>
-			<p>These tools translate by machine and only what is on screen. E-mails, invoices and PDF documents are not translated by them. For those, translate the plugin with Loco Translate and your content on the Translations screen.</p>
+			<p>When a visitor picks a language with GTranslate (or the Google Translate widget) and the plugin is translated into that language, the plugin shows its own parts in it with your real translations, not the machine ones:</p>
+			<ul>
+				<li>the search bar, the booking form, the room and stay cards and the room pages;</li>
+				<li>the guest's booking page (the link in their e-mails), with a language switch at the top, and their invoice and receipts;</li>
+				<li>the e-mails about a booking made on the website: they are written in the language the guest booked in, whoever sends them later.</li>
+			</ul>
+			<p>The languages offered are those of the dashboard's <strong>Language</strong> menu. Switching language on the page reloads it in the new language. Bookings made at the front desk use your site language.</p>
+			<div class="callout">Using a page cache (Hummingbird, WP Rocket…)? Pages shown in a visitor's chosen language are never cached. For a cached page to never be served in the wrong language, add the cookie <code>googtrans</code> to your cache's cookie exclusions.</div>
+			<p>Without a translation of the plugin for that language, these tools translate by machine and only what is on screen; e-mails, invoices and PDF documents then stay in your site language. Translate the plugin with Loco Translate and your content on the Translations screen.</p>
 
 			<h2 id="related">Related</h2>
 			<ul>

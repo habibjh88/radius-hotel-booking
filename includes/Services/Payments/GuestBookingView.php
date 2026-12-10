@@ -17,6 +17,7 @@ use RadiusTheme\RadiusHotelBooking\Repositories\PaymentRepository;
 use RadiusTheme\RadiusHotelBooking\Services\Booking\BookingTotals;
 use RadiusTheme\RadiusHotelBooking\Settings\PaymentSettings;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
+use RadiusTheme\RadiusHotelBooking\Support\GuestLanguage;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
 use RadiusTheme\RadiusHotelBooking\Support\ContentText;
 
@@ -67,7 +68,16 @@ class GuestBookingView {
 	 * @return string
 	 */
 	public static function pageUrl( Booking $booking ): string {
-		return add_query_arg( self::QUERY_VAR, (string) $booking->public_token, home_url( '/' ) );
+		return add_query_arg(
+			array_filter(
+				array(
+					self::QUERY_VAR            => (string) $booking->public_token,
+					// Made in a guest's language (an e-mail, the page itself): opens in it.
+					GuestLanguage::QUERY_ARG => GuestLanguage::active(),
+				)
+			),
+			home_url( '/' )
+		);
 	}
 
 	/**
@@ -88,6 +98,8 @@ class GuestBookingView {
 					'doc'    => $type,
 					'id'     => $id ? $id : null,
 					'format' => $format,
+					// Linked from a page or e-mail in a guest's language: opens in it.
+					GuestLanguage::QUERY_ARG => GuestLanguage::active(),
 				)
 			),
 			admin_url( 'admin-post.php' )
@@ -113,7 +125,7 @@ class GuestBookingView {
 				'key'          => (string) $method['key'],
 				'label'        => PaymentSettings::display_text( (string) $method['label'] ),
 				'icon'         => PaymentSettings::icon( $method ),
-				'instructions' => strtr( (string) $method['instructions'], $tags ),
+				'instructions' => strtr( PaymentSettings::display_instructions( (string) $method['instructions'] ), $tags ),
 				'account'      => (string) $method['account'],
 			),
 			PaymentSettings::guest_methods()

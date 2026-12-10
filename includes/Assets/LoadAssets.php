@@ -30,6 +30,7 @@ use RadiusTheme\RadiusHotelBooking\Frontend\DashboardPage;
 use RadiusTheme\RadiusHotelBooking\Helpers\SettingsHelper;
 use RadiusTheme\RadiusHotelBooking\Helpers\ThemeHelper;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
+use RadiusTheme\RadiusHotelBooking\Support\GuestLanguage;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
 
 /**
@@ -299,7 +300,8 @@ class LoadAssets {
 		// The room type page's lightbox: its own small entry (the viewer loads on first click).
 		$this->register_entry( 'gallery', self::GALLERY_HANDLE, array( 'wp-element', 'wp-i18n' ) );
 
-		$this->localize( self::SITE_HANDLE, 'radius_hotel_booking_site_param', $this->site_params() );
+		// In the language the visitor picked on the website (GuestLanguage).
+		$this->localize( self::SITE_HANDLE, 'radius_hotel_booking_site_param', GuestLanguage::run( GuestLanguage::chosen(), fn() => $this->site_params() ) );
 	}
 
 	/**
@@ -331,6 +333,10 @@ class LoadAssets {
 		}
 
 		wp_enqueue_script( self::SITE_HANDLE );
+		// Its screens are in the visitor's language: never page-cached then,
+		// and a change of language on the page loads it again.
+		GuestLanguage::keepOutOfPageCache();
+		GuestLanguage::enqueueWatcher();
 		// The results' thumbnails open the room type's photos (the viewer loads on first click).
 		if ( wp_script_is( self::GALLERY_HANDLE, 'registered' ) ) {
 			wp_enqueue_script( self::GALLERY_HANDLE );
@@ -582,6 +588,8 @@ class LoadAssets {
 				'account'     => \RadiusTheme\RadiusHotelBooking\Frontend\GuestAccount::siteParams(),
 				// Settings → General's hotel name and logo (the sign-in popup shows the logo).
 				'brand'       => $this->brand_params(),
+				// The language the screens are in, sent back as `X-RTBP-Lang` (GuestLanguage).
+				'language'    => GuestLanguage::siteParams(),
 			)
 		);
 	}
@@ -635,6 +643,11 @@ class LoadAssets {
 		// get_locale() as a fallback so a site-language change works without
 		// needing to also change the user profile.
 		$locales = array_unique( array_filter( array( determine_locale(), get_locale() ) ) );
+		// The public app is in the language the visitor picked on the website.
+		$chosen = in_array( $handle, array( self::SITE_HANDLE, self::GALLERY_HANDLE ), true ) ? GuestLanguage::chosen() : '';
+		if ( '' !== $chosen ) {
+			$locales = array( $chosen );
+		}
 		$cache_key = $domain . '|' . implode( '|', $locales );
 		if ( isset( $cache[ $cache_key ] ) ) {
 			return $cache[ $cache_key ];

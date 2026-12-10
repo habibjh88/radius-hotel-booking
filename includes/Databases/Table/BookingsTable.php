@@ -62,6 +62,8 @@ class BookingsTable extends Migration {
 				$table->unsignedInteger( 'children' )->default( 0 );
 				$table->text( 'special_requests' )->nullable();
 				$table->string( 'public_token', 64 )->nullable();
+				// The language a web booking was made in (GuestLanguage): its e-mails and documents use it. '' = the site's.
+				$table->string( 'locale', 20 )->default( '' );
 				$table->unsignedBigInteger( 'created_by' )->nullable();
 				$table->unsignedBigInteger( 'approved_by' )->nullable();
 				$table->dateTime( 'approved_at' )->nullable();

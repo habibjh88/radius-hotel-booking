@@ -8,6 +8,7 @@
 namespace RadiusTheme\RadiusHotelBooking\Frontend;
 
 use RadiusTheme\RadiusHotelBooking\Support\ContentText;
+use RadiusTheme\RadiusHotelBooking\Support\GuestLanguage;
 use RadiusTheme\RadiusHotelBooking\Assets\LoadAssets;
 use RadiusTheme\RadiusHotelBooking\Repositories\AvailabilityRepository;
 use RadiusTheme\RadiusHotelBooking\Support\Icons;
@@ -186,6 +187,8 @@ class RoomTypePage {
 		if ( '' === $slug ) {
 			return;
 		}
+		// The page is the plugin's own: in the language the visitor picked on the website.
+		GuestLanguage::useLocale( GuestLanguage::chosen() );
 		self::$current = self::find( sanitize_title( $slug ) );
 		if ( ! self::$current ) {
 			global $wp_query;
@@ -197,6 +200,8 @@ class RoomTypePage {
 		status_header( 200 );
 		// The plugin's scoped styles (the page has no app to mount).
 		wp_enqueue_style( LoadAssets::SITE_HANDLE );
+		// A change of language on the page loads it again (GuestLanguage).
+		GuestLanguage::enqueueWatcher();
 		// The photo lightbox, once the scripts are registered.
 		if ( ! empty( self::$current['images'] ) ) {
 			add_action(

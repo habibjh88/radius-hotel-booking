@@ -34,6 +34,20 @@ const params =
 	{};
 
 /*
+ * The public app's screens are in the language the visitor picked on the
+ * website (GuestLanguage): its REST calls ask for answers in it too. The
+ * staff app has its own params and sends nothing.
+ */
+const languageHeader =
+	( typeof window !== 'undefined' &&
+		! window.radius_hotel_booking_param &&
+		window.radius_hotel_booking_site_param?.language?.locale && {
+			'X-RTBP-Lang':
+				window.radius_hotel_booking_site_param.language.locale,
+		} ) ||
+	{};
+
+/*
  * `apiFetch` is WordPress's shared global instance (externalised to
  * `wp.apiFetch`). Registering middleware on it with `apiFetch.use()` would
  * leak into every other plugin's requests, and another plugin's root-URL
@@ -122,6 +136,10 @@ export async function request( path, options = {} ) {
  * @return {Promise<{data: *, meta: Object, message: string}>} Unwrapped response.
  */
 async function send( path, options ) {
+	options = {
+		...options,
+		headers: { ...languageHeader, ...( options.headers || {} ) },
+	};
 	try {
 		const url = toUrl( path );
 		// The website's endpoints (`public/…`: the booking form, holds, the

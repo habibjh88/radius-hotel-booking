@@ -34,7 +34,7 @@ $rtbp_grid = 'list' === $layout
 	)[ $columns ];
 $rtbp_list = 'list' === $layout;
 ?>
-<div class="rtbp-root rtbp-rooms text-foreground">
+<div class="rtbp-root rtbp-rooms text-foreground"<?php echo \RadiusTheme\RadiusHotelBooking\Support\GuestLanguage::rootAttributes(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a fixed attribute. ?>>
 	<?php if ( ! $types ) : ?>
 		<p class="rounded-xl border border-dashed border-border bg-muted/40 p-6 text-center text-sm text-muted-foreground">
 			<?php esc_html_e( 'No rooms to show yet.', 'radius-hotel-booking' ); ?>

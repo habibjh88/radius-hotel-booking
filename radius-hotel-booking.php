@@ -65,7 +65,7 @@ final class Radius_Hotel_Booking {
 	 *
 	 * @var string
 	 */
-	const DBVERSION = '1.0.24';
+	const DBVERSION = '1.0.25';
 
 	/**
 	 * Plugin slug — the admin page slug and the asset handle prefix.
@@ -382,6 +382,8 @@ final class Radius_Hotel_Booking {
 		RadiusTheme\RadiusHotelBooking\Services\Guests\GuestStays::init();
 		// Each staff member's dashboard language, picked in the account menu (R1-T6).
 		RadiusTheme\RadiusHotelBooking\Services\Account\UserLanguage::init();
+		// Guests read the plugin in the language they picked on the website (GTranslate …).
+		RadiusTheme\RadiusHotelBooking\Support\GuestLanguage::init();
 		// Day and month names in dates when WordPress core has none for that language.
 		RadiusTheme\RadiusHotelBooking\Support\LocaleNames::init();
 		// Reports: drop cached figures when bookings or payments change (M10).
