@@ -1,8 +1,9 @@
 /**
  * How `BookingFlow mode="guest"` looks on the website (M04, 4.3–4.10): a
  * stepper — Rates (with the dates) → Room (only when guests pick their room)
- * → Your details → Review — with a sticky summary and button at the bottom of
- * a phone screen, 44 px tap targets, and one step on screen at a time.
+ * → Your details → Review — with the summary and button after the step's body
+ * (in the flow, not fixed to the bottom of a phone screen), 44 px tap targets,
+ * and one step on screen at a time.
  *
  * Presentation only: the search, holds, rooms and the booking itself stay in
  * `BookingFlow` (one flow for the desk and the website; this is its guest
@@ -689,7 +690,8 @@ export default function GuestBookingSteps( props ) {
 		);
 	}
 
-	// The sticky bar: what is booked so far and the next step's button.
+	// The summary bar: what is booked so far and the next step's button. It sits
+	// after the step's body at every width — never fixed over the screen.
 	const action =
 		'details' === step
 			? {
@@ -711,7 +713,7 @@ export default function GuestBookingSteps( props ) {
 			: null;
 
 	return (
-		<div ref={ rootRef } className="space-y-5 pb-28 md:pb-0">
+		<div ref={ rootRef } className="space-y-5">
 			{ guard.asking ? (
 				<LeavePrompt onStay={ guard.stay } onLeave={ guard.leave } />
 			) : null }
@@ -729,7 +731,7 @@ export default function GuestBookingSteps( props ) {
 			) : null }
 			{ body }
 			{ ( action || count ) && 'room' !== step ? (
-				<div className="fixed inset-x-0 bottom-0 z-[100000] border-t border-border bg-card/95 p-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] backdrop-blur md:static md:rounded-xl md:border md:shadow-none">
+				<div className="rounded-xl border border-border bg-card p-3">
 					<div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
 						<div className="min-w-0 text-sm">
 							{ count ? (

@@ -201,20 +201,21 @@ async function publicFetch( url, options ) {
 		if ( 'AbortError' === error?.name ) {
 			throw error;
 		}
-		throw new Error(
+		const offline = new Error(
 			__( 'You are probably offline.', 'radius-hotel-booking' )
 		);
+		// The request may still have reached the server (a POST can have been saved).
+		offline.code = 'offline';
+		offline.status = 0;
+		throw offline;
 	}
 	let body = null;
 	try {
 		body = 204 === response.status ? null : await response.json();
 	} catch ( error ) {
-		throw new Error(
-			__(
-				'The response is not a valid JSON response.',
-				'radius-hotel-booking'
-			)
-		);
+		// Not the plugin's answer: a host or CDN page (timeout, firewall,
+		// PHP error). Keep the status so a form can say what may have happened.
+		throw invalidResponse( response.status );
 	}
 	if ( ! response.ok ) {
 		throw body && typeof body === 'object'
@@ -222,6 +223,44 @@ async function publicFetch( url, options ) {
 			: new Error( __( 'Request failed.', 'radius-hotel-booking' ) );
 	}
 	return body;
+}
+
+/**
+ * The error for a reply that is not JSON, by HTTP status.
+ *
+ * @param {number} status HTTP status.
+ * @return {Error} Error with `code` 'invalid_response' and `status`.
+ */
+function invalidResponse( status ) {
+	let message;
+	if ( 403 === status || 429 === status ) {
+		message = __(
+			"The website's security check stopped this request. Please wait a moment and try again.",
+			'radius-hotel-booking'
+		);
+	} else if ( status >= 500 ) {
+		message = sprintf(
+			/* translators: %d: HTTP status code, e.g. 504. */
+			__(
+				'The server took too long or failed to answer (error %d). Please try again.',
+				'radius-hotel-booking'
+			),
+			status
+		);
+	} else {
+		message = sprintf(
+			/* translators: %d: HTTP status code, e.g. 200. */
+			__(
+				'The server sent an unexpected answer (status %d). Please try again.',
+				'radius-hotel-booking'
+			),
+			status
+		);
+	}
+	const error = new Error( message );
+	error.code = 'invalid_response';
+	error.status = status;
+	return error;
 }
 
 export const get = ( path, query ) =>

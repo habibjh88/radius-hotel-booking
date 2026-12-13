@@ -822,6 +822,22 @@ export default function BookingFlow( {
 				} );
 				setGuestErrors( mapped );
 				toast.error( err.message );
+			} else if (
+				'offline' === err?.code ||
+				( 'invalid_response' === err?.code &&
+					403 !== err.status &&
+					429 !== err.status )
+			) {
+				// No answer from the plugin (a timeout, a lost connection): the
+				// booking may have been saved. A second try cannot book twice
+				// (the first one used the holds), but the guest should look first.
+				toast.error(
+					__(
+						'We could not confirm your booking. It may still have been received: please check your e-mail before you try again.',
+						'radius-hotel-booking'
+					),
+					{ duration: 20000 }
+				);
 			} else {
 				toastError( err );
 			}

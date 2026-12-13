@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 } // Exit if accessed directly
 
+use RadiusTheme\RadiusHotelBooking\Emails\DeferredEmails;
 use RadiusTheme\RadiusHotelBooking\Emails\EmailSender;
 use RadiusTheme\RadiusHotelBooking\Emails\MergeTags;
 use RadiusTheme\RadiusHotelBooking\Emails\TemplateRenderer;
@@ -132,8 +133,28 @@ abstract class BaseEmail {
 	protected function register_hooks(): void {
 		$trigger = $this->get_trigger_action();
 		if ( $trigger ) {
-			add_action( $trigger, array( $this, 'trigger' ), 10, 10 );
+			add_action( $trigger, array( $this, 'on_trigger' ), 10, 10 );
 		}
+	}
+
+	/**
+	 * The trigger action fired: send now, or after the REST reply
+	 * (DeferredEmails), so a slow mail server never delays the visitor.
+	 * A direct `trigger()` call (a staff "send again") still sends at once
+	 * and returns the result.
+	 *
+	 * @param mixed ...$args The action's arguments.
+	 * @return void
+	 */
+	public function on_trigger( ...$args ): void {
+		if ( ! $this->is_enabled() ) {
+			return;
+		}
+		if ( DeferredEmails::enabled( $this ) ) {
+			DeferredEmails::add( fn() => $this->trigger( ...$args ) );
+			return;
+		}
+		$this->trigger( ...$args );
 	}
 
 	/**

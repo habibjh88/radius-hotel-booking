@@ -327,6 +327,7 @@ Yes. Each site has its own rooms, bookings and settings. Network activation sets
 == Changelog ==
 
 = 1.0.1 =
+* The booking summary and Confirm button now sit in the page on phones, not fixed to the screen.
 * Clarified the readme’s description of guest emails and SMTP services.
 * Enqueued booking confirmation scripts and styles through WordPress.
 * Added nonce and capability checks to protected requests.
