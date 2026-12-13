@@ -326,10 +326,16 @@ Yes. Each site has its own rooms, bookings and settings. Network activation sets
 
 == Changelog ==
 
-= 1.0.0 =
-Initial release.
+= 1.0.1 =
+* Clarified the readme’s description of guest emails and SMTP services.
+* Enqueued booking confirmation scripts and styles through WordPress.
+* Added nonce and capability checks to protected requests.
+* Removed bundled translation files and the unnecessary translation loading call.
+* Saved generated translation templates in the plugin’s uploads directory.
+* Secured express booking to prevent unverified access to guest details and booking tokens.
+* Updated translation calls to use literal strings and the correct text domain.
+* Used the site’s configured charset and collation when creating database tables.
+* Verified clean plugin activation with debugging enabled.
 
-== Upgrade Notice ==
-
 = 1.0.0 =
-First release of Radius Hotel Booking.
+* First release of Radius Hotel Booking.

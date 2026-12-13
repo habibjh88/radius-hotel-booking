@@ -15,6 +15,14 @@ cd ..
 
 SLUG="radius-hotel-booking"
 
+# Version from the plugin header, so the zip is named e.g. radius-hotel-booking.1.0.1.zip.
+VERSION="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p' "$SLUG.php" | head -n 1)"
+if [ -z "$VERSION" ]; then
+	echo "Could not read the Version: header from $SLUG.php" >&2
+	exit 1
+fi
+ZIP="$SLUG.$VERSION.zip"
+
 BLUE_BOLD='\033[1;34m'
 GREEN_BOLD='\033[1;32m'
 COLOR_RESET='\033[0m'
@@ -27,7 +35,7 @@ DIST="dist"
 
 # Remove the last zip first: if a check below fails, no stale zip is left that
 # looks like a fresh build and gets uploaded by mistake.
-rm -rf "$DIST/$SLUG" "$DIST/$SLUG.zip"
+rm -rf "$DIST/$SLUG" "$DIST/$SLUG.zip" "$DIST/$ZIP"
 
 status "Checking for WooCommerce dependencies…"
 bash ./bin/check-woocommerce-free.sh
@@ -81,8 +89,9 @@ find "$STAGE" -name '.*' -not -name '.' -exec rm -rf {} + 2>/dev/null || true
 # client's French ships in the TATA add-on (languages/radius-hotel-booking/).
 find "$STAGE/languages" -type f ! -name '*.pot' ! -name 'index.php' -delete 2>/dev/null || true
 
-# Zip from inside dist/ so the archive root is "$SLUG/", as WordPress expects.
-( cd "$DIST" && zip -rq "$SLUG.zip" "$SLUG/" )
+# Zip from inside dist/ so the archive root is "$SLUG/", as WordPress expects
+# (the version is only in the zip's file name, never in the folder inside it).
+( cd "$DIST" && zip -rq "$ZIP" "$SLUG/" )
 rm -rf "$STAGE"
 
-success "Built $DIST/$SLUG.zip"
+success "Built $DIST/$ZIP"
