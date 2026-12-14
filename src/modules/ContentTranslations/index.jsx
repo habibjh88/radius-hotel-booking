@@ -1,6 +1,7 @@
 /**
  * Translations (System): the hotel's own text — room type names and
- * descriptions, rate plan names and tags, amenities and their sections, floors — with
+ * descriptions, rate plan names and tags, amenities and their sections, floors,
+ * and text add-ons list (`rtbp.content.kinds`) — with
  * the language each text is typed in (the site language unless marked) and a
  * translation into each other dashboard language. In its own language's tab a
  * text shows filled in as the original. Guests see the translation for their
@@ -10,6 +11,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { __, sprintf } from '@wordpress/i18n';
+import { applyFilters } from '@wordpress/hooks';
 import { Copy, Languages, Search } from 'lucide-react';
 
 import EmptyState from '@/components/common/EmptyState';
@@ -88,6 +90,20 @@ const kinds = () => [
 ];
 
 /**
+ * The built-in kinds plus those an add-on lists on `rtbp.content.kinds`
+ * (each `{ context, title, long?, help? }`, its text sent by the PHP filter
+ * `rtbp_content_strings`).
+ *
+ * @return {Array} Kinds.
+ */
+const allKinds = () => {
+	const list = applyFilters( 'rtbp.content.kinds', kinds() );
+	return Array.isArray( list )
+		? list.filter( ( k ) => k && 'string' === typeof k.context )
+		: kinds();
+};
+
+/**
  * The language to start on: the first one offered.
  *
  * @param {Array} languages Languages.
@@ -107,7 +123,14 @@ export default function ContentTranslations() {
 	const query = useContentTranslations();
 	const save = useSaveContentTranslations();
 	const languages = query.data?.languages || [];
-	const items = query.data?.items || [];
+	// Only text of a kind listed here (an add-on's kinds come with its screen).
+	const kindList = useMemo( () => allKinds(), [] );
+	const items = useMemo( () => {
+		const contexts = kindList.map( ( k ) => k.context );
+		return ( query.data?.items || [] ).filter( ( item ) =>
+			contexts.includes( item.context )
+		);
+	}, [ query.data, kindList ] );
 
 	const [ locale, setLocale ] = useState( '' );
 	const [ show, setShow ] = useState( 'all' );
@@ -336,7 +359,7 @@ export default function ContentTranslations() {
 				/>
 			) : null }
 
-			{ kinds().map( ( kind ) => {
+			{ kindList.map( ( kind ) => {
 				const rows = visible.filter(
 					( item ) => item.context === kind.context
 				);

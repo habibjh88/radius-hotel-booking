@@ -132,6 +132,7 @@ require __DIR__ . '/inc/header.php';
 						<tr><td><code>rtbp_capabilities</code></td><td><code>$caps</code></td><td>Register extra <code>rtbp_*</code> capabilities. Administrators hold every <code>rtbp_*</code> capability implicitly.</td></tr>
 						<tr><td><code>rtbp_activity</code> (action)</td><td><code>$event</code>: <code>action</code>, <code>kind</code>, <code>time</code>, <code>actor</code>, <code>ip</code>, <code>subject</code>, <code>description</code>, <code>changes</code>, <code>meta</code></td><td>Fired for every recorded staff action. The free plugin stores nothing; Pro's activity log stores it. Emit your own with <code>rtbp_activity( $action, $subject, $context )</code>.</td></tr>
 						<tr><td><code>rtbp_activity_actions</code></td><td><code>$actions</code></td><td>Describe your own activity actions so the log can label and filter them.</td></tr>
+						<tr><td><code>rtbp_content_strings</code></td><td><code>$pairs</code>: <code>[ context, text ]</code> pairs</td><td>Offer your own hotel-typed text on <span class="path">System → Translations</span>. Show it with <code>Support\ContentText::text( $text, $context )</code>, and list the context on <code>rtbp.content.kinds</code>.</td></tr>
 					</tbody>
 				</table>
 			</div>
@@ -182,6 +183,7 @@ require __DIR__ . '/inc/header.php';
 						<tr><td><code>rtbp.topbar.actions</code></td><td><code>[]</code>, <code>{ route }</code>; <code>{ key, Component }</code></td><td>Buttons in the top bar.</td></tr>
 						<tr><td><code>rtbp.user.menu</code>, <code>rtbp.user.menu.panels</code></td><td><code>[]</code>, <code>{ user }</code></td><td>Items and panels of the user menu.</td></tr>
 						<tr><td><code>rtbp.payment.fields</code></td><td><code>null</code>, context</td><td>Extra fields when a payment is recorded.</td></tr>
+						<tr><td><code>rtbp.content.kinds</code></td><td>The kind list; a kind is <code>{ context, title, long, help }</code></td><td>Groups on the Translations screen for text sent by <code>rtbp_content_strings</code>.</td></tr>
 						<tr><td><code>rtbp.access.levels</code></td><td>The level list</td><td>Access levels on the Permissions screen (Pro: passcode).</td></tr>
 						<tr><td><code>rtbp.api.error</code></td><td><code>undefined</code>, <code>error</code>, <code>{ path, options, retry }</code></td><td>Handle an API error, for example ask for a passcode and call <code>retry()</code>. Return a promise to take over.</td></tr>
 						<tr><td><code>rtbp.staff.tabs</code> <span class="badge pro">Pro</span></td><td><code>tabs</code>, <code>{ employee, can }</code>; a tab is <code>{ key, label, render }</code></td><td>Tabs of a staff file.</td></tr>

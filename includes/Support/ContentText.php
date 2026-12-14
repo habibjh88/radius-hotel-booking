@@ -508,6 +508,21 @@ final class ContentText {
 		foreach ( $items as $name ) {
 			$add( self::AMENITY, $name );
 		}
+
+		/**
+		 * Filters the extra hotel text an add-on offers for translation (Pro's
+		 * expense categories, for example). Each pair's context must not be one
+		 * of this class's own; the add-on shows the translation with text().
+		 * A pair left out here loses its translations at the next save.
+		 *
+		 * @param array[] $pairs [ context, text ] pairs.
+		 */
+		$extra = apply_filters( 'rtbp_content_strings', array() );
+		foreach ( is_array( $extra ) ? $extra : array() as $pair ) {
+			if ( is_array( $pair ) && is_string( $pair[0] ?? null ) && is_scalar( $pair[1] ?? null ) && '' !== trim( $pair[0] ) ) {
+				$add( mb_substr( $pair[0], 0, 100 ), mb_substr( (string) $pair[1], 0, self::MAX_LENGTH ) );
+			}
+		}
 		return array_values( $out );
 	}
 

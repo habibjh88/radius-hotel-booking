@@ -57,6 +57,7 @@ require __DIR__ . '/inc/header.php';
 				<li>Rate plan names, tags, policies, and check-in and check-out rules</li>
 				<li>Amenity sections and amenities</li>
 				<li>Floor names</li>
+				<li>Expense category names (Pro)</li>
 			</ul>
 			<ol class="steps">
 				<li>Open <span class="path">System → Translations</span>.</li>

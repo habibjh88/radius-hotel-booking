@@ -182,7 +182,7 @@ in each module doc.
 | `PdfRenderer` | M05 | M05, M15 |
 | `ExportWriter` | M10/M11 | M10, M11, M14, M15 |
 | `AvailabilityService` / `PriceResolver` | M08 / M07 | M02, M03, M04, M10 |
-| `Support\ContentText` (hotel-typed text in the reader's language: own text domain `radius-hotel-booking-content`, a template built from the data in `uploads/radius-hotel-booking/languages/` (translations still saved in `wp-content/languages/plugins/` by Loco), listed by Loco through `loco_bundle_configured`; applied where guests see the text, never in edit forms; translations saved on System → Translations (`content-translations`, key `room_types.translate`, option `rtbp_content_translations`) come before Loco's; each text is typed in the site language unless marked otherwise, option `rtbp_content_sources`, filter `rtbp_content_source_language`) | M04 / M06 | `AvailabilityResource::public()`, `RoomTypePage` (room page, `[rtbp_rooms]`) |
+| `Support\ContentText` (hotel-typed text in the reader's language: own text domain `radius-hotel-booking-content`, a template built from the data in `uploads/radius-hotel-booking/languages/` (translations still saved in `wp-content/languages/plugins/` by Loco), listed by Loco through `loco_bundle_configured`; applied where guests see the text, never in edit forms; translations saved on System → Translations (`content-translations`, key `room_types.translate`, option `rtbp_content_translations`) come before Loco's; each text is typed in the site language unless marked otherwise, option `rtbp_content_sources`, filter `rtbp_content_source_language`; add-ons add their own text with `rtbp_content_strings` and its screen group with the JS filter `rtbp.content.kinds`) | M04 / M06 | `AvailabilityResource::public()`, `RoomTypePage` (room page, `[rtbp_rooms]`) |
 
 ## 6. Hooks (public contract)
 
@@ -262,7 +262,7 @@ framework:
   Pro's `ActivityQuery::shape()` rebuilds it with `ActivityText::render()`.
 - **JS seams:** the `window.rtbp` runtime (`ui`, `lib`, `React`, `hooks`) and the filters
   `rtbp.admin.routes`, `rtbp.settings.sections`, `rtbp.booking.panels`, `rtbp.guest.panels`,
-  `rtbp.api.error`, `rtbp.dashboard.widgets`, `rtbp.reports.tabs`, `rtbp.topbar.actions`, `rtbp.user.menu.panels`
+  `rtbp.api.error`, `rtbp.dashboard.widgets`, `rtbp.reports.tabs`, `rtbp.topbar.actions`, `rtbp.content.kinds`, `rtbp.user.menu.panels`
   (`{ key, Component }` next to the bell).
 - **Adding a seam** is a free-plugin task. It lands in the free repo *before* the Pro task that
   uses it, and it is documented in ADR-015 in the same task.

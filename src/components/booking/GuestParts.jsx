@@ -382,10 +382,20 @@ export function RoomCountPrompt( {
 	// does not refocus the number while the guest types.
 	const cancelRef = useRef( onCancel );
 	cancelRef.current = onCancel;
+	// Phones and tablets: iOS draws its own selection (blue highlight and
+	// handles) whatever the CSS says, and focusing opens the keyboard over
+	// the Book button. There the number is not focused; − / + do the work,
+	// and a tap on the number empties it so typing replaces the 1.
+	const touch = useRef(
+		'undefined' !== typeof window &&
+			window.matchMedia?.( '(pointer: coarse)' ).matches
+	).current;
 	useEffect( () => {
-		inputRef.current?.focus();
-		// Selected so typing replaces the 1; the highlight is hidden on the input.
-		inputRef.current?.select();
+		if ( ! touch ) {
+			inputRef.current?.focus();
+			// Selected so typing replaces the 1; the highlight is hidden on the input.
+			inputRef.current?.select();
+		}
 		const onKey = ( event ) => {
 			if ( 'Escape' === event.key ) {
 				cancelRef.current();
@@ -464,7 +474,9 @@ export function RoomCountPrompt( {
 							'One room more',
 							'radius-hotel-booking'
 						) }
+						placeholder="1"
 						onChange={ ( event ) => setCount( event.target.value ) }
+						onFocus={ () => touch && setCount( '' ) }
 						onBlur={ () => setCount( fit( count ) ) }
 						className="h-12"
 						inputClassName="w-20 text-xl font-bold selection:bg-transparent selection:text-inherit"

@@ -23,6 +23,7 @@ import {
 	KeyRound,
 	Layers,
 	LayoutGrid,
+	Receipt,
 	ShieldHalf,
 	UserCog,
 	UsersRound,
@@ -201,6 +202,30 @@ export function proPages() {
 				),
 				__(
 					'Totals per payment method, and the difference at closing',
+					'radius-hotel-booking'
+				),
+			],
+		},
+		{
+			path: '/expenses',
+			group: 'frontDesk',
+			icon: Receipt,
+			label: __( 'Expenses', 'radius-hotel-booking' ),
+			description: __(
+				'Record what the hotel spends, with a photo of each receipt',
+				'radius-hotel-booking'
+			),
+			features: [
+				__(
+					'Take a photo of the receipt with a phone or computer camera',
+					'radius-hotel-booking'
+				),
+				__(
+					'Approvals, unpaid bills, monthly budgets per category',
+					'radius-hotel-booking'
+				),
+				__(
+					'Expense report and what the hotel kept after expenses',
 					'radius-hotel-booking'
 				),
 			],

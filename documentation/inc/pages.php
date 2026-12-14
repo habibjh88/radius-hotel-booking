@@ -34,6 +34,7 @@ return array(
 		'guests.php'        => array( 'Guests', '', 'guest record history merge privacy' ),
 		'payments.php'      => array( 'Payments & invoices', '', 'payment deadline invoice receipt pdf qr refund method' ),
 		'cash-register.php' => array( 'Cash register', 'pro', 'shift count cash close' ),
+		'expenses.php'      => array( 'Expenses', 'pro', 'expense receipt photo bill supplier budget approve spending profit' ),
 	),
 	'Your website'    => array(
 		'website-booking.php' => array( 'Online booking', '', 'shortcode block elementor guest booking form checkout' ),
