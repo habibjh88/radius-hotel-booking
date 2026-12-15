@@ -165,6 +165,8 @@ export default function AccountBar( {
 	const settings = useAccountSettings();
 	const [ express, setExpress ] = useState( false );
 	// Express booking found no guest with that number.
+	// false, 'unknown' (no code mode: a number nobody has) or 'skipped' (the
+	// guest got no code: nothing says whether the number is on file).
 	const [ newPhone, setNewPhone ] = useState( false );
 	if ( ! checked ) {
 		return null;
@@ -310,9 +312,9 @@ export default function AccountBar( {
 					setExpress( false );
 					onGuestForm( recognisedPatch( result, guestForm?.phone ) );
 				} }
-				onNew={ ( phone ) => {
+				onNew={ ( phone, skipped ) => {
 					setExpress( false );
-					setNewPhone( true );
+					setNewPhone( skipped ? 'skipped' : 'unknown' );
 					if ( phone ) {
 						onGuestForm( { phone } );
 					}
@@ -404,12 +406,19 @@ export default function AccountBar( {
 				aria-hidden="true"
 			/>
 			<span className="min-w-0 flex-1">
-				{ newPhone
+				{ 'skipped' === newPhone
+					? __(
+							'No problem. Choose your room, then enter your details at checkout.',
+							'radius-hotel-booking'
+					  )
+					: null }
+				{ 'unknown' === newPhone
 					? __(
 							'We do not know this number yet. Choose your room, then enter your details at checkout.',
 							'radius-hotel-booking'
 					  )
-					: intro }
+					: null }
+				{ newPhone ? null : intro }
 			</span>
 			<span className="flex shrink-0 flex-wrap items-center gap-3">
 				{ items.map( ( item, index ) => (

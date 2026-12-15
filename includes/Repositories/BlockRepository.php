@@ -37,30 +37,32 @@ class BlockRepository extends BaseRepository {
 	 */
 	public function page( array $filters, string $now_gmt, int $page, int $per ): array {
 		global $wpdb;
-		$where = array( '1=1' );
-		$args  = array();
-		$when  = $filters['when'] ?? 'upcoming';
-		if ( 'upcoming' === $when ) {
-			$where[] = 'b.end_at_gmt > %s';
-			$args[]  = $now_gmt;
-		} elseif ( 'past' === $when ) {
-			$where[] = 'b.end_at_gmt <= %s';
-			$args[]  = $now_gmt;
-		}
-		if ( ! empty( $filters['scope'] ) ) {
-			$where[] = 'b.scope = %s';
-			$args[]  = (string) $filters['scope'];
-		}
-		$where = implode( ' AND ', $where );
+		$when = $filters['when'] ?? 'upcoming';
+		// Bound flags pick the conditions: 1 upcoming, 2 past, 0 all; '' = every scope.
+		$kind  = 'upcoming' === $when ? 1 : ( 'past' === $when ? 2 : 0 );
+		$scope = (string) ( $filters['scope'] ?? '' );
+		$args  = array( $kind, $kind, $now_gmt, $kind, $now_gmt, $scope, $scope );
 		// Coming blocks soonest first; finished ones latest first.
-		$order = 'upcoming' === $when ? 'b.start_at_gmt ASC, b.id ASC' : 'b.start_at_gmt DESC, b.id DESC';
+		$upcoming = 1 === $kind ? 1 : 0;
 
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $where holds only fixed conditions with placeholders; $order and select() are fixed SQL. Live inventory: never cached.
-		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i b WHERE $where", array_merge( array( rtbp_table( 'blocks' ) ), $args ) ) );
+		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- select() returns fixed SQL with %i placeholders; every value is bound. Live inventory: never cached.
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM %i b
+				WHERE ( %d = 0 OR ( %d = 1 AND b.end_at_gmt > %s ) OR ( %d = 2 AND b.end_at_gmt <= %s ) )
+					AND ( %s = '' OR b.scope = %s )",
+				array_merge( array( rtbp_table( 'blocks' ) ), $args )
+			)
+		);
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				$this->select() . " WHERE $where ORDER BY $order LIMIT %d OFFSET %d",
-				array_merge( $this->tables(), $args, array( $per, ( max( 1, $page ) - 1 ) * $per ) )
+				$this->select() . "
+				WHERE ( %d = 0 OR ( %d = 1 AND b.end_at_gmt > %s ) OR ( %d = 2 AND b.end_at_gmt <= %s ) )
+					AND ( %s = '' OR b.scope = %s )
+				ORDER BY CASE WHEN %d = 1 THEN b.start_at_gmt END ASC, CASE WHEN %d = 1 THEN b.id END ASC,
+					b.start_at_gmt DESC, b.id DESC
+				LIMIT %d OFFSET %d",
+				array_merge( $this->tables(), $args, array( $upcoming, $upcoming, $per, ( max( 1, $page ) - 1 ) * $per ) )
 			),
 			ARRAY_A
 		);

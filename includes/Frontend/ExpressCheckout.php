@@ -28,11 +28,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * - Known means a guest record with that number, else a WordPress account
  *   (GuestAccount::findUserByPhone(): any stored form of the number).
- * - An unknown number and a known one that cannot be reached get the same
- *   answer (`new`: just the phone is filled in), so the reply says no more
- *   than "a code was sent".
+ * - Every valid number gets the same answer (`code_sent`, no hint of where
+ *   it went): a known number, a known one that cannot be reached and an
+ *   unknown one alike. The last two get a challenge no code opens, so a
+ *   wrong code, the lock and the send limit behave the same for all and
+ *   nobody can learn which numbers are on file.
  * - Codes are kept hashed for 10 minutes, tied to the visitor's session
- *   cookie, 5 tries; one number gets at most 3 codes per 15 minutes.
+ *   cookie, 5 tries; any number typed may ask for 3 codes per 15 minutes
+ *   (counted before the lookup), and one guest receives at most 3.
  * - The proof (a token, 1 hour, same session) goes with the booking; the
  *   server then takes every detail the record has from the record and
  *   ignores what the browser sent for it (the phone too), so a value
@@ -125,14 +128,14 @@ class ExpressCheckout {
 	 *
 	 * The number is looked up in E.164 first; when nobody has it, in any
 	 * form (Phone::sameNumber()), so a record kept before numbers carried a
-	 * country code (`01 92 26 43`) is still found, as the old site did. Only
-	 * the masked hint or a code follows either way.
+	 * country code (`01 92 26 43`) is still found, as the old site did. With
+	 * the code on, the answer is the same whether the number is known or not.
 	 *
 	 * @param string $phone     As typed.
 	 * @param string $session   The visitor's session key.
 	 * @param string $embed_key The booking embed's key (available()), or ''.
-	 * @return array `{ status: 'new', phone }`, `{ status: 'code_sent', challenge, channel, to, phone }`
-	 *               or, without verification, `{ status: 'recognised', token, hint: { name, email, document }, phone }`.
+	 * @return array `{ status: 'code_sent', challenge, phone }`, or without verification
+	 *               `{ status: 'recognised', token, hint: { name, email, document }, phone }` / `{ status: 'new', phone }`.
 	 * @throws DomainException 422 an invalid number, 429 too many codes, 403 off.
 	 */
 	public static function start( string $phone, string $session, string $embed_key = '' ): array {
@@ -150,65 +153,79 @@ class ExpressCheckout {
 			'status' => 'new',
 			'phone'  => $e164,
 		);
+		$verifies = self::verifies();
+
+		if ( $verifies ) {
+			// One limit for every number typed, counted before anyone is looked up:
+			// a known and an unknown number reach it after the same tries, so the
+			// 429 tells nothing about who is on file.
+			$sends_key = self::sendsKey( '' !== $e164 ? $e164 : 'n:' . preg_replace( '/\D+/', '', $phone ) );
+			$sends     = (int) get_transient( $sends_key );
+			if ( $sends >= self::MAX_SENDS ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
+				throw new DomainException( 'too_many_codes', __( 'Too many codes were asked for this number. Please wait a few minutes, or fill in your details.', 'radius-hotel-booking' ), 429 );
+			}
+			set_transient( $sends_key, $sends + 1, 15 * MINUTE_IN_SECONDS );
+		}
 
 		$target = '' !== $e164 ? self::target( $e164 ) : null;
 		if ( ! $target ) {
 			$ids    = ( new GuestRepository() )->idsByAnyPhoneForm( $phone );
 			$target = $ids ? self::target( $e164, $ids ) : null;
 		}
-		if ( ! $target ) {
-			return $new;
-		}
-		// The guest's own saved number (its E.164) is the one that is proved.
-		$e164 = $target['phone'];
-		if ( ! self::verifies() ) {
+
+		if ( ! $verifies ) {
+			if ( ! $target ) {
+				return $new;
+			}
 			// A record kept without a country code: the number as typed, which matched it.
-			return self::recognise( $target, $session, '' !== $e164 ? $e164 : sanitize_text_field( $phone ) );
+			return self::recognise( $target, $session, '' !== $target['phone'] ? $target['phone'] : sanitize_text_field( $phone ) );
 		}
 
-		$sends_key = self::sendsKey( '' !== $e164 ? $e164 : 'guest:' . $target['guest_id'] );
-		$sends     = (int) get_transient( $sends_key );
-		if ( $sends >= self::MAX_SENDS ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
-			throw new DomainException( 'too_many_codes', __( 'Too many codes were sent to this number. Please wait a few minutes, or fill in your details.', 'radius-hotel-booking' ), 429 );
-		}
-
-		$code      = (string) random_int( 100000, 999999 );
+		// Every valid number gets the same answer: "if we know it, a code is on
+		// its way". A number nobody has (or a guest who cannot be reached) gets a
+		// challenge that no code opens, so verify() answers it like a wrong code.
 		$challenge = bin2hex( random_bytes( 16 ) );
-		$sent      = self::send( $code, $target );
-		if ( ! $sent ) {
-			// Known but unreachable: answered like an unknown number.
-			return $new;
+		$state     = array(
+			'hash'     => '',
+			'session'  => $session,
+			'tries'    => 0,
+			'guest_id' => 0,
+			'user_id'  => 0,
+			'phone'    => $e164,
+		);
+		if ( $target ) {
+			// Each guest gets at most MAX_SENDS codes per window, however the number is spelt.
+			$guest_key = self::sendsKey( 'target:' . $target['guest_id'] . ':' . $target['user_id'] );
+			$guest_n   = (int) get_transient( $guest_key );
+			$code      = (string) random_int( 100000, 999999 );
+			$sent      = $guest_n < self::MAX_SENDS ? self::send( $code, $target ) : null;
+			if ( $sent ) {
+				set_transient( $guest_key, $guest_n + 1, 15 * MINUTE_IN_SECONDS );
+				$state = array(
+					'hash'     => self::hash( $code, $challenge ),
+					'session'  => $session,
+					'tries'    => 0,
+					'guest_id' => $target['guest_id'],
+					'user_id'  => $target['user_id'],
+					// The guest's own saved number (its E.164) is the one that is proved.
+					'phone'    => $target['phone'],
+				);
+				rtbp_activity(
+					'security.express_code_sent',
+					self::subject( $target ),
+					array(
+						/* translators: %s: how the code was sent (e-mail, SMS…). */
+						'description' => sprintf( __( 'Sent an express booking code by %s', 'radius-hotel-booking' ), $sent['channel'] ),
+					)
+				);
+			}
 		}
-
-		set_transient( $sends_key, $sends + 1, 15 * MINUTE_IN_SECONDS );
-		set_transient(
-			self::challengeKey( $challenge ),
-			array(
-				'hash'     => self::hash( $code, $challenge ),
-				'session'  => $session,
-				'tries'    => 0,
-				'guest_id' => $target['guest_id'],
-				'user_id'  => $target['user_id'],
-				'phone'    => $e164,
-			),
-			self::CODE_MINUTES * MINUTE_IN_SECONDS
-		);
-
-		rtbp_activity(
-			'security.express_code_sent',
-			self::subject( $target ),
-			array(
-				/* translators: %s: how the code was sent (e-mail, SMS…). */
-				'description' => sprintf( __( 'Sent an express booking code by %s', 'radius-hotel-booking' ), $sent['channel'] ),
-			)
-		);
+		set_transient( self::challengeKey( $challenge ), $state, self::CODE_MINUTES * MINUTE_IN_SECONDS );
 
 		return array(
 			'status'    => 'code_sent',
 			'challenge' => $challenge,
-			'channel'   => $sent['channel'],
-			'to'        => $sent['to'],
 			'phone'     => $e164,
 		);
 	}
@@ -233,11 +250,14 @@ class ExpressCheckout {
 		}
 
 		$code = preg_replace( '/\D+/', '', $code );
-		if ( ! hash_equals( (string) $state['hash'], self::hash( $code, $challenge ) ) ) {
+		// A challenge for a number nobody has (hash '') never opens: it fails like a wrong code.
+		if ( '' === (string) $state['hash'] || ! hash_equals( (string) $state['hash'], self::hash( $code, $challenge ) ) ) {
 			++$state['tries'];
 			if ( $state['tries'] >= self::MAX_TRIES ) {
 				delete_transient( $key );
-				rtbp_activity( 'security.express_locked', self::subject( $state ), array( 'description' => __( 'Express booking code locked after wrong tries', 'radius-hotel-booking' ) ) );
+				if ( (int) $state['guest_id'] || (int) $state['user_id'] ) {
+					rtbp_activity( 'security.express_locked', self::subject( $state ), array( 'description' => __( 'Express booking code locked after wrong tries', 'radius-hotel-booking' ) ) );
+				}
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- sent as JSON; React escapes it (phpcs.xml).
 				throw new DomainException( 'code_expired', __( 'Too many wrong codes. Ask for a new one.', 'radius-hotel-booking' ), 410 );
 			}

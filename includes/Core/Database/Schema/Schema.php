@@ -74,7 +74,8 @@ class Schema {
 		$newExists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $newName ) ); //phpcs:ignore
 
 		if ( ! empty( $oldExists ) && empty( $newExists ) ) {
-			$wpdb->query( "RENAME TABLE `{$oldName}` TO `{$newName}`" ); //phpcs:ignore
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- a migration.
+			$wpdb->query( $wpdb->prepare( 'RENAME TABLE %i TO %i', $oldName, $newName ) );
 		}
 	}
 
@@ -88,8 +89,8 @@ class Schema {
 	public static function drop( string $table ): void {
 		global $wpdb;
 		$tableName = $wpdb->prefix . $table;
-		$sql       = "DROP TABLE IF EXISTS `{$tableName}`";
-		$wpdb->query( $sql ); //phpcs:ignore
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- a migration.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $tableName ) );
 	}
 
 	/**
@@ -129,7 +130,8 @@ class Schema {
 	public static function hasColumn( string $table, string $column ): bool {
 		global $wpdb;
 		$tableName = $wpdb->prefix . $table;
-		$result    = $wpdb->get_var( $wpdb->prepare( "SHOW COLUMNS FROM `{$tableName}` LIKE %s", $column ) ); //phpcs:ignore
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema check, read fresh.
+		$result    = $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $tableName, $column ) );
 
 		return ! empty( $result );
 	}
@@ -186,8 +188,10 @@ class Schema {
 					}
 				}
 
-				$sql = "ALTER TABLE `{$tableName}` ADD " . $foreignKey->toSql();
-				$wpdb->query( $sql ); //phpcs:ignore
+				// The table goes in through %i; toSql() holds only identifiers it has checked
+				// against [A-Za-z0-9_] and ON UPDATE / ON DELETE actions from a fixed list.
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- see above; a migration.
+				$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD ', $tableName ) . $foreignKey->toSql() );
 			} catch ( Exception $e ) {
 				// Log error but don't stop execution
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- server-side record of a failed schema change.

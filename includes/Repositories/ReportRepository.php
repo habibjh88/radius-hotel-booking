@@ -52,52 +52,68 @@ class ReportRepository {
 		// GMT slots, turned into site-time days below (every UTC offset is a
 		// multiple of 15 minutes).
 		$slots = 'created' === $range->mode && 'method' !== $unit;
-		if ( 'method' === $unit ) {
-			$bucket = "''";
-		} elseif ( $slots ) {
-			$bucket = "TIMESTAMPDIFF( MINUTE, '1970-01-01 00:00:00', b.created_at_gmt ) DIV 15";
-		} else {
-			// Departure groups by the line's local end, arrival by its local start (R1-T12).
-			$local  = 'departure' === $range->mode ? 'br.end_at' : 'br.start_at';
-			$bucket = 'month' === $unit ? "DATE_FORMAT( {$local}, '%%Y-%%m' )" : "DATE_FORMAT( {$local}, '%%Y-%%m-%%d' )";
-		}
-		$column = $range->column();
-		$where  = "{$column} >= %s AND {$column} < %s";
+		// The bucket, picked by a bound number: 0 none (`method`), 1 the
+		// 15-minute GMT slot, 2 the line's local day or month; the date format
+		// and the end/start choice are bound too, so the SQL stays literal.
+		$bucket_kind = 'method' === $unit ? 0 : ( $slots ? 1 : 2 );
+		// Departure groups by the line's local end, arrival by its local start (R1-T12).
+		$use_end = 'departure' === $range->mode ? 1 : 0;
+		$format  = 'month' === $unit ? '%Y-%m' : '%Y-%m-%d';
+		// The period: 1 created, 2 arrival, 3 departure (ReportRange::modeFlag()).
+		$flag = $range->modeFlag();
 
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $bucket and $where are fixed SQL fragments chosen above (two %s in $where); $sql is prepared; the report caches its result.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- an aggregate; the report caches its result.
 		// `line_count`: a stay split by a room move counts once, on its first part (its arrival).
-		$sql = $wpdb->prepare(
-			"SELECT {$bucket} AS bucket,
-				COALESCE( pm.method, '' ) AS method,
-				CASE
-					WHEN br.status IN ( 'cancelled', 'declined' ) OR b.payment_status = 'refunded' THEN 'failed'
-					WHEN br.status = 'no_show' THEN 'no_show'
-					ELSE 'sold'
-				END AS outcome,
-				IF( b.payment_status = 'paid', 1, 0 ) AS paid,
-				SUM( CASE WHEN br.moved_from = 0 THEN 1 ELSE 0 END ) AS line_count,
-				COUNT( DISTINCT b.id ) AS booking_count,
-				SUM( br.total ) AS total
-			FROM %i br
-			JOIN %i b ON b.id = br.booking_id AND b.deleted_at IS NULL
-			LEFT JOIN (
-				SELECT p.booking_id,
-					SUBSTRING_INDEX( GROUP_CONCAT( p.method ORDER BY p.received_at_gmt DESC, p.id DESC SEPARATOR '|' ), '|', 1 ) AS method
-				FROM %i p
-				WHERE p.type = 'payment'
-					AND NOT EXISTS ( SELECT 1 FROM %i v WHERE v.voids_payment_id = p.id )
-				GROUP BY p.booking_id
-			) pm ON pm.booking_id = b.id
-			WHERE {$where}
-			GROUP BY bucket, method, outcome, paid",
-			$lines,
-			$bookings,
-			$payments,
-			$payments,
-			$range->from_gmt,
-			$range->to_gmt
+		$rows = (array) $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT CASE %d
+						WHEN 0 THEN ''
+						WHEN 1 THEN TIMESTAMPDIFF( MINUTE, '1970-01-01 00:00:00', b.created_at_gmt ) DIV 15
+						ELSE DATE_FORMAT( IF( %d = 1, br.end_at, br.start_at ), %s )
+					END AS bucket,
+					COALESCE( pm.method, '' ) AS method,
+					CASE
+						WHEN br.status IN ( 'cancelled', 'declined' ) OR b.payment_status = 'refunded' THEN 'failed'
+						WHEN br.status = 'no_show' THEN 'no_show'
+						ELSE 'sold'
+					END AS outcome,
+					IF( b.payment_status = 'paid', 1, 0 ) AS paid,
+					SUM( CASE WHEN br.moved_from = 0 THEN 1 ELSE 0 END ) AS line_count,
+					COUNT( DISTINCT b.id ) AS booking_count,
+					SUM( br.total ) AS total
+				FROM %i br
+				JOIN %i b ON b.id = br.booking_id AND b.deleted_at IS NULL
+				LEFT JOIN (
+					SELECT p.booking_id,
+						SUBSTRING_INDEX( GROUP_CONCAT( p.method ORDER BY p.received_at_gmt DESC, p.id DESC SEPARATOR '|' ), '|', 1 ) AS method
+					FROM %i p
+					WHERE p.type = 'payment'
+						AND NOT EXISTS ( SELECT 1 FROM %i v WHERE v.voids_payment_id = p.id )
+					GROUP BY p.booking_id
+				) pm ON pm.booking_id = b.id
+				WHERE ( ( %d = 1 AND b.created_at_gmt >= %s AND b.created_at_gmt < %s )
+				OR ( %d = 2 AND br.start_at_gmt >= %s AND br.start_at_gmt < %s )
+				OR ( %d = 3 AND br.end_at_gmt >= %s AND br.end_at_gmt < %s ) )
+				GROUP BY bucket, method, outcome, paid",
+				$bucket_kind,
+				$use_end,
+				$format,
+				$lines,
+				$bookings,
+				$payments,
+				$payments,
+				$flag,
+				$range->from_gmt,
+				$range->to_gmt,
+				$flag,
+				$range->from_gmt,
+				$range->to_gmt,
+				$flag,
+				$range->from_gmt,
+				$range->to_gmt
+			),
+			ARRAY_A
 		);
-		$rows = (array) $wpdb->get_results( $sql, ARRAY_A );
 		// phpcs:enable
 
 		$groups = array();
@@ -136,18 +152,29 @@ class ReportRepository {
 	 */
 	public function soldPerBooking( ReportRange $range ): array {
 		global $wpdb;
-		$column = $range->column();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $column is a fixed column name from ReportRange::column().
-		$where = $wpdb->prepare( "{$column} >= %s AND {$column} < %s", $range->from_gmt, $range->to_gmt );
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $where is prepared above; the report caches its result.
+		// The period: 1 created, 2 arrival, 3 departure (ReportRange::modeFlag()).
+		$flag = $range->modeFlag();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the report caches its result.
 		$totals = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT SUM( br.total ) FROM %i br
 				JOIN %i b ON b.id = br.booking_id AND b.deleted_at IS NULL
-				WHERE br.status NOT IN ( 'cancelled', 'declined', 'no_show' ) AND b.payment_status <> 'refunded' AND {$where}
+				WHERE br.status NOT IN ( 'cancelled', 'declined', 'no_show' ) AND b.payment_status <> 'refunded'
+					AND ( ( %d = 1 AND b.created_at_gmt >= %s AND b.created_at_gmt < %s )
+				OR ( %d = 2 AND br.start_at_gmt >= %s AND br.start_at_gmt < %s )
+				OR ( %d = 3 AND br.end_at_gmt >= %s AND br.end_at_gmt < %s ) )
 				GROUP BY b.id",
 				rtbp_table( 'booking_rooms' ),
-				rtbp_table( 'bookings' )
+				rtbp_table( 'bookings' ),
+				$flag,
+				$range->from_gmt,
+				$range->to_gmt,
+				$flag,
+				$range->from_gmt,
+				$range->to_gmt,
+				$flag,
+				$range->from_gmt,
+				$range->to_gmt
 			)
 		);
 		// phpcs:enable
@@ -183,23 +210,28 @@ class ReportRepository {
 				ARRAY_A
 			);
 		} else {
-			$column = $range->column();
-			// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $column is a fixed column name from ReportRange::column().
-			$rows = $wpdb->get_results(
+			// Arrival or departure (created is answered above): the flag picks the column.
+			$departure = 'departure' === $range->mode ? 1 : 0;
+			$rows      = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT p.method, SUM( p.amount ) AS amount FROM %i p
+					'SELECT p.method, SUM( p.amount ) AS amount FROM %i p
 					JOIN %i b ON b.id = p.booking_id AND b.deleted_at IS NULL
-					WHERE p.booking_id IN ( SELECT br.booking_id FROM %i br WHERE {$column} >= %s AND {$column} < %s )
-					GROUP BY p.method",
+					WHERE p.booking_id IN ( SELECT br.booking_id FROM %i br
+						WHERE ( %d = 0 AND br.start_at_gmt >= %s AND br.start_at_gmt < %s )
+							OR ( %d = 1 AND br.end_at_gmt >= %s AND br.end_at_gmt < %s ) )
+					GROUP BY p.method',
 					$payments,
 					rtbp_table( 'bookings' ),
 					rtbp_table( 'booking_rooms' ),
+					$departure,
+					$range->from_gmt,
+					$range->to_gmt,
+					$departure,
 					$range->from_gmt,
 					$range->to_gmt
 				),
 				ARRAY_A
 			);
-			// phpcs:enable
 		}
 		// phpcs:enable
 

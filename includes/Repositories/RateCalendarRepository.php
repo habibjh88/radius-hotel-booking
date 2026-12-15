@@ -72,18 +72,19 @@ class RateCalendarRepository {
 	public function upsert( int $room_type_id, int $rate_plan_id, string $date, ?float $price_override, bool $is_closed ): void {
 		global $wpdb;
 		$now = current_time( 'mysql', true );
-		// NULL cannot be bound through prepare(): the price column is chosen here, never from input.
-		$price = null === $price_override ? 'NULL' : $wpdb->prepare( '%f', $price_override );
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $price is 'NULL' or a prepared float.
+		// prepare() cannot bind NULL: a bound flag (1 = no price) makes the column NULL.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a write.
 		$wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO %i ( room_type_id, rate_plan_id, date, price_override, is_closed, created_at, updated_at )
-				VALUES ( %d, %d, %s, $price, %d, %s, %s )
-				ON DUPLICATE KEY UPDATE price_override = VALUES( price_override ), is_closed = VALUES( is_closed ), updated_at = VALUES( updated_at )",
+				'INSERT INTO %i ( room_type_id, rate_plan_id, date, price_override, is_closed, created_at, updated_at )
+				VALUES ( %d, %d, %s, IF( %d = 1, NULL, %f ), %d, %s, %s )
+				ON DUPLICATE KEY UPDATE price_override = VALUES( price_override ), is_closed = VALUES( is_closed ), updated_at = VALUES( updated_at )',
 				rtbp_table( 'rate_calendar' ),
 				$room_type_id,
 				$rate_plan_id,
 				$date,
+				null === $price_override ? 1 : 0,
+				(float) $price_override,
 				$is_closed ? 1 : 0,
 				$now,
 				$now

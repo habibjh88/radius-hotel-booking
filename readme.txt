@@ -2,9 +2,9 @@
 Contributors: techlabpro1, mamunnu
 Tags: hotel booking, room booking, hotel reservation, hourly booking, front desk
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,7 +86,7 @@ A rate plan is a stay window you can reuse across room types.
 
 * Guests can sign in or create an account in a popup on the booking form, with a phone number, e-mail or username.
 * Signed-in guests find the form filled in with their details.
-* **Express booking** lets a returning guest book with just a phone number, optionally confirmed by a 6-digit code sent by e-mail. Turn it on for the whole site, or only on chosen booking forms.
+* **Express booking** lets a returning guest fill in their details with their phone number and a 6-digit code sent by e-mail. Turn it on for the whole site, or only on chosen booking forms.
 * Optionally require sign-in to book, or create an account automatically for each new guest.
 * Guest details are masked on public pages by default.
 
@@ -325,6 +325,12 @@ Yes. Each site has its own rooms, bookings and settings. Network activation sets
 12. Settings, with your brand colour across the dashboard and booking pages.
 
 == Changelog ==
+
+= 1.0.2 =
+* Express booking now answers every phone number the same way, so guest numbers cannot be discovered.
+* The express booking popup adds "I did not get a code" to continue without one.
+* Database queries now pass every value through its own placeholder.
+* Stricter checks on table and column names used in database queries.
 
 = 1.0.1 =
 * The booking summary and Confirm button now sit in the page on phones, not fixed to the screen.

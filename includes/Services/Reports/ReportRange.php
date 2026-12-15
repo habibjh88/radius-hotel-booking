@@ -142,6 +142,21 @@ final class ReportRange {
 	}
 
 	/**
+	 * The mode as a number, for SQL that holds every mode's condition and lets
+	 * the bound flag pick one, so no column name is ever put into a query:
+	 * 1 created, 2 arrival, 3 departure. MySQL drops the branches the flag
+	 * rules out before it reads a row.
+	 *
+	 * @return int
+	 */
+	public function modeFlag(): int {
+		if ( 'created' === $this->mode ) {
+			return 1;
+		}
+		return 'departure' === $this->mode ? 3 : 2;
+	}
+
+	/**
 	 * Split `Y-m-d` or `Y-m-d H:i` into its day and time ('' when no time).
 	 *
 	 * @param string $value Input.

@@ -47,6 +47,36 @@ class QueryBuilder {
 	}
 
 	/**
+	 * A column or table name checked before it is inlined into SQL (a name
+	 * cannot be bound as a value): anything but a plain identifier is refused.
+	 *
+	 * @param mixed $name Column (`name`, `b.name`) or table name.
+	 * @return string
+	 * @throws \InvalidArgumentException When it is not a plain identifier.
+	 */
+	private static function identifier( $name ): string {
+		if ( ! self::isSafeIdentifier( $name ) ) {
+			throw new \InvalidArgumentException( 'Unsafe SQL identifier.' );
+		}
+		return $name;
+	}
+
+	/**
+	 * A comparison operator checked against a fixed list before it is inlined.
+	 *
+	 * @param mixed $operator Operator.
+	 * @return string
+	 * @throws \InvalidArgumentException When it is not on the list.
+	 */
+	private static function comparison( $operator ): string {
+		$operator = strtoupper( trim( (string) $operator ) );
+		if ( ! in_array( $operator, self::CONDITION_OPERATORS, true ) ) {
+			throw new \InvalidArgumentException( 'Unsupported SQL operator.' );
+		}
+		return $operator;
+	}
+
+	/**
 	 * The database connection instance.
 	 * This is used to execute queries and interact with the database.
 	 *
@@ -161,7 +191,7 @@ class QueryBuilder {
 	 */
 	public function __construct( string $table ) {
 		$this->connection = Connection::getInstance();
-		$this->table      = $this->connection->prefix() . $table;
+		$this->table      = self::identifier( $this->connection->prefix() . $table );
 	}
 
 	/**
@@ -171,9 +201,17 @@ class QueryBuilder {
 	 *                               or multiple columns as an array. Defaults to all columns ['*'].
 	 *
 	 * @return self Returns the current instance for method chaining.
+	 * @throws \InvalidArgumentException When a column is not a plain name.
 	 */
 	public function select( array|string $columns = array( '*' ) ): self {
-		$this->selects = is_array( $columns ) ? $columns : func_get_args();
+		$columns = is_array( $columns ) ? $columns : func_get_args();
+		// Columns are inlined: each must be `*`, a plain (optionally `table.`) name or `table.*`.
+		foreach ( $columns as $column ) {
+			if ( '*' !== $column && ! self::isSafeIdentifier( $column ) && ! self::isSafeIdentifier( preg_replace( '/\.\*$/', '', (string) $column ), false ) ) {
+				throw new \InvalidArgumentException( 'Unsafe SQL identifier.' );
+			}
+		}
+		$this->selects = $columns;
 
 		return $this;
 	}
@@ -1094,7 +1132,7 @@ class QueryBuilder {
 	 * @return int|false Returns the ID of the inserted record as an integer on success, or false on failure.
 	 */
 	public function insert( array $data ): int|false {
-		$columns      = array_keys( $data );
+		$columns      = array_map( array( self::class, 'identifier' ), array_keys( $data ) );
 		$placeholders = array();
 		$values       = array();
 		foreach ( $data as $value ) {
@@ -1130,6 +1168,7 @@ class QueryBuilder {
 		$bindings = array();
 
 		foreach ( $data as $column => $value ) {
+			$column = self::identifier( $column );
 			if ( null === $value ) {
 				// NULL stays NULL: a %s placeholder would store '' (0 in a numeric column).
 				$setParts[] = "$column = NULL";
@@ -1198,11 +1237,11 @@ class QueryBuilder {
 		foreach ( $this->joins as $join ) {
 			$sql .= sprintf(
 				' %s JOIN %s ON %s %s %s',
-				strtoupper( $join['type'] ),
-				$join['table'],
-				$join['first'],
-				$join['operator'],
-				$join['second']
+				'left' === $join['type'] ? 'LEFT' : 'INNER',
+				self::identifier( $join['table'] ),
+				self::identifier( $join['first'] ),
+				self::comparison( $join['operator'] ),
+				self::identifier( $join['second'] )
 			);
 		}
 
@@ -1219,7 +1258,7 @@ class QueryBuilder {
 				if ( is_array( $group ) && $group['type'] === 'raw' ) {
 					$groupClauses[] = $group['expression'];
 				} else {
-					$groupClauses[] = $group;
+					$groupClauses[] = self::identifier( $group );
 				}
 			}
 			$sql .= ' GROUP BY ' . implode( ', ', $groupClauses );
@@ -1238,8 +1277,8 @@ class QueryBuilder {
 
 				// Handle standard column ordering.
 				if ( isset( $order['column'] ) ) {
-					$direction     = isset( $order['direction'] ) ? $order['direction'] : 'ASC';
-					$order_parts[] = $order['column'] . ' ' . $direction;
+					$direction     = 'DESC' === strtoupper( (string) ( $order['direction'] ?? 'ASC' ) ) ? 'DESC' : 'ASC';
+					$order_parts[] = self::identifier( $order['column'] ) . ' ' . $direction;
 				}
 			}
 
@@ -1250,9 +1289,9 @@ class QueryBuilder {
 
 		// Add limit and offset
 		if ( null !== $this->limit ) {
-			$sql .= ' LIMIT ' . $this->limit;
+			$sql .= ' LIMIT ' . (int) $this->limit;
 			if ( null !== $this->offset ) {
-				$sql .= ' OFFSET ' . $this->offset;
+				$sql .= ' OFFSET ' . (int) $this->offset;
 			}
 		}
 
@@ -1273,33 +1312,33 @@ class QueryBuilder {
 		$isFirst = true;
 
 		foreach ( $this->wheres as $where ) {
-			$boolean = $isFirst ? '' : $where['boolean'] . ' ';
+			$boolean = $isFirst ? '' : ( 'OR' === strtoupper( (string) $where['boolean'] ) ? 'OR ' : 'AND ' );
 
 			switch ( $where['type'] ) {
 				case 'date':
 				case 'basic':
-					$parts[] = $boolean . $where['column'] . ' ' . $where['operator'] . ' %s';
+					$parts[] = $boolean . self::identifier( $where['column'] ) . ' ' . self::comparison( $where['operator'] ) . ' %s';
 					break;
 				case 'in':
 					$placeholders = implode( ', ', array_fill( 0, count( $where['values'] ), '%s' ) );
-					$parts[]      = $boolean . $where['column'] . ' IN (' . $placeholders . ')';
+					$parts[]      = $boolean . self::identifier( $where['column'] ) . ' IN (' . $placeholders . ')';
 					break;
 				case 'not_in':
 					$placeholders = implode( ', ', array_fill( 0, count( $where['values'] ), '%s' ) );
-					$parts[]      = $boolean . $where['column'] . ' NOT IN (' . $placeholders . ')';
+					$parts[]      = $boolean . self::identifier( $where['column'] ) . ' NOT IN (' . $placeholders . ')';
 					break;
 				case 'null':
-					$parts[] = $boolean . $where['column'] . ' IS NULL';
+					$parts[] = $boolean . self::identifier( $where['column'] ) . ' IS NULL';
 					break;
 				case 'not_null':
-					$parts[] = $boolean . $where['column'] . ' IS NOT NULL';
+					$parts[] = $boolean . self::identifier( $where['column'] ) . ' IS NOT NULL';
 					break;
 				case 'between':
-					$parts[] = $boolean . $where['column'] . ' BETWEEN %s AND %s';
+					$parts[] = $boolean . self::identifier( $where['column'] ) . ' BETWEEN %s AND %s';
 					break;
 
 				case 'not_between':
-					$parts[] = $boolean . $where['column'] . ' NOT BETWEEN %s AND %s';
+					$parts[] = $boolean . self::identifier( $where['column'] ) . ' NOT BETWEEN %s AND %s';
 					break;
 
 				case 'raw':
@@ -1307,11 +1346,11 @@ class QueryBuilder {
 					break;
 
 				case 'month':
-					$parts[] = $boolean . 'MONTH(' . $where['column'] . ') = %s';
+					$parts[] = $boolean . 'MONTH(' . self::identifier( $where['column'] ) . ') = %s';
 					break;
 
 				case 'year':
-					$parts[] = $boolean . 'YEAR(' . $where['column'] . ') = %s';
+					$parts[] = $boolean . 'YEAR(' . self::identifier( $where['column'] ) . ') = %s';
 					break;
 				case 'nested':
 					$nestedSql = $where['query']->buildWhereClause();
@@ -1376,7 +1415,7 @@ class QueryBuilder {
 	 */
 	public function sum( $column ): float {
 		$originalSelects = $this->selects;
-		$this->selects   = array( "SUM({$column}) as total" );
+		$this->selects   = array( 'SUM(' . self::identifier( $column ) . ') as total' );
 
 		$sql      = $this->buildSelectQuery();
 		$prepared = $this->connection->prepare( $sql, ...$this->bindings );

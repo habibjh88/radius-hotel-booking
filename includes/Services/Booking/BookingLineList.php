@@ -63,6 +63,66 @@ class BookingLineList {
 	public const MAX_PER_PAGE = 100;
 
 	/**
+	 * Most name words the search matches (each must appear); more are ignored.
+	 */
+	private const NAME_WORDS = 10;
+
+	/*
+	 * The list's SQL is written as fixed text: the fragments below are class
+	 * constants (no runtime data), every value goes through a placeholder, and
+	 * bound flags pick the tab, the date column and the search terms in use.
+	 */
+
+	/**
+	 * The joined tables: lines, their booking and guest (three %i).
+	 */
+	private const FROM_SQL = '%i r INNER JOIN %i b ON b.id = r.booking_id AND b.deleted_at IS NULL LEFT JOIN %i g ON g.id = b.guest_id';
+
+	/**
+	 * A room that counts on its day: the statuses of DashboardCounters::DAY_STATUSES.
+	 */
+	private const DAY_SQL = "r.status IN ( 'pending', 'confirmed', 'checked_in', 'checked_out' )";
+
+	/**
+	 * Tab `awaiting`: pending rooms of pending bookings.
+	 */
+	private const AWAITING_SQL = "r.status = 'pending' AND b.status = 'pending'";
+
+	/**
+	 * Tab `arriving`: the stay starts today (two %s: today, tomorrow; GMT).
+	 */
+	private const ARRIVING_SQL = self::DAY_SQL . ' AND r.start_at_gmt >= %s AND r.start_at_gmt < %s';
+
+	/**
+	 * Tab `leaving`: the stay ends today (two %s: today, tomorrow; GMT).
+	 */
+	private const LEAVING_SQL = self::DAY_SQL . ' AND r.end_at_gmt >= %s AND r.end_at_gmt < %s';
+
+	/**
+	 * Tab `in_house`: checked in.
+	 */
+	private const IN_HOUSE_SQL = "r.status = 'checked_in'";
+
+	/**
+	 * Tab `overdue`, the M05 rule: money due, deadline passed (one %s: now, GMT).
+	 */
+	private const OVERDUE_SQL = "b.status IN ('pending','confirmed') AND b.payment_status IN ('unpaid','partially_paid') AND b.balance_due > 0 AND b.payment_due_at_gmt IS NOT NULL AND b.payment_due_at_gmt < %s";
+
+	/**
+	 * The shared WHERE: date range and search, every part switched by its own
+	 * bound flag or value (0 or '' = not used). Values in filterArgs()' order.
+	 */
+	private const FILTER_SQL = "( %d = 0 OR ( %d = 1 AND b.created_at_gmt >= %s ) OR ( %d = 0 AND r.start_at_gmt >= %s ) )
+		AND ( %d = 0 OR ( %d = 1 AND b.created_at_gmt < %s ) OR ( %d = 0 AND r.start_at_gmt < %s ) )
+		AND ( %s = ''
+			OR b.reference LIKE %s OR b.former_reference LIKE %s OR r.room_number = %s
+			OR ( %d = 1 AND g.name_search LIKE %s AND g.name_search LIKE %s AND g.name_search LIKE %s AND g.name_search LIKE %s AND g.name_search LIKE %s
+				AND g.name_search LIKE %s AND g.name_search LIKE %s AND g.name_search LIKE %s AND g.name_search LIKE %s AND g.name_search LIKE %s )
+			OR ( %s <> '' AND g.phone_tail = %s )
+			OR ( %s <> '' AND g.phone_e164 LIKE %s )
+			OR ( %d = 1 AND b.id IN ( SELECT pp.booking_id FROM %i pp WHERE pp.reference = %s ) ) )";
+
+	/**
 	 * A page of the list with every tab's count.
 	 *
 	 * @param array                  $params `{ tab?, from?, to?, mode?, q?, page?, per_page? }`.
@@ -77,28 +137,34 @@ class BookingLineList {
 		$page     = max( 1, (int) ( $params['page'] ?? 1 ) );
 		$per_page = max( 1, min( self::MAX_PER_PAGE, (int) ( $params['per_page'] ?? self::PER_PAGE ) ) );
 
-		list( $where, $args ) = self::filterSql( $filters );
-		$tabs                 = self::tabSql( $now );
+		$filter                   = self::filterArgs( $filters );
+		$from                     = array( rtbp_table( 'booking_rooms' ), rtbp_table( 'bookings' ), rtbp_table( 'guests' ) );
+		list( $today, $tomorrow ) = DashboardCounters::day( $now );
+		$now_gmt                  = Dates::to_gmt_db( $now );
 
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the SQL is this class's constants (fixed text); every value is bound. A live list.
 		// 1. Every tab's count under the same filters.
-		$cases = array();
-		$cargs = array();
-		foreach ( $tabs as $tab => $sql ) {
-			$cases[] = "COALESCE( SUM( CASE WHEN {$sql[0]} THEN 1 ELSE 0 END ), 0 ) AS `{$tab}`";
-			$cargs   = array_merge( $cargs, $sql[1] );
-		}
-		$from = self::fromSql();
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the fragments hold placeholders only; every value is bound. A live list.
 		$counts = (array) $wpdb->get_row(
-			$wpdb->prepare( 'SELECT ' . implode( ', ', $cases ) . " FROM {$from[0]} WHERE {$where}", array_merge( $cargs, $from[1], $args ) ),
+			$wpdb->prepare(
+				'SELECT COUNT(*) AS `all`,
+					COALESCE( SUM( CASE WHEN ' . self::AWAITING_SQL . ' THEN 1 ELSE 0 END ), 0 ) AS awaiting,
+					COALESCE( SUM( CASE WHEN ' . self::ARRIVING_SQL . ' THEN 1 ELSE 0 END ), 0 ) AS arriving,
+					COALESCE( SUM( CASE WHEN ' . self::LEAVING_SQL . ' THEN 1 ELSE 0 END ), 0 ) AS leaving,
+					COALESCE( SUM( CASE WHEN ' . self::IN_HOUSE_SQL . ' THEN 1 ELSE 0 END ), 0 ) AS in_house,
+					COALESCE( SUM( CASE WHEN ' . self::OVERDUE_SQL . ' THEN 1 ELSE 0 END ), 0 ) AS overdue
+				FROM ' . self::FROM_SQL . '
+				WHERE ' . self::FILTER_SQL,
+				array_merge( array( $today, $tomorrow, $today, $tomorrow, $now_gmt ), $from, $filter )
+			),
 			ARRAY_A
 		);
 		$counts = array_map( 'intval', array_merge( array_fill_keys( self::TABS, 0 ), $counts ) );
 
-		// 2. The page.
+		// 2. The page: the tab is picked by its bound name, the order by a bound number.
 		$tab   = $filters['tab'];
 		$rows  = array();
 		$total = $counts[ $tab ];
+		$order = self::orderKey( $tab, $filters['mode'], $filters['has_range'] );
 		if ( $total > 0 ) {
 			$rows = (array) $wpdb->get_results(
 				$wpdb->prepare(
@@ -112,12 +178,27 @@ class BookingLineList {
 							AND NOT EXISTS ( SELECT 1 FROM %i v WHERE v.voids_payment_id = p.id )
 							ORDER BY p.received_at_gmt DESC, p.id DESC LIMIT 1 ) AS payment_method,
 						EXISTS ( SELECT 1 FROM %i i WHERE i.booking_id = b.id ) AS has_invoice,
-						( {$tabs['overdue'][0]} ) AS is_overdue
-					FROM {$from[0]} LEFT JOIN %i t ON t.id = r.room_type_id LEFT JOIN %i u ON u.ID = b.created_by
-					WHERE {$where} AND ( {$tabs[ $tab ][0]} )
-					ORDER BY " . self::order( $tab, $filters['mode'], $filters['has_range'] ) . '
+						( " . self::OVERDUE_SQL . ' ) AS is_overdue
+					FROM ' . self::FROM_SQL . ' LEFT JOIN %i t ON t.id = r.room_type_id LEFT JOIN %i u ON u.ID = b.created_by
+					WHERE ' . self::FILTER_SQL . "
+						AND ( %s = 'all'
+							OR ( %s = 'awaiting' AND " . self::AWAITING_SQL . " )
+							OR ( %s = 'arriving' AND " . self::ARRIVING_SQL . " )
+							OR ( %s = 'leaving' AND " . self::LEAVING_SQL . " )
+							OR ( %s = 'in_house' AND " . self::IN_HOUSE_SQL . " )
+							OR ( %s = 'overdue' AND " . self::OVERDUE_SQL . ' ) )
+					ORDER BY CASE %d WHEN 1 THEN r.start_at_gmt WHEN 2 THEN r.end_at_gmt WHEN 3 THEN b.created_at_gmt WHEN 4 THEN b.payment_due_at_gmt END ASC,
+						CASE WHEN %d = 5 THEN b.created_at_gmt END DESC, CASE WHEN %d = 5 THEN b.id END DESC,
+						b.id ASC, r.id ASC
 					LIMIT %d OFFSET %d',
-					array_merge( array( rtbp_table( 'payments' ), rtbp_table( 'payments' ), rtbp_table( 'invoices' ) ), $tabs['overdue'][1], $from[1], array( rtbp_table( 'room_types' ), $wpdb->users ), $args, $tabs[ $tab ][1], array( $per_page, ( $page - 1 ) * $per_page ) )
+					array_merge(
+						array( rtbp_table( 'payments' ), rtbp_table( 'payments' ), rtbp_table( 'invoices' ), $now_gmt ),
+						$from,
+						array( rtbp_table( 'room_types' ), $wpdb->users ),
+						$filter,
+						array( $tab, $tab, $tab, $today, $tomorrow, $tab, $today, $tomorrow, $tab, $tab, $now_gmt ),
+						array( $order, $order, $order, $per_page, ( $page - 1 ) * $per_page )
+					)
 				),
 				ARRAY_A
 			);
@@ -210,117 +291,81 @@ class BookingLineList {
 	}
 
 	/**
-	 * The joined tables (lines, their booking and guest).
-	 *
-	 * @return array{0: string, 1: array}
-	 */
-	private static function fromSql(): array {
-		return array(
-			'%i r INNER JOIN %i b ON b.id = r.booking_id AND b.deleted_at IS NULL LEFT JOIN %i g ON g.id = b.guest_id',
-			array( rtbp_table( 'booking_rooms' ), rtbp_table( 'bookings' ), rtbp_table( 'guests' ) ),
-		);
-	}
-
-	/**
-	 * The shared WHERE: date range and search.
+	 * The values bound to FILTER_SQL, in its order: the date range, then the
+	 * search (0 or '' switches a part off).
 	 *
 	 * @param array $filters Validated filters.
-	 * @return array{0: string, 1: array}
+	 * @return array
 	 */
-	private static function filterSql( array $filters ): array {
+	private static function filterArgs( array $filters ): array {
 		global $wpdb;
-		$where  = array( '1 = 1' );
-		$args   = array();
-		$column = 'created' === $filters['mode'] ? 'b.created_at_gmt' : 'r.start_at_gmt';
-		if ( $filters['from'] ) {
-			$where[] = "{$column} >= %s";
-			$args[]  = $filters['from'];
-		}
-		if ( $filters['to'] ) {
-			$where[] = "{$column} < %s";
-			$args[]  = $filters['to'];
-		}
-		$q = $filters['q'];
-		if ( '' !== $q ) {
-			$terms = GuestService::terms( $q );
-			// A renumbered booking is still found by its former reference.
-			$any   = array( 'b.reference LIKE %s', 'b.former_reference LIKE %s', 'r.room_number = %s' );
-			$like  = '%' . $wpdb->esc_like( strtoupper( $q ) ) . '%';
-			$args  = array_merge( $args, array( $like, $like, $q ) );
-			if ( '' !== $terms['name'] ) {
-				// Every word must appear, as in the guest list.
-				$words = array();
-				foreach ( explode( ' ', $terms['name'] ) as $word ) {
-					$words[] = 'g.name_search LIKE %s';
-					$args[]  = '%' . $wpdb->esc_like( $word ) . '%';
-				}
-				$any[] = '( ' . implode( ' AND ', $words ) . ' )';
-			}
-			if ( '' !== $terms['digits'] ) {
-				if ( '' !== $terms['tail'] ) {
-					$any[]  = 'g.phone_tail = %s';
-					$args[] = $terms['tail'];
-				}
-				$any[]  = 'g.phone_e164 LIKE %s';
-				$args[] = '%' . $wpdb->esc_like( $terms['digits'] ) . '%';
-			}
-			// A payment's reference, e.g. a mobile money transaction number (R3-T3): exact, to find the booking it paid.
-			if ( mb_strlen( trim( $q ) ) >= 4 ) {
-				$any[] = 'b.id IN ( SELECT pp.booking_id FROM %i pp WHERE pp.reference = %s )';
-				array_push( $args, rtbp_table( 'payments' ), trim( $q ) );
-			}
-			$where[] = '( ' . implode( ' OR ', $any ) . ' )';
-		}
-		return array( implode( ' AND ', $where ), $args );
-	}
-
-	/**
-	 * Each tab's condition at `$now`.
-	 *
-	 * @param DateTimeImmutable $now Now.
-	 * @return array<string, array{0: string, 1: array}>
-	 */
-	private static function tabSql( DateTimeImmutable $now ): array {
-		list( $today, $tomorrow ) = DashboardCounters::day( $now );
-		$day                      = "r.status IN ('" . implode( "','", DashboardCounters::DAY_STATUSES ) . "')";
-		return array(
-			'all'      => array( '1 = 1', array() ),
-			'awaiting' => array( "r.status = 'pending' AND b.status = 'pending'", array() ),
-			'arriving' => array( "{$day} AND r.start_at_gmt >= %s AND r.start_at_gmt < %s", array( $today, $tomorrow ) ),
-			'leaving'  => array( "{$day} AND r.end_at_gmt >= %s AND r.end_at_gmt < %s", array( $today, $tomorrow ) ),
-			'in_house' => array( "r.status = 'checked_in'", array() ),
-			'overdue'  => array(
-				"b.status IN ('pending','confirmed') AND b.payment_status IN ('unpaid','partially_paid') AND b.balance_due > 0 AND b.payment_due_at_gmt IS NOT NULL AND b.payment_due_at_gmt < %s",
-				array( Dates::to_gmt_db( $now ) ),
-			),
+		$created = 'created' === $filters['mode'] ? 1 : 0;
+		// A date that is not set still binds a valid DATETIME: strict SQL refuses ''.
+		$from = (string) $filters['from'];
+		$to   = (string) $filters['to'];
+		$args = array(
+			'' !== $from ? 1 : 0,
+			$created,
+			'' !== $from ? $from : '1970-01-01 00:00:00',
+			$created,
+			'' !== $from ? $from : '1970-01-01 00:00:00',
+			'' !== $to ? 1 : 0,
+			$created,
+			'' !== $to ? $to : '1970-01-01 00:00:00',
+			$created,
+			'' !== $to ? $to : '1970-01-01 00:00:00',
 		);
+
+		$q     = $filters['q'];
+		$terms = '' !== $q ? GuestService::terms( $q ) : array(
+			'name'   => '',
+			'digits' => '',
+			'tail'   => '',
+		);
+		// A renumbered booking is still found by its former reference.
+		$like = '%' . $wpdb->esc_like( strtoupper( $q ) ) . '%';
+		array_push( $args, $q, $like, $like, $q );
+		// Every word must appear, as in the guest list; unused slots match any name.
+		$words = '' !== $terms['name'] ? array_slice( explode( ' ', $terms['name'] ), 0, self::NAME_WORDS ) : array();
+		$args[] = $words ? 1 : 0;
+		for ( $i = 0; $i < self::NAME_WORDS; $i++ ) {
+			$args[] = isset( $words[ $i ] ) ? '%' . $wpdb->esc_like( $words[ $i ] ) . '%' : '%';
+		}
+		$tail   = '' !== $terms['digits'] ? (string) $terms['tail'] : '';
+		$digits = (string) $terms['digits'];
+		array_push( $args, $tail, $tail, $digits, '%' . $wpdb->esc_like( $digits ) . '%' );
+		// A payment's reference, e.g. a mobile money transaction number (R3-T3): exact, to find the booking it paid.
+		array_push( $args, mb_strlen( trim( $q ) ) >= 4 ? 1 : 0, rtbp_table( 'payments' ), trim( $q ) );
+		return $args;
 	}
 
 	/**
-	 * Row order per tab: what the desk handles next comes first.
+	 * Row order per tab, as the number the page query's ORDER BY reads: what
+	 * the desk handles next comes first. 1 by arrival, 2 by departure, 3 by
+	 * creation (oldest first), 4 by payment deadline, 5 newest bookings first.
 	 *
 	 * @param string $tab       Tab.
 	 * @param string $mode      Date mode.
 	 * @param bool   $has_range A date range is set.
-	 * @return string
+	 * @return int
 	 */
-	private static function order( string $tab, string $mode, bool $has_range ): string {
+	private static function orderKey( string $tab, string $mode, bool $has_range ): int {
 		switch ( $tab ) {
 			case 'arriving':
-				return 'r.start_at_gmt ASC, b.id ASC, r.id ASC';
+				return 1;
 			case 'leaving':
 			case 'in_house':
-				return 'r.end_at_gmt ASC, b.id ASC, r.id ASC';
+				return 2;
 			case 'awaiting':
-				return 'b.created_at_gmt ASC, b.id ASC, r.id ASC';
+				return 3;
 			case 'overdue':
-				return 'b.payment_due_at_gmt ASC, b.id ASC, r.id ASC';
+				return 4;
 		}
 		// All: a range reads in its own order; otherwise the newest bookings first.
 		if ( $has_range ) {
-			return 'created' === $mode ? 'b.created_at_gmt ASC, b.id ASC, r.id ASC' : 'r.start_at_gmt ASC, b.id ASC, r.id ASC';
+			return 'created' === $mode ? 3 : 1;
 		}
-		return 'b.created_at_gmt DESC, b.id DESC, r.id ASC';
+		return 5;
 	}
 
 	/**

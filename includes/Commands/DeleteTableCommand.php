@@ -48,15 +48,8 @@ class DeleteTableCommand extends WP_CLI_Command {
 
 		// Step 2: Delete migration record
 		$like = '%' . strtolower( preg_replace( '/([a-z])([A-Z])/', '$1_$2', $className ) ) . '%';
-		$table = esc_sql( $migrationsTable ); // Sanitize the dynamic table name
-
-// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is escaped using esc_sql() and cannot be parameterized.
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE FROM `{$table}` WHERE migration LIKE %s", //phpcs:ignore
-				$like
-			)
-		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a CLI tool.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE migration LIKE %s', $migrationsTable, $like ) );
 		wp_cache_delete( 'radius_hotel_booking_executed_migrations' );
 		WP_CLI::log( "Deleted migration record(s) for: {$className}" );
 

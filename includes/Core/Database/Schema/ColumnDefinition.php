@@ -210,14 +210,17 @@ class ColumnDefinition {
 					'CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
 				)
 			) ) {
-				$default = "'" . esc_sql( $default ) . "'";
+				global $wpdb;
+				// Quoted by prepare(), like any value.
+				$default = $wpdb->prepare( '%s', $default );
 			}
 			$sql .= ' DEFAULT ' . $default;
 		}
 
 		// Add comment
 		if ( isset( $this->options['comment'] ) ) {
-			$sql .= " COMMENT '" . esc_sql( $this->options['comment'] ) . "'";
+			global $wpdb;
+			$sql .= ' COMMENT ' . $wpdb->prepare( '%s', (string) $this->options['comment'] );
 		}
 
 		return $sql;
@@ -253,8 +256,10 @@ class ColumnDefinition {
 				return strtoupper( $this->type ) . "({$precision},{$scale})";
 
 			case 'enum':
-				$values     = $this->options['values'] ?? array();
-				$valuesList = "'" . implode( "','", array_map( 'esc_sql', $values ) ) . "'";
+				global $wpdb;
+				$values = array_values( (array) ( $this->options['values'] ?? array() ) );
+				// Each value quoted by prepare() (one %s per value).
+				$valuesList = $values ? $wpdb->prepare( implode( ',', array_fill( 0, count( $values ), '%s' ) ), $values ) : "''";
 
 				return "ENUM({$valuesList})";
 

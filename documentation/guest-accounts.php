@@ -48,9 +48,10 @@ require __DIR__ . '/inc/header.php';
 			<p>Express booking lets a returning guest fill in their details without an account, from their phone number alone.</p>
 			<ol class="steps">
 				<li>The guest clicks <strong>Express booking</strong> and enters their phone number.</li>
-				<li>If the hotel knows the number, a 6-digit code is sent to the guest's e-mail on file. Entering it fills in their details, and the guest then chooses their room. The code is valid for 10 minutes, a number gets at most 3 codes in 15 minutes, and 5 wrong tries cancel the code.</li>
-				<li>If the number is new, the form says "We do not know this number yet. Choose your room, then enter your details at checkout." Only the phone is filled in.</li>
+				<li>The popup always says "If this number is on file, we have sent a 6-digit code to the e-mail or phone we have for it." If the hotel knows the number, the code goes to the guest's e-mail on file. Entering it fills in their details, and the guest then chooses their room.</li>
+				<li>A new guest, or one who gets no code, clicks <strong>I did not get a code: fill in my details myself</strong>. Only the phone is filled in, and they enter their details at checkout.</li>
 			</ol>
+			<p>The popup answers every number the same way, so nobody can use it to find out which phone numbers belong to your guests. A code is valid for 10 minutes and 5 wrong tries cancel it. Each phone number can ask for 3 codes in 15 minutes, and each guest receives at most 3.</p>
 			<p>A phone number alone never shows or uses a guest's details: the code is always asked. Guests without an e-mail address cannot receive a code unless an SMS add-on is installed; they fill in their details at checkout like a new guest. The identity document number on file never reaches the browser.</p>
 
 			<h2 id="require-sign-in">Requiring sign-in</h2>

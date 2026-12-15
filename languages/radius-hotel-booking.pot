@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T11:15:32+00:00\n"
+"POT-Creation-Date: 2026-12-15T07:08:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: radius-hotel-booking\n"
@@ -110,7 +110,7 @@ msgstr ""
 #: includes/Services/Reports/ReportService.php:317
 #: templates/documents/invoice.php:164
 #: templates/embeds/search.php:55
-#: src/components/booking/GuestParts.jsx:736
+#: src/components/booking/GuestParts.jsx:748
 #: src/components/booking/RoomPicker.jsx:244
 #: src/components/booking/RoomPicker.jsx:255
 #: src/modules/Bookings/components/DiscountDialog.jsx:192
@@ -128,7 +128,7 @@ msgstr ""
 
 #: includes/Access/AccessRegistry.php:214
 #: includes/Admin/Menu.php:65
-#: src/admin/proCatalog.js:109
+#: src/admin/proCatalog.js:110
 msgid "Availability"
 msgstr ""
 
@@ -137,7 +137,7 @@ msgid "Sales report"
 msgstr ""
 
 #: includes/Access/AccessRegistry.php:217
-#: src/admin/proCatalog.js:152
+#: src/admin/proCatalog.js:153
 msgid "Rooms report"
 msgstr ""
 
@@ -443,12 +443,12 @@ msgid "Sent an express booking code"
 msgstr ""
 
 #: includes/ActivityLog/ActionCatalog.php:63
-#: includes/Frontend/ExpressCheckout.php:240
+#: includes/Frontend/ExpressCheckout.php:259
 msgid "Express booking code locked after wrong tries"
 msgstr ""
 
 #: includes/ActivityLog/ActionCatalog.php:64
-#: includes/Frontend/ExpressCheckout.php:282
+#: includes/Frontend/ExpressCheckout.php:302
 msgid "Recognised a guest at express booking without a code"
 msgstr ""
 
@@ -643,7 +643,7 @@ msgid "Updated the calendar in bulk"
 msgstr ""
 
 #: includes/ActivityLog/ActionCatalog.php:122
-#: src/admin/proCatalog.js:65
+#: src/admin/proCatalog.js:66
 msgid "Blocked dates"
 msgstr ""
 
@@ -1041,7 +1041,7 @@ msgid "Changed the translations of the hotel content"
 msgstr ""
 
 #: includes/Controllers/ContentTranslationController.php:94
-#: src/modules/ContentTranslations/index.jsx:175
+#: src/modules/ContentTranslations/index.jsx:198
 msgid "Translations saved."
 msgstr ""
 
@@ -1429,8 +1429,8 @@ msgid "Manager"
 msgstr ""
 
 #: includes/Core/Permissions/Capabilities.php:161
-#: src/admin/proCatalog.js:252
-#: src/admin/proCatalog.js:418
+#: src/admin/proCatalog.js:277
+#: src/admin/proCatalog.js:443
 msgid "Staff"
 msgstr ""
 
@@ -1638,9 +1638,9 @@ msgstr ""
 #: includes/Elementor/Widgets/BookingWidget.php:182
 #: includes/Frontend/Embeds.php:225
 #: src/blocks/booking/index.js:226
-#: src/components/booking/AccountBar.jsx:273
-#: src/components/booking/AccountBar.jsx:374
-#: src/components/booking/ExpressCheckout.jsx:175
+#: src/components/booking/AccountBar.jsx:275
+#: src/components/booking/AccountBar.jsx:376
+#: src/components/booking/ExpressCheckout.jsx:177
 #: src/modules/Settings/sections/Accounts.jsx:58
 #: src/modules/Settings/sections/Accounts.jsx:118
 msgid "Express booking"
@@ -1899,7 +1899,7 @@ msgid "Date"
 msgstr ""
 
 #: includes/Emails/MergeTags.php:39
-#: src/components/booking/GuestParts.jsx:698
+#: src/components/booking/GuestParts.jsx:710
 #: src/components/common/DatePicker.jsx:470
 msgid "Time"
 msgstr ""
@@ -2024,7 +2024,7 @@ msgstr ""
 
 #: includes/Frontend/Embeds.php:218
 #: includes/Frontend/Embeds.php:345
-#: src/modules/ContentTranslations/index.jsx:278
+#: src/modules/ContentTranslations/index.jsx:301
 #: src/modules/Dashboard/components/TodayPanel.jsx:149
 #: src/modules/Guests/components/EditGuestDialog.jsx:339
 #: src/modules/Guests/index.jsx:184
@@ -2057,8 +2057,8 @@ msgid "On phones the cards stack in one column."
 msgstr ""
 
 #: includes/Frontend/Embeds.php:284
-#: src/components/booking/GuestParts.jsx:455
-#: src/components/booking/GuestParts.jsx:755
+#: src/components/booking/GuestParts.jsx:465
+#: src/components/booking/GuestParts.jsx:767
 msgid "Number of rooms"
 msgstr ""
 
@@ -2158,66 +2158,66 @@ msgstr ""
 msgid "In a popup, opened by a button"
 msgstr ""
 
-#: includes/Frontend/ExpressCheckout.php:143
+#: includes/Frontend/ExpressCheckout.php:146
 #: includes/Services/Guests/GuestService.php:651
 #: src/lib/phone.js:119
 msgid "Enter a valid phone number."
 msgstr ""
 
-#: includes/Frontend/ExpressCheckout.php:173
-msgid "Too many codes were sent to this number. Please wait a few minutes, or fill in your details."
+#: includes/Frontend/ExpressCheckout.php:166
+msgid "Too many codes were asked for this number. Please wait a few minutes, or fill in your details."
 msgstr ""
 
 #. translators: %s: how the code was sent (e-mail, SMS…).
-#: includes/Frontend/ExpressCheckout.php:203
+#: includes/Frontend/ExpressCheckout.php:219
 #, php-format
 msgid "Sent an express booking code by %s"
 msgstr ""
 
-#: includes/Frontend/ExpressCheckout.php:232
+#: includes/Frontend/ExpressCheckout.php:249
 msgid "This code has expired. Ask for a new one."
 msgstr ""
 
-#: includes/Frontend/ExpressCheckout.php:242
+#: includes/Frontend/ExpressCheckout.php:262
 msgid "Too many wrong codes. Ask for a new one."
 msgstr ""
 
-#: includes/Frontend/ExpressCheckout.php:245
+#: includes/Frontend/ExpressCheckout.php:265
 msgid "This code is not right. Check it and try again."
 msgstr ""
 
 #. translators: 1: the code, 2: hotel name.
-#: includes/Frontend/ExpressCheckout.php:498
+#: includes/Frontend/ExpressCheckout.php:518
 #, php-format
 msgid "%1$s is your %2$s booking code"
 msgstr ""
 
 #. translators: %s: guest name.
-#: includes/Frontend/ExpressCheckout.php:503
+#: includes/Frontend/ExpressCheckout.php:523
 #, php-format
 msgid "Hello %s,"
 msgstr ""
 
-#: includes/Frontend/ExpressCheckout.php:504
+#: includes/Frontend/ExpressCheckout.php:524
 msgid "there"
 msgstr ""
 
-#: includes/Frontend/ExpressCheckout.php:506
+#: includes/Frontend/ExpressCheckout.php:526
 msgid "Your code to fill in your details on our booking form is:"
 msgstr ""
 
 #. translators: %d: minutes the code is valid.
-#: includes/Frontend/ExpressCheckout.php:510
+#: includes/Frontend/ExpressCheckout.php:530
 #, php-format
 msgid "It is valid for %d minutes. If you did not ask for it, you can ignore this e-mail: nobody can see your details without it."
 msgstr ""
 
-#: includes/Frontend/ExpressCheckout.php:518
+#: includes/Frontend/ExpressCheckout.php:538
 #: includes/Services/Booking/BookingService.php:410
 msgid "e-mail"
 msgstr ""
 
-#: includes/Frontend/ExpressCheckout.php:576
+#: includes/Frontend/ExpressCheckout.php:596
 msgid "Express booking is not available."
 msgstr ""
 
@@ -2800,24 +2800,24 @@ msgstr ""
 msgid "This stay window has no length on that day because of a clock change."
 msgstr ""
 
-#: includes/Services/Booking/BookingLineList.php:128
+#: includes/Services/Booking/BookingLineList.php:130
 msgid "The bookings could not be loaded. Please try again."
 msgstr ""
 
-#: includes/Services/Booking/BookingLineList.php:152
+#: includes/Services/Booking/BookingLineList.php:154
 msgid "Unknown list tab."
 msgstr ""
 
-#: includes/Services/Booking/BookingLineList.php:158
+#: includes/Services/Booking/BookingLineList.php:160
 msgid "Choose arrival or created."
 msgstr ""
 
-#: includes/Services/Booking/BookingLineList.php:163
-#: includes/Services/Booking/BookingLineList.php:166
+#: includes/Services/Booking/BookingLineList.php:165
+#: includes/Services/Booking/BookingLineList.php:168
 msgid "Use a date such as 2026-10-01 or 2026-10-01 08:30."
 msgstr ""
 
-#: includes/Services/Booking/BookingLineList.php:169
+#: includes/Services/Booking/BookingLineList.php:171
 msgid "The end must come after the start."
 msgstr ""
 
@@ -3331,7 +3331,7 @@ msgstr ""
 
 #: includes/Services/Export/BookingExport.php:69
 #: src/components/booking/GuestParts.jsx:183
-#: src/components/booking/GuestParts.jsx:681
+#: src/components/booking/GuestParts.jsx:693
 #: src/components/booking/GuestSearchPanel.jsx:260
 #: src/components/common/PeriodFilter.jsx:27
 #: src/modules/Bookings/index.jsx:366
@@ -3343,7 +3343,7 @@ msgstr ""
 
 #: includes/Services/Export/BookingExport.php:70
 #: src/components/booking/GuestParts.jsx:191
-#: src/components/booking/GuestParts.jsx:712
+#: src/components/booking/GuestParts.jsx:724
 #: src/components/booking/GuestSearchPanel.jsx:297
 #: src/components/common/PeriodFilter.jsx:28
 #: src/modules/Bookings/index.jsx:383
@@ -3909,7 +3909,7 @@ msgstr ""
 #: src/admin/routes.js:219
 #: src/admin/routes.js:239
 #: src/components/booking/RoomDetailsDialog.jsx:299
-#: src/modules/ContentTranslations/index.jsx:82
+#: src/modules/ContentTranslations/index.jsx:84
 #: src/modules/Rooms/Amenities.jsx:379
 #: src/modules/Rooms/components/RoomTypeForm.jsx:449
 #: src/modules/Rooms/index.jsx:209
@@ -4742,24 +4742,24 @@ msgstr ""
 msgid "Reordered the rates of %s"
 msgstr ""
 
-#: includes/Services/Reports/ReportRange.php:202
+#: includes/Services/Reports/ReportRange.php:217
 msgid "Choose a valid start date."
 msgstr ""
 
-#: includes/Services/Reports/ReportRange.php:205
+#: includes/Services/Reports/ReportRange.php:220
 msgid "Choose a valid end date."
 msgstr ""
 
-#: includes/Services/Reports/ReportRange.php:208
+#: includes/Services/Reports/ReportRange.php:223
 msgid "The end date must be on or after the start date."
 msgstr ""
 
-#: includes/Services/Reports/ReportRange.php:211
+#: includes/Services/Reports/ReportRange.php:226
 msgid "Choose check-in, check-out or booking date."
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/Services/Reports/ReportRange.php:221
+#: includes/Services/Reports/ReportRange.php:236
 #, php-format
 msgid "Choose a period of at most %d days."
 msgstr ""
@@ -5494,7 +5494,7 @@ msgstr ""
 #: templates/booking/confirmation.php:60
 #: src/components/common/ContentLanguage.jsx:82
 #: src/components/layout/UserMenu.jsx:207
-#: src/modules/ContentTranslations/index.jsx:268
+#: src/modules/ContentTranslations/index.jsx:291
 msgid "Language"
 msgstr ""
 
@@ -5517,7 +5517,7 @@ msgstr ""
 #: src/components/booking/GuestBookingOnePage.jsx:234
 #: src/components/booking/GuestParts.jsx:132
 #: src/components/booking/GuestParts.jsx:137
-#: src/components/booking/GuestParts.jsx:661
+#: src/components/booking/GuestParts.jsx:673
 msgid "Your stay"
 msgstr ""
 
@@ -5698,8 +5698,8 @@ msgstr ""
 
 #: templates/dashboard/login.php:32
 #: templates/dashboard/login.php:42
-#: src/components/booking/AccountBar.jsx:284
-#: src/components/booking/AccountBar.jsx:461
+#: src/components/booking/AccountBar.jsx:286
+#: src/components/booking/AccountBar.jsx:470
 #: src/components/booking/SignInDialog.jsx:329
 #: src/components/booking/SignInDialog.jsx:813
 #: src/components/booking/SignInDialog.jsx:870
@@ -6040,205 +6040,225 @@ msgstr ""
 msgid "Ask a manager if you need it."
 msgstr ""
 
-#: src/admin/proCatalog.js:66
+#: src/admin/proCatalog.js:67
 msgid "Close the hotel, a floor, a room type or a room for a while"
 msgstr ""
 
-#: src/admin/proCatalog.js:72
+#: src/admin/proCatalog.js:73
 msgid "Close the whole hotel, a floor, a room type or one room for any dates"
 msgstr ""
 
-#: src/admin/proCatalog.js:76
+#: src/admin/proCatalog.js:77
 msgid "Imported calendar blocks from Booking.com or Airbnb listed in one place"
 msgstr ""
 
-#: src/admin/proCatalog.js:88
+#: src/admin/proCatalog.js:89
 #: src/admin/routes.js:215
 #: src/modules/Rooms/index.jsx:218
 msgid "Floors"
 msgstr ""
 
-#: src/admin/proCatalog.js:89
+#: src/admin/proCatalog.js:90
 msgid "Name the floors of the hotel and group its rooms by floor"
 msgstr ""
 
-#: src/admin/proCatalog.js:94
+#: src/admin/proCatalog.js:95
 msgid "Add, rename and order floors; rooms are listed floor by floor"
 msgstr ""
 
-#: src/admin/proCatalog.js:98
+#: src/admin/proCatalog.js:99
 msgid "Block a whole floor for works or an event"
 msgstr ""
 
-#: src/admin/proCatalog.js:110
+#: src/admin/proCatalog.js:111
 msgid "Open, close and price your rooms by date"
 msgstr ""
 
-#: src/admin/proCatalog.js:116
+#: src/admin/proCatalog.js:117
 msgid "A month calendar per room type: price, open or close each date"
 msgstr ""
 
-#: src/admin/proCatalog.js:120
+#: src/admin/proCatalog.js:121
 msgid "Change a whole season at once with the bulk editor"
 msgstr ""
 
-#: src/admin/proCatalog.js:131
+#: src/admin/proCatalog.js:132
 msgid "Room availability"
 msgstr ""
 
-#: src/admin/proCatalog.js:132
+#: src/admin/proCatalog.js:133
 msgid "Which rooms are free for each stay window"
 msgstr ""
 
-#: src/admin/proCatalog.js:137
+#: src/admin/proCatalog.js:138
 msgid "Every room by type and floor: free, booked, held or blocked"
 msgstr ""
 
-#: src/admin/proCatalog.js:141
+#: src/admin/proCatalog.js:142
 msgid "Pick any window, or see right now, and export it"
 msgstr ""
 
-#: src/admin/proCatalog.js:153
+#: src/admin/proCatalog.js:154
 msgid "Rented and empty rooms in a period, by floor"
 msgstr ""
 
-#: src/admin/proCatalog.js:158
+#: src/admin/proCatalog.js:159
 msgid "Rented, empty, maintenance and out-of-service rooms for any period"
 msgstr ""
 
-#: src/admin/proCatalog.js:162
+#: src/admin/proCatalog.js:163
 msgid "Booked rooms floor by floor, with every booking listed"
 msgstr ""
 
-#: src/admin/proCatalog.js:172
+#: src/admin/proCatalog.js:173
 #: src/modules/Bookings/index.jsx:260
 msgid "Calendar sync"
 msgstr ""
 
-#: src/admin/proCatalog.js:173
+#: src/admin/proCatalog.js:174
 msgid "Share and read room calendars with channels"
 msgstr ""
 
-#: src/admin/proCatalog.js:178
+#: src/admin/proCatalog.js:179
 msgid "Export each room type as an iCal feed for Booking.com, Airbnb or Expedia"
 msgstr ""
 
-#: src/admin/proCatalog.js:182
+#: src/admin/proCatalog.js:183
 msgid "Import their bookings so rooms are never double-booked"
 msgstr ""
 
-#: src/admin/proCatalog.js:192
-#: src/admin/proCatalog.js:445
+#: src/admin/proCatalog.js:193
+#: src/admin/proCatalog.js:470
 msgid "Cash register"
 msgstr ""
 
-#: src/admin/proCatalog.js:193
+#: src/admin/proCatalog.js:194
 msgid "Open and close your register; what came in per payment method"
 msgstr ""
 
-#: src/admin/proCatalog.js:198
+#: src/admin/proCatalog.js:199
 msgid "Open and close the register for each shift"
 msgstr ""
 
-#: src/admin/proCatalog.js:202
+#: src/admin/proCatalog.js:203
 msgid "Totals per payment method, and the difference at closing"
 msgstr ""
 
-#: src/admin/proCatalog.js:212
-#: src/admin/proCatalog.js:463
+#: src/admin/proCatalog.js:213
+msgid "Expenses"
+msgstr ""
+
+#: src/admin/proCatalog.js:214
+msgid "Record what the hotel spends, with a photo of each receipt"
+msgstr ""
+
+#: src/admin/proCatalog.js:219
+msgid "Take a photo of the receipt with a phone or computer camera"
+msgstr ""
+
+#: src/admin/proCatalog.js:223
+msgid "Approvals, unpaid bills, monthly budgets per category"
+msgstr ""
+
+#: src/admin/proCatalog.js:227
+msgid "Expense report and what the hotel kept after expenses"
+msgstr ""
+
+#: src/admin/proCatalog.js:237
+#: src/admin/proCatalog.js:488
 msgid "Activity log"
 msgstr ""
 
-#: src/admin/proCatalog.js:213
+#: src/admin/proCatalog.js:238
 msgid "Who did what, when and from which device"
 msgstr ""
 
-#: src/admin/proCatalog.js:218
+#: src/admin/proCatalog.js:243
 msgid "Every booking, payment and setting change, with the person and the time"
 msgstr ""
 
-#: src/admin/proCatalog.js:222
+#: src/admin/proCatalog.js:247
 msgid "Filter by person, action or date, and archive old entries"
 msgstr ""
 
-#: src/admin/proCatalog.js:232
+#: src/admin/proCatalog.js:257
 msgid "Pricing rules"
 msgstr ""
 
-#: src/admin/proCatalog.js:233
+#: src/admin/proCatalog.js:258
 msgid "Seasonal, occupancy and booking-window prices"
 msgstr ""
 
-#: src/admin/proCatalog.js:238
+#: src/admin/proCatalog.js:263
 msgid "Higher prices for busy seasons and weekends"
 msgstr ""
 
-#: src/admin/proCatalog.js:242
+#: src/admin/proCatalog.js:267
 msgid "Early-booking and last-minute prices, and long-stay discounts"
 msgstr ""
 
-#: src/admin/proCatalog.js:253
+#: src/admin/proCatalog.js:278
 msgid "Staff files, contracts and documents"
 msgstr ""
 
-#: src/admin/proCatalog.js:258
+#: src/admin/proCatalog.js:283
 msgid "A file for each employee: contract, documents and shifts"
 msgstr ""
 
-#: src/admin/proCatalog.js:262
+#: src/admin/proCatalog.js:287
 msgid "Staff see their own profile and payslips"
 msgstr ""
 
-#: src/admin/proCatalog.js:272
-#: src/admin/proCatalog.js:427
+#: src/admin/proCatalog.js:297
+#: src/admin/proCatalog.js:452
 msgid "Payroll"
 msgstr ""
 
-#: src/admin/proCatalog.js:273
+#: src/admin/proCatalog.js:298
 msgid "Pay runs, payslips, taxes and contributions, and time off"
 msgstr ""
 
-#: src/admin/proCatalog.js:278
+#: src/admin/proCatalog.js:303
 msgid "Monthly pay runs with payslips"
 msgstr ""
 
-#: src/admin/proCatalog.js:279
+#: src/admin/proCatalog.js:304
 msgid "Deductions, contributions and time off"
 msgstr ""
 
-#: src/admin/proCatalog.js:289
+#: src/admin/proCatalog.js:314
 msgid "Access roles"
 msgstr ""
 
-#: src/admin/proCatalog.js:290
+#: src/admin/proCatalog.js:315
 msgid "Named roles such as Receptionist, with their permissions"
 msgstr ""
 
-#: src/admin/proCatalog.js:295
+#: src/admin/proCatalog.js:320
 msgid "Create your own roles and choose what each may do"
 msgstr ""
 
-#: src/admin/proCatalog.js:299
+#: src/admin/proCatalog.js:324
 msgid "Ask for a PIN before sensitive actions"
 msgstr ""
 
-#: src/admin/proCatalog.js:309
+#: src/admin/proCatalog.js:334
 msgid "Staff access"
 msgstr ""
 
-#: src/admin/proCatalog.js:310
+#: src/admin/proCatalog.js:335
 msgid "Each person’s access role, PIN and personal overrides"
 msgstr ""
 
-#: src/admin/proCatalog.js:315
+#: src/admin/proCatalog.js:340
 msgid "Give each person a role and a personal PIN"
 msgstr ""
 
-#: src/admin/proCatalog.js:319
+#: src/admin/proCatalog.js:344
 msgid "Allow or block single actions for one person"
 msgstr ""
 
-#: src/admin/proCatalog.js:336
+#: src/admin/proCatalog.js:361
 #: src/modules/Bookings/components/LineEditor.jsx:418
 #: src/modules/Bookings/Detail.jsx:858
 #: src/modules/Bookings/Detail.jsx:877
@@ -6246,83 +6266,83 @@ msgstr ""
 msgid "Add a room"
 msgstr ""
 
-#: src/admin/proCatalog.js:338
+#: src/admin/proCatalog.js:363
 msgid "Add another room to a booking already made, from its booking screen."
 msgstr ""
 
-#: src/admin/proCatalog.js:343
+#: src/admin/proCatalog.js:368
 msgid "Only rooms free for the stay are offered"
 msgstr ""
 
-#: src/admin/proCatalog.js:347
+#: src/admin/proCatalog.js:372
 msgid "The booking total and the invoice are updated"
 msgstr ""
 
-#: src/admin/proCatalog.js:365
+#: src/admin/proCatalog.js:390
 msgid "Extend stay"
 msgstr ""
 
-#: src/admin/proCatalog.js:367
+#: src/admin/proCatalog.js:392
 msgid "Let a guest in the room stay on for another slot, in the same room."
 msgstr ""
 
-#: src/admin/proCatalog.js:372
+#: src/admin/proCatalog.js:397
 msgid "Only the slots the room is free for are offered"
 msgstr ""
 
-#: src/admin/proCatalog.js:376
+#: src/admin/proCatalog.js:401
 msgid "The price is added to the booking and the invoice"
 msgstr ""
 
-#: src/admin/proCatalog.js:384
+#: src/admin/proCatalog.js:409
 msgid "Move to another room"
 msgstr ""
 
-#: src/admin/proCatalog.js:386
+#: src/admin/proCatalog.js:411
 msgid "Move a checked-in guest to another room of the same type during the stay."
 msgstr ""
 
-#: src/admin/proCatalog.js:391
+#: src/admin/proCatalog.js:416
 msgid "The stay is split at the move; the booking total stays the same"
 msgstr ""
 
-#: src/admin/proCatalog.js:395
+#: src/admin/proCatalog.js:420
 msgid "Put the room left in maintenance, with the reason"
 msgstr ""
 
-#: src/admin/proCatalog.js:399
+#: src/admin/proCatalog.js:424
 msgid "Lists the bookings still to come in that room"
 msgstr ""
 
-#: src/admin/proCatalog.js:419
+#: src/admin/proCatalog.js:444
 msgid "Departments and job titles"
 msgstr ""
 
-#: src/admin/proCatalog.js:428
+#: src/admin/proCatalog.js:453
 msgid "Taxes and contributions, and the vacation quota"
 msgstr ""
 
-#: src/admin/proCatalog.js:436
+#: src/admin/proCatalog.js:461
 msgid "Passcodes"
 msgstr ""
 
-#: src/admin/proCatalog.js:437
+#: src/admin/proCatalog.js:462
 msgid "PIN confirmation, the fallback PIN and the locked message"
 msgstr ""
 
-#: src/admin/proCatalog.js:446
+#: src/admin/proCatalog.js:471
 msgid "Whether payments need an open register"
 msgstr ""
 
-#: src/admin/proCatalog.js:454
+#: src/admin/proCatalog.js:479
 msgid "Automatic release"
 msgstr ""
 
-#: src/admin/proCatalog.js:455
+#: src/admin/proCatalog.js:480
 msgid "Free the room when a booking stays unpaid past its deadline"
 msgstr ""
 
-#: src/admin/proCatalog.js:464
+#: src/admin/proCatalog.js:489
 msgid "Archiving, removing archived entries and page views"
 msgstr ""
 
@@ -6464,7 +6484,7 @@ msgid "Shortcodes to place the booking pages on your site"
 msgstr ""
 
 #: src/admin/routes.js:323
-#: src/modules/ContentTranslations/index.jsx:260
+#: src/modules/ContentTranslations/index.jsx:283
 msgid "Translations"
 msgstr ""
 
@@ -6538,45 +6558,45 @@ msgid "Your rate plans appear here as cards on the site, with their times and \"
 msgstr ""
 
 #. translators: %s: the signed-in guest's name.
-#: src/components/booking/AccountBar.jsx:182
+#: src/components/booking/AccountBar.jsx:184
 #, js-format
 msgid "Signed in as %s. Your details are filled in for you."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:194
+#: src/components/booking/AccountBar.jsx:196
 #: src/components/layout/UserMenu.jsx:255
 msgid "Sign out"
 msgstr ""
 
 #. translators: %s: the guest's name (may be masked, e.g. "H••• R•••").
-#: src/components/booking/AccountBar.jsx:217
+#: src/components/booking/AccountBar.jsx:219
 #, js-format
 msgid "Welcome back, %s! Your details are ready for checkout. Now choose your room."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:223
+#: src/components/booking/AccountBar.jsx:225
 msgid "Welcome back! Your details are ready for checkout. Now choose your room."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:233
+#: src/components/booking/AccountBar.jsx:235
 msgid "Not you?"
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:242
+#: src/components/booking/AccountBar.jsx:244
 msgid "Booked with us before? Sign in and we will fill in your details."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:247
+#: src/components/booking/AccountBar.jsx:249
 msgid "Sign in and we will fill in your details, or create an account to book faster next time."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:252
+#: src/components/booking/AccountBar.jsx:254
 msgid "Create an account to book faster next time."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:296
-#: src/components/booking/AccountBar.jsx:472
-#: src/components/booking/AccountBar.jsx:478
+#: src/components/booking/AccountBar.jsx:298
+#: src/components/booking/AccountBar.jsx:481
+#: src/components/booking/AccountBar.jsx:487
 #: src/components/booking/SignInDialog.jsx:817
 #: src/components/booking/SignInDialog.jsx:891
 #: src/components/booking/SignInDialog.jsx:912
@@ -6584,43 +6604,47 @@ msgstr ""
 msgid "Create an account"
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:329
+#: src/components/booking/AccountBar.jsx:331
 msgid "Click “Express booking”."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:330
+#: src/components/booking/AccountBar.jsx:332
 msgid "Enter your phone number."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:332
+#: src/components/booking/AccountBar.jsx:334
 msgid "Your details are filled in for you. Then choose your room."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:336
+#: src/components/booking/AccountBar.jsx:338
 msgid "Your details are filled in for you. Then your room is chosen automatically for you."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:349
+#: src/components/booking/AccountBar.jsx:351
 msgid "Booked with us before? Book in a few seconds."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:378
+#: src/components/booking/AccountBar.jsx:380
 msgid "First time here? Just choose your dates and room below."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:385
+#: src/components/booking/AccountBar.jsx:387
 msgid "You can also:"
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:408
+#: src/components/booking/AccountBar.jsx:410
+msgid "No problem. Choose your room, then enter your details at checkout."
+msgstr ""
+
+#: src/components/booking/AccountBar.jsx:416
 msgid "We do not know this number yet. Choose your room, then enter your details at checkout."
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:447
+#: src/components/booking/AccountBar.jsx:456
 msgid "Sign in to book"
 msgstr ""
 
-#: src/components/booking/AccountBar.jsx:450
+#: src/components/booking/AccountBar.jsx:459
 msgid "Please sign in to your account to book a room. Your details are then filled in for you."
 msgstr ""
 
@@ -6724,7 +6748,7 @@ msgstr ""
 #: src/modules/Bookings/components/LineEditor.jsx:375
 #: src/modules/Bookings/components/PaymentsPanel.jsx:391
 #: src/modules/Bookings/Detail.jsx:647
-#: src/modules/ContentTranslations/index.jsx:217
+#: src/modules/ContentTranslations/index.jsx:240
 #: src/modules/Dashboard/index.jsx:178
 #: src/modules/Guests/components/GuestStays.jsx:48
 #: src/modules/Guests/Detail.jsx:133
@@ -6877,13 +6901,13 @@ msgstr ""
 msgid "Arrival time"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:116
+#: src/components/booking/ExpressCheckout.jsx:118
 msgid "Enter the 6-digit code."
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:145
-#: src/components/booking/GuestParts.jsx:429
-#: src/components/booking/GuestParts.jsx:671
+#: src/components/booking/ExpressCheckout.jsx:147
+#: src/components/booking/GuestParts.jsx:439
+#: src/components/booking/GuestParts.jsx:683
 #: src/components/booking/RateDetailsDialog.jsx:105
 #: src/components/booking/RoomDetailsDialog.jsx:260
 #: src/components/booking/SignInDialog.jsx:629
@@ -6897,47 +6921,49 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:187
+#: src/components/booking/ExpressCheckout.jsx:189
 msgid "Enter your phone number so we can recognise you and speed up your booking."
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:194
+#: src/components/booking/ExpressCheckout.jsx:196
 #: src/modules/Settings/sections/Accounts.jsx:190
 msgid "Phone number"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:214
+#: src/components/booking/ExpressCheckout.jsx:216
 #: src/components/booking/GuestBookingSteps.jsx:698
-#: src/components/booking/GuestParts.jsx:812
+#: src/components/booking/GuestParts.jsx:824
 #: src/modules/Rooms/components/MoveRoomDialog.jsx:254
 msgid "Continue"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:221
+#: src/components/booking/ExpressCheckout.jsx:223
 msgid "Fill in my details myself"
 msgstr ""
 
-#. translators: 1: e-mail or SMS, 2: where it went, e.g. "a•••@gmail.com".
 #: src/components/booking/ExpressCheckout.jsx:236
-#, js-format
-msgid "Welcome back! We sent a 6-digit code by %1$s to %2$s. Enter it to fill in your details."
+msgid "If this number is on file, we have sent a 6-digit code to the e-mail or phone we have for it. Enter it to fill in your details."
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:246
+#: src/components/booking/ExpressCheckout.jsx:243
 #: src/modules/Settings/sections/Phone.jsx:133
 msgid "Code"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:274
+#: src/components/booking/ExpressCheckout.jsx:271
 msgid "Fill in my details"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:286
+#: src/components/booking/ExpressCheckout.jsx:283
 msgid "Send a new code"
 msgstr ""
 
-#: src/components/booking/ExpressCheckout.jsx:299
+#: src/components/booking/ExpressCheckout.jsx:296
 msgid "Use another number"
+msgstr ""
+
+#: src/components/booking/ExpressCheckout.jsx:316
+msgid "I did not get a code: fill in my details myself"
 msgstr ""
 
 #. translators: %d: step number.
@@ -7204,22 +7230,22 @@ msgstr ""
 msgid "Continue my booking"
 msgstr ""
 
-#: src/components/booking/GuestParts.jsx:438
+#: src/components/booking/GuestParts.jsx:448
 msgid "How many rooms?"
 msgstr ""
 
-#: src/components/booking/GuestParts.jsx:459
-#: src/components/booking/GuestParts.jsx:759
+#: src/components/booking/GuestParts.jsx:469
+#: src/components/booking/GuestParts.jsx:771
 msgid "One room less"
 msgstr ""
 
-#: src/components/booking/GuestParts.jsx:463
-#: src/components/booking/GuestParts.jsx:763
+#: src/components/booking/GuestParts.jsx:473
+#: src/components/booking/GuestParts.jsx:775
 msgid "One room more"
 msgstr ""
 
 #. translators: %d: most rooms the guest can take.
-#: src/components/booking/GuestParts.jsx:476
+#: src/components/booking/GuestParts.jsx:488
 #, js-format
 msgid "Up to %d room."
 msgid_plural "Up to %d rooms."
@@ -7227,14 +7253,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the party, e.g. 2 adults · 1 child.
-#: src/components/booking/GuestParts.jsx:486
-#: src/components/booking/GuestParts.jsx:741
+#: src/components/booking/GuestParts.jsx:498
+#: src/components/booking/GuestParts.jsx:753
 #, js-format
 msgid "Each room: %s."
 msgstr ""
 
-#: src/components/booking/GuestParts.jsx:497
-#: src/components/booking/GuestParts.jsx:798
+#: src/components/booking/GuestParts.jsx:509
+#: src/components/booking/GuestParts.jsx:810
 #: src/components/common/NotesPanel.jsx:126
 #: src/components/icons/IconPicker.jsx:545
 #: src/modules/Bookings/components/CheckInDialog.jsx:157
@@ -7259,7 +7285,7 @@ msgid "Cancel"
 msgstr ""
 
 #. translators: %d: number of rooms.
-#: src/components/booking/GuestParts.jsx:506
+#: src/components/booking/GuestParts.jsx:518
 #, js-format
 msgid "Book %d room"
 msgid_plural "Book %d rooms"
@@ -7267,7 +7293,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: check-out date, 2: check-out time.
-#: src/components/booking/GuestParts.jsx:606
+#: src/components/booking/GuestParts.jsx:618
 #, js-format
 msgid "Check-out: %1$s at %2$s"
 msgstr ""
@@ -8275,7 +8301,7 @@ msgid "Keep editing"
 msgstr ""
 
 #: src/components/common/LeaveGuard.jsx:193
-#: src/modules/ContentTranslations/index.jsx:483
+#: src/modules/ContentTranslations/index.jsx:506
 #: src/modules/Rooms/components/RatesTab.jsx:557
 #: src/modules/Rooms/components/RoomTypeForm.jsx:588
 #: src/modules/Settings/index.jsx:220
@@ -8584,7 +8610,7 @@ msgstr ""
 
 #: src/components/icons/IconPicker.jsx:330
 #: src/modules/Bookings/index.jsx:224
-#: src/modules/ContentTranslations/index.jsx:282
+#: src/modules/ContentTranslations/index.jsx:305
 #: src/modules/Rooms/AllRooms.jsx:292
 msgid "All"
 msgstr ""
@@ -9738,120 +9764,120 @@ msgstr ""
 msgid "Undo the check-in of room %s?"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:37
+#: src/modules/ContentTranslations/index.jsx:39
 msgid "Room type names"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:41
+#: src/modules/ContentTranslations/index.jsx:43
 msgid "Room type short descriptions"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:46
+#: src/modules/ContentTranslations/index.jsx:48
 msgid "Room type descriptions"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:48
+#: src/modules/ContentTranslations/index.jsx:50
 msgid "Basic HTML is allowed."
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:52
+#: src/modules/ContentTranslations/index.jsx:54
 msgid "Rate plan names"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:56
+#: src/modules/ContentTranslations/index.jsx:58
 msgid "Rate plan tags"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:60
+#: src/modules/ContentTranslations/index.jsx:62
 msgid "Rate plan policies"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:62
+#: src/modules/ContentTranslations/index.jsx:64
 msgid "Basic formatting is allowed. Start a line with * or - for a bullet point."
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:69
+#: src/modules/ContentTranslations/index.jsx:71
 msgid "Rate plan check-in and check-out rules"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:74
+#: src/modules/ContentTranslations/index.jsx:76
 msgid "One rule per line."
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:78
+#: src/modules/ContentTranslations/index.jsx:80
 msgid "Amenity sections"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:86
+#: src/modules/ContentTranslations/index.jsx:88
 msgid "Floor names"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:131
+#: src/modules/ContentTranslations/index.jsx:154
 msgid "Copy the original text"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:181
+#: src/modules/ContentTranslations/index.jsx:204
 msgid "The translations could not be saved."
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:207
+#: src/modules/ContentTranslations/index.jsx:230
 msgid "The translations could not be loaded."
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:227
+#: src/modules/ContentTranslations/index.jsx:250
 msgid "Nothing to translate yet"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:231
+#: src/modules/ContentTranslations/index.jsx:254
 msgid "Room types, rate plans, amenities and floors appear here once they are added."
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:243
+#: src/modules/ContentTranslations/index.jsx:266
 msgid "No other language to translate into"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:247
+#: src/modules/ContentTranslations/index.jsx:270
 msgid "Install another language on the site to translate your content."
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:261
+#: src/modules/ContentTranslations/index.jsx:284
 msgid "Each text shows filled in under the language it is typed in. Translate it under the other languages. Guests see their language on the room page, the rooms list and the booking form; text left empty shows as typed."
 msgstr ""
 
 #. translators: %d: number of texts without a translation.
-#: src/modules/ContentTranslations/index.jsx:288
+#: src/modules/ContentTranslations/index.jsx:311
 #, js-format
 msgid "Not translated (%d)"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:308
-#: src/modules/ContentTranslations/index.jsx:312
+#: src/modules/ContentTranslations/index.jsx:331
+#: src/modules/ContentTranslations/index.jsx:335
 msgid "Search the text"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:327
+#: src/modules/ContentTranslations/index.jsx:350
 msgid "No text matches your search"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:331
+#: src/modules/ContentTranslations/index.jsx:354
 msgid "Everything is translated"
 msgstr ""
 
 #. translators: %s: language, e.g. 🇬🇧 English.
-#: src/modules/ContentTranslations/index.jsx:375
+#: src/modules/ContentTranslations/index.jsx:398
 #, js-format
 msgid "Typed in %s"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:450
+#: src/modules/ContentTranslations/index.jsx:473
 msgid "Original text"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:474
+#: src/modules/ContentTranslations/index.jsx:497
 msgid "Discard changes"
 msgstr ""
 
-#: src/modules/ContentTranslations/index.jsx:484
+#: src/modules/ContentTranslations/index.jsx:507
 msgid "Save translations"
 msgstr ""
 

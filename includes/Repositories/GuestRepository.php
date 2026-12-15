@@ -19,6 +19,25 @@ defined( 'ABSPATH' ) || exit;
 class GuestRepository extends BaseRepository {
 
 	/**
+	 * Most name words the search matches (each must appear); more are ignored.
+	 */
+	private const NAME_WORDS = 10;
+
+	/**
+	 * The list's and the lookup's WHERE, as fixed text: every part is switched
+	 * by its own bound flag or value. Values in filterArgs()' order.
+	 */
+	private const FILTER_SQL = "deleted_at IS NULL
+		AND ( %s = '' OR standing = %s )
+		AND ( %d = 0
+			OR ( %d = 1 AND name_search LIKE %s AND name_search LIKE %s AND name_search LIKE %s AND name_search LIKE %s AND name_search LIKE %s
+				AND name_search LIKE %s AND name_search LIKE %s AND name_search LIKE %s AND name_search LIKE %s AND name_search LIKE %s )
+			OR ( %d = 1 AND email_key LIKE %s )
+			OR ( %d = 1 AND reference = %s )
+			OR ( %s <> '' AND phone_tail = %s )
+			OR ( %s <> '' AND phone_e164 LIKE %s ) )";
+
+	/**
 	 * Model class.
 	 *
 	 * @var string
@@ -142,14 +161,14 @@ class GuestRepository extends BaseRepository {
 	 */
 	public function page( array $filters, int $page, int $per ): array {
 		global $wpdb;
-		list( $where, $args ) = $this->filterSql( $filters );
-		$table                = rtbp_table( 'guests' );
+		$args  = $this->filterArgs( $filters );
+		$table = rtbp_table( 'guests' );
 		// Recently seen first; guests who never stayed by newest record.
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $where holds only fixed conditions with placeholders.
-		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( $table ), $args ) ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- FILTER_SQL is a class constant (fixed text); every value is bound.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ' . self::FILTER_SQL, array_merge( array( $table ), $args ) ) );
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM %i WHERE $where ORDER BY last_stay_at IS NULL, last_stay_at DESC, id DESC LIMIT %d OFFSET %d",
+				'SELECT * FROM %i WHERE ' . self::FILTER_SQL . ' ORDER BY last_stay_at IS NULL, last_stay_at DESC, id DESC LIMIT %d OFFSET %d',
 				array_merge( array( $table ), $args, array( $per, ( max( 1, $page ) - 1 ) * $per ) )
 			),
 			ARRAY_A
@@ -171,12 +190,12 @@ class GuestRepository extends BaseRepository {
 	 */
 	public function lookup( array $terms, int $limit ): array {
 		global $wpdb;
-		list( $where, $args ) = $this->filterSql( array( 'q' => $terms ) );
-		$tail                 = $terms['tail'] ?? '';
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $where holds only fixed conditions with placeholders.
+		$args = $this->filterArgs( array( 'q' => $terms ) );
+		$tail = $terms['tail'] ?? '';
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- FILTER_SQL is a class constant (fixed text); every value is bound.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM %i WHERE $where ORDER BY ( %s <> '' AND phone_tail = %s ) DESC, name_search, id LIMIT %d",
+				'SELECT * FROM %i WHERE ' . self::FILTER_SQL . " ORDER BY ( %s <> '' AND phone_tail = %s ) DESC, name_search, id LIMIT %d",
 				array_merge( array( rtbp_table( 'guests' ) ), $args, array( $tail, $tail, $limit ) )
 			),
 			ARRAY_A
@@ -251,20 +270,27 @@ class GuestRepository extends BaseRepository {
 	 */
 	public function refreshStays( ?int $guest_id = null ): void {
 		global $wpdb;
-		$in    = "'" . implode( "','", ReportRepository::OCCUPYING_STATUSES ) . "'";
-		$where = null === $guest_id ? '1 = 1' : $wpdb->prepare( 'g.id = %d', $guest_id );
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $in holds fixed status names, $where is prepared above.
+		$statuses = ReportRepository::OCCUPYING_STATUSES;
+		// One %s per status: the statuses are bound like any value.
+		$in = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
+		// 0 = every guest; a guest id of 0 or less matches nobody (-1), as before.
+		$one = null === $guest_id ? 0 : ( $guest_id > 0 ? $guest_id : -1 );
+		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $in is one %s per status, each status bound.
 		$wpdb->query(
 			$wpdb->prepare(
 				"UPDATE %i g SET
 					g.stays_count = ( SELECT COUNT(*) FROM %i b WHERE b.guest_id = g.id AND b.deleted_at IS NULL AND b.status IN ( $in ) ),
 					g.last_stay_at = ( SELECT MAX( br.start_at ) FROM %i br JOIN %i b ON b.id = br.booking_id
 						WHERE b.guest_id = g.id AND b.deleted_at IS NULL AND b.status IN ( $in ) AND br.status IN ( $in ) )
-				WHERE $where",
-				rtbp_table( 'guests' ),
-				rtbp_table( 'bookings' ),
-				rtbp_table( 'booking_rooms' ),
-				rtbp_table( 'bookings' )
+				WHERE ( %d = 0 OR g.id = %d )",
+				array_merge(
+					array( rtbp_table( 'guests' ), rtbp_table( 'bookings' ) ),
+					$statuses,
+					array( rtbp_table( 'booking_rooms' ), rtbp_table( 'bookings' ) ),
+					$statuses,
+					$statuses,
+					array( $one, $one )
+				)
 			)
 		);
 		// phpcs:enable
@@ -295,47 +321,34 @@ class GuestRepository extends BaseRepository {
 	}
 
 	/**
-	 * The WHERE clause for the list and the lookup.
+	 * The values bound to FILTER_SQL, in its order (0 or '' switches a part off).
 	 *
 	 * @param array $filters `{ q?: { name, digits, tail, email }, standing? }`.
-	 * @return array{0: string, 1: array} SQL (placeholders only) and bindings.
+	 * @return array
 	 */
-	private function filterSql( array $filters ): array {
+	private function filterArgs( array $filters ): array {
 		global $wpdb;
-		$where = array( 'deleted_at IS NULL' );
-		$args  = array();
-		if ( ! empty( $filters['standing'] ) ) {
-			$where[] = 'standing = %s';
-			$args[]  = (string) $filters['standing'];
+		$standing = (string) ( $filters['standing'] ?? '' );
+		$q        = is_array( $filters['q'] ?? null ) ? $filters['q'] : array(
+			'name'   => '',
+			'digits' => '',
+			'tail'   => '',
+			'email'  => '',
+		);
+		$name   = (string) $q['name'];
+		$digits = (string) $q['digits'];
+		$args   = array( $standing, $standing, ( '' !== $name || '' !== $digits ) ? 1 : 0 );
+		// Every word must appear: "kone awa" finds "Awa Koné". Unused slots match any name.
+		$words  = '' !== $name ? array_slice( explode( ' ', $name ), 0, self::NAME_WORDS ) : array();
+		$args[] = $words ? 1 : 0;
+		for ( $i = 0; $i < self::NAME_WORDS; $i++ ) {
+			$args[] = isset( $words[ $i ] ) ? '%' . $wpdb->esc_like( $words[ $i ] ) . '%' : '%';
 		}
-		$q = $filters['q'] ?? null;
-		if ( is_array( $q ) && ( '' !== $q['name'] || '' !== $q['digits'] ) ) {
-			$any = array();
-			if ( '' !== $q['name'] ) {
-				// Every word must appear: "kone awa" finds "Awa Koné".
-				$words = array();
-				foreach ( explode( ' ', $q['name'] ) as $word ) {
-					$words[] = 'name_search LIKE %s';
-					$args[]  = '%' . $wpdb->esc_like( $word ) . '%';
-				}
-				$any[] = '( ' . implode( ' AND ', $words ) . ' )';
-				// An e-mail starts with what was typed.
-				$any[]  = 'email_key LIKE %s';
-				$args[] = $wpdb->esc_like( $q['email'] ) . '%';
-				$any[]  = 'reference = %s';
-				$args[] = strtoupper( $q['email'] );
-			}
-			if ( '' !== $q['digits'] ) {
-				// Digits-only phone matching (legacy): the tail, or part of the number.
-				if ( '' !== $q['tail'] ) {
-					$any[]  = 'phone_tail = %s';
-					$args[] = $q['tail'];
-				}
-				$any[]  = 'phone_e164 LIKE %s';
-				$args[] = '%' . $wpdb->esc_like( $q['digits'] ) . '%';
-			}
-			$where[] = '( ' . implode( ' OR ', $any ) . ' )';
-		}
-		return array( implode( ' AND ', $where ), $args );
+		// An e-mail starts with what was typed; a guest reference matches whole.
+		array_push( $args, $words ? 1 : 0, $wpdb->esc_like( (string) $q['email'] ) . '%', $words ? 1 : 0, strtoupper( (string) $q['email'] ) );
+		// Digits-only phone matching (legacy): the tail, or part of the number.
+		$tail = '' !== $digits ? (string) $q['tail'] : '';
+		array_push( $args, $tail, $tail, $digits, '%' . $wpdb->esc_like( $digits ) . '%' );
+		return $args;
 	}
 }

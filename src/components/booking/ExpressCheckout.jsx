@@ -1,9 +1,10 @@
 /**
  * Express booking (Settings → Guest accounts): a returning guest enters
- * their phone number and, when the hotel knows it, the 6-digit code sent to
- * them; their details then fill the form (Frontend\ExpressCheckout). A new
- * number only fills the phone field. Nothing personal is shown before the
- * code: a phone number alone proves nothing. With verification off, a known
+ * their phone number and the 6-digit code sent to them; their details then
+ * fill the form (Frontend\ExpressCheckout). Every number gets the same
+ * answer ("if we know it, a code is on its way"), so the popup never tells
+ * whether a number is on file; a new guest picks "I did not get a code" and
+ * only the phone is filled in. With verification off, a known
  * number is `recognised` at once: a masked hint, and the server fills the
  * name, e-mail and document on file at booking.
  *
@@ -16,7 +17,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { X } from 'lucide-react';
 
 import { post } from '@/api/client';
@@ -33,7 +34,8 @@ import { invalidPhoneMessage, isPhoneValid } from '@/lib/phone';
  * @param {string}   props.phone    The phone already in the form.
  * @param {Function} props.onKnown  Called with `( details, token )` after the code.
  * @param {Function} props.onRecognised Called with `{ token, hint, phone }` (no code asked).
- * @param {Function} props.onNew    Called with the phone (E.164) of a number to type details for.
+ * @param {Function} props.onNew    Called with the phone (E.164) of a number to type details for,
+ *                                 and `true` when the guest got no code (not "unknown").
  * @param {Function} props.onClose  Close without filling anything.
  * @return {JSX.Element} Popup.
  */
@@ -49,7 +51,7 @@ export default function ExpressCheckout( {
 	const embed = embedKey ? { embed: embedKey } : {};
 	const [ phone, setPhone ] = useState( initial || '' );
 	const [ code, setCode ] = useState( '' );
-	// `{ challenge, channel, to, phone }` once a code was sent.
+	// `{ challenge, phone }` once a code was asked for.
 	const [ sent, setSent ] = useState( null );
 	const [ error, setError ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
@@ -231,14 +233,9 @@ export default function ExpressCheckout( {
 							className="space-y-5"
 						>
 							<p className="m-0 text-sm text-muted-foreground">
-								{ sprintf(
-									/* translators: 1: e-mail or SMS, 2: where it went, e.g. "a•••@gmail.com". */
-									__(
-										'Welcome back! We sent a 6-digit code by %1$s to %2$s. Enter it to fill in your details.',
-										'radius-hotel-booking'
-									),
-									sent.channel,
-									sent.to
+								{ __(
+									'If this number is on file, we have sent a 6-digit code to the e-mail or phone we have for it. Enter it to fill in your details.',
+									'radius-hotel-booking'
 								) }
 							</p>
 							<div ref={ codeRef }>
@@ -302,6 +299,25 @@ export default function ExpressCheckout( {
 									) }
 								</button>
 							</div>
+							<button
+								type="button"
+								className="m-0 block w-full cursor-pointer border-0 bg-transparent p-0 text-center text-sm font-medium text-muted-foreground underline-offset-2 hover:text-heading hover:underline"
+								onClick={ () =>
+									// A number the rules reject is not put in the form: the guest types it there.
+									onNew(
+										sent.phone ||
+											( isPhoneValid( phone )
+												? phone
+												: '' ),
+										true
+									)
+								}
+							>
+								{ __(
+									'I did not get a code: fill in my details myself',
+									'radius-hotel-booking'
+								) }
+							</button>
 						</form>
 					) }
 				</div>

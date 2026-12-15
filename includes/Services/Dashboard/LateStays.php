@@ -67,28 +67,36 @@ class LateStays {
 		$now    = $now ?? Dates::now();
 		$cutoff = Dates::to_gmt_db( $now->modify( '-' . self::delay() . ' minutes' ) );
 		$since  = Dates::to_gmt_db( $now->modify( '-1 day' ) );
-		$where  = $wpdb->prepare(
-			"( ( br.status = 'confirmed' AND br.start_at_gmt <= %s AND br.end_at_gmt > %s )
-				OR ( br.status = 'checked_in' AND br.occupied_until_gmt <= %s ) )",
-			$cutoff,
-			$since,
-			$cutoff
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a live poll.
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*)
+				FROM %i br JOIN %i b ON b.id = br.booking_id AND b.deleted_at IS NULL LEFT JOIN %i g ON g.id = b.guest_id
+				WHERE ( ( br.status = 'confirmed' AND br.start_at_gmt <= %s AND br.end_at_gmt > %s )
+					OR ( br.status = 'checked_in' AND br.occupied_until_gmt <= %s ) )",
+				rtbp_table( 'booking_rooms' ),
+				rtbp_table( 'bookings' ),
+				rtbp_table( 'guests' ),
+				$cutoff,
+				$since,
+				$cutoff
+			)
 		);
-		$from   = $wpdb->prepare(
-			'FROM %i br JOIN %i b ON b.id = br.booking_id AND b.deleted_at IS NULL LEFT JOIN %i g ON g.id = b.guest_id',
-			rtbp_table( 'booking_rooms' ),
-			rtbp_table( 'bookings' ),
-			rtbp_table( 'guests' )
-		);
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $from and $where are prepared above; a live poll.
-		$total = (int) $wpdb->get_var( "SELECT COUNT(*) {$from} WHERE {$where}" );
 		$rows  = $total ? (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT br.id, br.booking_id, b.reference, br.room_number, br.status, br.start_at_gmt, br.occupied_until_gmt,
 					TRIM( CONCAT( COALESCE( g.first_name, '' ), ' ', COALESCE( g.last_name, '' ) ) ) AS guest
-				{$from} WHERE {$where}
+				FROM %i br JOIN %i b ON b.id = br.booking_id AND b.deleted_at IS NULL LEFT JOIN %i g ON g.id = b.guest_id
+				WHERE ( ( br.status = 'confirmed' AND br.start_at_gmt <= %s AND br.end_at_gmt > %s )
+					OR ( br.status = 'checked_in' AND br.occupied_until_gmt <= %s ) )
 				ORDER BY IF( br.status = 'checked_in', br.occupied_until_gmt, br.start_at_gmt ), br.id
 				LIMIT %d",
+				rtbp_table( 'booking_rooms' ),
+				rtbp_table( 'bookings' ),
+				rtbp_table( 'guests' ),
+				$cutoff,
+				$since,
+				$cutoff,
 				self::LIMIT
 			),
 			ARRAY_A

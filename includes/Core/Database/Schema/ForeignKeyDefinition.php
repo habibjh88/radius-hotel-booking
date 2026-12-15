@@ -207,18 +207,30 @@ class ForeignKeyDefinition {
 		}
 
 		$name              = $this->name ?: $this->generateName(); //phpcs:ignore
+		$referencedTable   = $wpdb->prefix . $this->referencedTable;
+		// DDL cannot bind identifiers through prepare(): each name must be a plain
+		// identifier, and the referential actions come from a fixed list.
+		foreach ( array_merge( array( $name, $referencedTable ), $this->columns, $this->referencedColumns ) as $identifier ) {
+			if ( ! is_string( $identifier ) || ! preg_match( '/^[A-Za-z0-9_]{1,64}$/', $identifier ) ) {
+				throw new Exception( 'Foreign key names must be plain identifiers' );
+			}
+		}
+		foreach ( array( $this->onUpdate, $this->onDelete ) as $action ) {
+			if ( $action && ! in_array( strtoupper( (string) $action ), array( 'CASCADE', 'SET NULL', 'RESTRICT', 'NO ACTION', 'SET DEFAULT' ), true ) ) {
+				throw new Exception( 'Unknown foreign key action' );
+			}
+		}
 		$columns           = '`' . implode( '`, `', $this->columns ) . '`';
 		$referencedColumns = '`' . implode( '`, `', $this->referencedColumns ) . '`';
-		$referencedTable   = $wpdb->prefix . $this->referencedTable;
 
 		$sql = "CONSTRAINT `{$name}` FOREIGN KEY ({$columns}) REFERENCES `{$referencedTable}` ({$referencedColumns})";
 
 		if ( $this->onUpdate ) {
-			$sql .= " ON UPDATE {$this->onUpdate}";
+			$sql .= ' ON UPDATE ' . strtoupper( (string) $this->onUpdate );
 		}
 
 		if ( $this->onDelete ) {
-			$sql .= " ON DELETE {$this->onDelete}";
+			$sql .= ' ON DELETE ' . strtoupper( (string) $this->onDelete );
 		}
 
 		return $sql;

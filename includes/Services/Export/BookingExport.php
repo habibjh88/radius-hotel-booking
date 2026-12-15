@@ -202,10 +202,10 @@ class BookingExport {
 	 */
 	private function chunk( ReportRange $range, int $after ): array {
 		global $wpdb;
-		$period = 'created' === $range->mode
-			? $wpdb->prepare( 'b.created_at_gmt >= %s AND b.created_at_gmt < %s', $range->from_gmt, $range->to_gmt )
-			: $wpdb->prepare( 'br.start_at_gmt >= %s AND br.start_at_gmt < %s', $range->from_gmt, $range->to_gmt );
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $period is prepared above; an export reads each row once.
+		// 1 = the period is the booking's creation, 0 = the stay's start. MySQL
+		// drops the branch the flag rules out before it reads a row.
+		$created = 'created' === $range->mode ? 1 : 0;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- an export reads each row once.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT br.id AS line_id, br.booking_id, br.room_number, br.floor_name, br.rate_plan_name, br.start_at, br.end_at,
@@ -220,19 +220,27 @@ class BookingExport {
 				JOIN %i b ON b.id = br.booking_id AND b.deleted_at IS NULL
 				LEFT JOIN %i t ON t.id = br.room_type_id
 				LEFT JOIN %i g ON g.id = b.guest_id
-				WHERE {$period} AND br.id > %d
+				WHERE ( ( 1 = %d AND b.created_at_gmt >= %s AND b.created_at_gmt < %s )
+					OR ( 0 = %d AND br.start_at_gmt >= %s AND br.start_at_gmt < %s ) )
+					AND br.id > %d
 				ORDER BY br.id
 				LIMIT %d",
 				rtbp_table( 'booking_rooms' ),
 				rtbp_table( 'bookings' ),
 				rtbp_table( 'room_types' ),
 				rtbp_table( 'guests' ),
+				$created,
+				$range->from_gmt,
+				$range->to_gmt,
+				$created,
+				$range->from_gmt,
+				$range->to_gmt,
 				$after,
 				self::CHUNK
 			),
 			ARRAY_A
 		);
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		// A failed read must never look like "no more rows": the file would stop
 		// early and still be stored (and archived bookings deleted).
 		if ( null === $rows || '' !== (string) $wpdb->last_error ) {
@@ -252,21 +260,21 @@ class BookingExport {
 		if ( ! $booking_ids ) {
 			return array();
 		}
-		$ids = implode( ',', array_map( 'intval', $booking_ids ) );
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $ids are integers; once per chunk.
+		$booking_ids  = array_values( array_map( 'intval', $booking_ids ) );
+		$placeholders = implode( ', ', array_fill( 0, count( $booking_ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $placeholders is one %d per id, each id bound; once per chunk.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT p.booking_id, SUBSTRING_INDEX( GROUP_CONCAT( p.method ORDER BY p.received_at_gmt DESC, p.id DESC SEPARATOR '|' ), '|', 1 ) AS method
 				FROM %i p
-				WHERE p.booking_id IN ( {$ids} ) AND p.type = 'payment'
+				WHERE p.booking_id IN ( {$placeholders} ) AND p.type = 'payment'
 					AND NOT EXISTS ( SELECT 1 FROM %i v WHERE v.voids_payment_id = p.id )
 				GROUP BY p.booking_id",
-				rtbp_table( 'payments' ),
-				rtbp_table( 'payments' )
+				array_merge( array( rtbp_table( 'payments' ) ), $booking_ids, array( rtbp_table( 'payments' ) ) )
 			),
 			ARRAY_A
 		);
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$out = array();
 		foreach ( (array) $rows as $row ) {
 			$out[ (int) $row['booking_id'] ] = (string) $row['method'];
