@@ -78,13 +78,13 @@ class AvailabilityRepository {
 		if ( ! $room_type_ids ) {
 			return array();
 		}
-		$placeholders = implode( ',', array_fill( 0, count( $room_type_ids ), '%d' ) );
+		$placeholders = implode( ', ', array_fill( 0, count( $room_type_ids ), '%d' ) );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $placeholders is only "%d,…".
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT r.id, r.room_type_id, r.floor_id, r.number, r.state, r.state_note, COALESCE( f.name, '' ) AS floor_name
 				FROM %i r LEFT JOIN %i f ON f.id = r.floor_id
-				WHERE r.room_type_id IN ( $placeholders ) AND r.deleted_at IS NULL
+				WHERE r.room_type_id IN ( {$placeholders} ) AND r.deleted_at IS NULL
 				ORDER BY f.sort_order, r.floor_id, r.number_sort, r.id",
 				array_merge( array( rtbp_table( 'rooms' ), rtbp_table( 'floors' ) ), $room_type_ids )
 			),
@@ -123,8 +123,8 @@ class AvailabilityRepository {
 			$now_gmt = Dates::to_gmt_db( Dates::now() );
 		}
 
-		$rooms    = implode( ',', array_fill( 0, count( $room_ids ), '%d' ) );
-		$statuses = implode( ',', array_fill( 0, count( self::OCCUPYING ), '%s' ) );
+		$rooms    = implode( ', ', array_fill( 0, count( $room_ids ), '%d' ) );
+		$statuses = implode( ', ', array_fill( 0, count( self::OCCUPYING ), '%s' ) );
 
 		// Lines: occupying status, overlapping the envelope, the edited line
 		// excluded (`id <> 0` excludes nothing). A guest still checked in past
@@ -133,27 +133,6 @@ class AvailabilityRepository {
 		// sold or moved into while they are there.
 		// Holds: not expired, not the requester's own token ('' matches no row).
 		// Blocks: the property, the room, its room type or its floor.
-		$sql = "SELECT br.room_id, br.start_at_gmt AS s,
-				IF( br.status = 'checked_in' AND br.occupied_until_gmt < %s, %s, br.occupied_until_gmt ) AS e,
-				'line' AS kind, br.booking_id AS ref_id, COALESCE( bk.reference, '' ) AS label
-			FROM %i br LEFT JOIN %i bk ON bk.id = br.booking_id
-			WHERE br.room_id IN ( $rooms ) AND br.status IN ( $statuses ) AND br.id <> %d
-				AND br.start_at_gmt < %s
-				AND ( br.occupied_until_gmt > %s OR ( br.status = 'checked_in' AND %s >= %s ) )
-			UNION ALL
-			SELECT h.room_id, h.start_at_gmt, h.end_at_gmt, 'hold', h.id, ''
-			FROM %i h
-			WHERE h.room_id IN ( $rooms ) AND h.expires_at_gmt > %s AND h.token <> %s
-				AND h.start_at_gmt < %s AND h.end_at_gmt > %s
-			UNION ALL
-			SELECT r.id, b.start_at_gmt, b.end_at_gmt, 'block', b.id, b.reason
-			FROM %i b INNER JOIN %i r ON (
-					b.scope = 'property'
-					OR ( b.scope = 'room' AND b.scope_id = r.id )
-					OR ( b.scope = 'room_type' AND b.scope_id = r.room_type_id )
-					OR ( b.scope = 'floor' AND b.scope_id = r.floor_id )
-				)
-			WHERE r.id IN ( $rooms ) AND b.start_at_gmt < %s AND b.end_at_gmt > %s";
 
 		$args = array_merge(
 			array( $now_gmt, $to_gmt, rtbp_table( 'booking_rooms' ), rtbp_table( 'bookings' ) ),
@@ -166,8 +145,34 @@ class AvailabilityRepository {
 			array( $to_gmt, $from_gmt )
 		);
 
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $rooms / $statuses are only "%d,…" / "%s,…" placeholder lists; every value is bound. Live inventory: never cached.
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $rooms / $statuses are one %d per room / one %s per status (array_fill); every value is bound. Live inventory: never cached.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT br.room_id, br.start_at_gmt AS s,
+						IF( br.status = 'checked_in' AND br.occupied_until_gmt < %s, %s, br.occupied_until_gmt ) AS e,
+						'line' AS kind, br.booking_id AS ref_id, COALESCE( bk.reference, '' ) AS label
+					FROM %i br LEFT JOIN %i bk ON bk.id = br.booking_id
+					WHERE br.room_id IN ( {$rooms} ) AND br.status IN ( {$statuses} ) AND br.id <> %d
+						AND br.start_at_gmt < %s
+						AND ( br.occupied_until_gmt > %s OR ( br.status = 'checked_in' AND %s >= %s ) )
+					UNION ALL
+					SELECT h.room_id, h.start_at_gmt, h.end_at_gmt, 'hold', h.id, ''
+					FROM %i h
+					WHERE h.room_id IN ( {$rooms} ) AND h.expires_at_gmt > %s AND h.token <> %s
+						AND h.start_at_gmt < %s AND h.end_at_gmt > %s
+					UNION ALL
+					SELECT r.id, b.start_at_gmt, b.end_at_gmt, 'block', b.id, b.reason
+					FROM %i b INNER JOIN %i r ON (
+							b.scope = 'property'
+							OR ( b.scope = 'room' AND b.scope_id = r.id )
+							OR ( b.scope = 'room_type' AND b.scope_id = r.room_type_id )
+							OR ( b.scope = 'floor' AND b.scope_id = r.floor_id )
+						)
+					WHERE r.id IN ( {$rooms} ) AND b.start_at_gmt < %s AND b.end_at_gmt > %s",
+				$args
+			),
+			ARRAY_A
+		);
 		// phpcs:enable
 		// A failed read must never look like "nothing booked": that would let
 		// the write path book over existing stays (critical review, M08).
@@ -255,11 +260,11 @@ class AvailabilityRepository {
 		if ( ! $room_ids ) {
 			return array();
 		}
-		$placeholders = implode( ',', array_fill( 0, count( $room_ids ), '%d' ) );
+		$placeholders = implode( ', ', array_fill( 0, count( $room_ids ), '%d' ) );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $placeholders is only "%d,…"; a row lock.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, room_type_id, floor_id, number, state FROM %i WHERE id IN ( $placeholders ) AND deleted_at IS NULL ORDER BY id FOR UPDATE",
+				"SELECT id, room_type_id, floor_id, number, state FROM %i WHERE id IN ( {$placeholders} ) AND deleted_at IS NULL ORDER BY id FOR UPDATE",
 				array_merge( array( rtbp_table( 'rooms' ) ), $room_ids )
 			),
 			ARRAY_A
@@ -290,11 +295,11 @@ class AvailabilityRepository {
 			return array();
 		}
 		$default      = max( 0, (int) rtbp_setting( 'booking', 'bufferMinutes', 0 ) );
-		$placeholders = implode( ',', array_fill( 0, count( $room_type_ids ), '%d' ) );
+		$placeholders = implode( ', ', array_fill( 0, count( $room_type_ids ), '%d' ) );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $placeholders is only "%d,…".
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, buffer_minutes FROM %i WHERE id IN ( $placeholders )",
+				"SELECT id, buffer_minutes FROM %i WHERE id IN ( {$placeholders} )",
 				array_merge( array( rtbp_table( 'room_types' ) ), $room_type_ids )
 			)
 		);

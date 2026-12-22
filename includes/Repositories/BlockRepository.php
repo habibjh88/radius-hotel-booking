@@ -20,6 +20,18 @@ defined( 'ABSPATH' ) || exit;
 class BlockRepository extends BaseRepository {
 
 	/**
+	 * The select with labels (fixed text; five %i for the tables of tables()).
+	 */
+	private const SELECT_SQL = "SELECT b.*,
+				CASE b.scope WHEN 'floor' THEN f.name WHEN 'room_type' THEN t.name WHEN 'room' THEN r.number ELSE '' END AS target,
+				COALESCE( rt.name, '' ) AS room_type_name, COALESCE( rt.id, 0 ) AS room_type_id
+			FROM %i b
+			LEFT JOIN %i f ON b.scope = 'floor' AND f.id = b.scope_id
+			LEFT JOIN %i t ON b.scope = 'room_type' AND t.id = b.scope_id
+			LEFT JOIN %i r ON b.scope = 'room' AND r.id = b.scope_id
+			LEFT JOIN %i rt ON rt.id = r.room_type_id";
+
+	/**
 	 * Model class.
 	 *
 	 * @var string
@@ -45,7 +57,7 @@ class BlockRepository extends BaseRepository {
 		// Coming blocks soonest first; finished ones latest first.
 		$upcoming = 1 === $kind ? 1 : 0;
 
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- select() returns fixed SQL with %i placeholders; every value is bound. Live inventory: never cached.
+		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- SELECT_SQL is a class constant (fixed text); every value is bound. Live inventory: never cached.
 		$total = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM %i b
@@ -56,7 +68,7 @@ class BlockRepository extends BaseRepository {
 		);
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				$this->select() . "
+				self::SELECT_SQL . "
 				WHERE ( %d = 0 OR ( %d = 1 AND b.end_at_gmt > %s ) OR ( %d = 2 AND b.end_at_gmt <= %s ) )
 					AND ( %s = '' OR b.scope = %s )
 				ORDER BY CASE WHEN %d = 1 THEN b.start_at_gmt END ASC, CASE WHEN %d = 1 THEN b.id END ASC,
@@ -86,10 +98,10 @@ class BlockRepository extends BaseRepository {
 		if ( ! $ids ) {
 			return array();
 		}
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $placeholders is only "%d,…"; select() is fixed SQL. Live inventory.
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $placeholders is one %d per id, each id bound; SELECT_SQL is a class constant. Live inventory.
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( $this->select() . " WHERE b.id IN ( $placeholders ) ORDER BY b.start_at_gmt, b.id", array_merge( $this->tables(), $ids ) ),
+			$wpdb->prepare( self::SELECT_SQL . " WHERE b.id IN ( {$placeholders} ) ORDER BY b.start_at_gmt, b.id", array_merge( $this->tables(), $ids ) ),
 			ARRAY_A
 		);
 		// phpcs:enable
@@ -131,12 +143,12 @@ class BlockRepository extends BaseRepository {
 	 */
 	public function linesInside( string $scope, int $scope_id, string $start_gmt, string $end_gmt ): int {
 		global $wpdb;
-		$statuses = implode( ',', array_fill( 0, count( AvailabilityRepository::OCCUPYING ), '%s' ) );
-		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $statuses is only "%s,…". Live count.
+		$statuses = implode( ', ', array_fill( 0, count( AvailabilityRepository::OCCUPYING ), '%s' ) );
+		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $statuses is one %s per status, each status bound. Live count.
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM %i br INNER JOIN %i r ON r.id = br.room_id
-				WHERE br.status IN ( $statuses ) AND br.start_at_gmt < %s AND br.occupied_until_gmt > %s
+				WHERE br.status IN ( {$statuses} ) AND br.start_at_gmt < %s AND br.occupied_until_gmt > %s
 					AND ( %s = 'property'
 						OR ( %s = 'room' AND r.id = %d )
 						OR ( %s = 'room_type' AND r.room_type_id = %d )
@@ -212,23 +224,7 @@ class BlockRepository extends BaseRepository {
 	}
 
 	/**
-	 * The select with labels (placeholders for the five tables of tables()).
-	 *
-	 * @return string
-	 */
-	private function select(): string {
-		return "SELECT b.*,
-				CASE b.scope WHEN 'floor' THEN f.name WHEN 'room_type' THEN t.name WHEN 'room' THEN r.number ELSE '' END AS target,
-				COALESCE( rt.name, '' ) AS room_type_name, COALESCE( rt.id, 0 ) AS room_type_id
-			FROM %i b
-			LEFT JOIN %i f ON b.scope = 'floor' AND f.id = b.scope_id
-			LEFT JOIN %i t ON b.scope = 'room_type' AND t.id = b.scope_id
-			LEFT JOIN %i r ON b.scope = 'room' AND r.id = b.scope_id
-			LEFT JOIN %i rt ON rt.id = r.room_type_id";
-	}
-
-	/**
-	 * Tables for select().
+	 * Tables for SELECT_SQL.
 	 *
 	 * @return string[]
 	 */

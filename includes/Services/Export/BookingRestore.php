@@ -728,7 +728,7 @@ class BookingRestore {
 		global $wpdb;
 		$found = array();
 		foreach ( array_chunk( array_map( 'strval', $references ), 500 ) as $chunk ) {
-			$marks = implode( ',', array_fill( 0, count( $chunk ), '%s' ) );
+			$marks = implode( ', ', array_fill( 0, count( $chunk ), '%s' ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $marks are placeholders, read fresh.
 			foreach ( (array) $wpdb->get_col( $wpdb->prepare( "SELECT reference FROM %i WHERE reference IN ( {$marks} )", array_merge( array( rtbp_table( 'bookings' ) ), $chunk ) ) ) as $reference ) {
 				$found[ strtoupper( (string) $reference ) ] = true;

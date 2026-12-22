@@ -31,11 +31,11 @@ class RateCalendarRepository {
 		if ( ! $room_type_ids || $from > $to ) {
 			return array();
 		}
-		$placeholders = implode( ',', array_fill( 0, count( $room_type_ids ), '%d' ) );
+		$placeholders = implode( ', ', array_fill( 0, count( $room_type_ids ), '%d' ) );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $placeholders is only "%d,…". Live inventory: never cached.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT room_type_id, rate_plan_id, date, price_override, is_closed FROM %i WHERE room_type_id IN ( $placeholders ) AND date BETWEEN %s AND %s",
+				"SELECT room_type_id, rate_plan_id, date, price_override, is_closed FROM %i WHERE room_type_id IN ( {$placeholders} ) AND date BETWEEN %s AND %s",
 				array_merge( array( rtbp_table( 'rate_calendar' ) ), $room_type_ids, array( $from, $to ) )
 			),
 			ARRAY_A

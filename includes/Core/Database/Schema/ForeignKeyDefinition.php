@@ -15,6 +15,30 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class ForeignKeyDefinition {
 	/**
+	 * ON UPDATE clauses by action (fixed text; '' = no clause).
+	 */
+	public const ON_UPDATE_SQL = array(
+		''            => '',
+		'CASCADE'     => ' ON UPDATE CASCADE',
+		'SET NULL'    => ' ON UPDATE SET NULL',
+		'RESTRICT'    => ' ON UPDATE RESTRICT',
+		'NO ACTION'   => ' ON UPDATE NO ACTION',
+		'SET DEFAULT' => ' ON UPDATE SET DEFAULT',
+	);
+
+	/**
+	 * ON DELETE clauses by action (fixed text; '' = no clause).
+	 */
+	public const ON_DELETE_SQL = array(
+		''            => '',
+		'CASCADE'     => ' ON DELETE CASCADE',
+		'SET NULL'    => ' ON DELETE SET NULL',
+		'RESTRICT'    => ' ON DELETE RESTRICT',
+		'NO ACTION'   => ' ON DELETE NO ACTION',
+		'SET DEFAULT' => ' ON DELETE SET DEFAULT',
+	);
+
+	/**
 	 * An array of columns that are part of the foreign key constraint.
 	 *
 	 * @var array<string>
@@ -194,46 +218,41 @@ class ForeignKeyDefinition {
 	}
 
 	/**
-	 * Generates the SQL statement for creating a foreign key constraint.
+	 * The constraint's parts, each checked, for Schema::addForeignKeys() to bind:
+	 * names go in through %i, the referential actions pick one of the fixed
+	 * ON_UPDATE_SQL / ON_DELETE_SQL fragments ('' = none).
 	 *
-	 * @return string The SQL string defining the foreign key constraint.
+	 * @return array{name: string, columns: string[], table: string, references: string[], on_update: string, on_delete: string}
 	 * @throws Exception If the referenced table or columns are not properly defined.
 	 */
-	public function toSql(): string {
+	public function parts(): array {
 		global $wpdb;
 
 		if ( ! $this->referencedTable || empty( $this->referencedColumns ) ) {
 			throw new Exception( 'Foreign key must reference a table and columns' );
 		}
 
-		$name              = $this->name ?: $this->generateName(); //phpcs:ignore
-		$referencedTable   = $wpdb->prefix . $this->referencedTable;
-		// DDL cannot bind identifiers through prepare(): each name must be a plain
-		// identifier, and the referential actions come from a fixed list.
+		$name            = $this->name ?: $this->generateName(); //phpcs:ignore
+		$referencedTable = $wpdb->prefix . $this->referencedTable;
 		foreach ( array_merge( array( $name, $referencedTable ), $this->columns, $this->referencedColumns ) as $identifier ) {
 			if ( ! is_string( $identifier ) || ! preg_match( '/^[A-Za-z0-9_]{1,64}$/', $identifier ) ) {
 				throw new Exception( 'Foreign key names must be plain identifiers' );
 			}
 		}
-		foreach ( array( $this->onUpdate, $this->onDelete ) as $action ) {
-			if ( $action && ! in_array( strtoupper( (string) $action ), array( 'CASCADE', 'SET NULL', 'RESTRICT', 'NO ACTION', 'SET DEFAULT' ), true ) ) {
-				throw new Exception( 'Unknown foreign key action' );
-			}
-		}
-		$columns           = '`' . implode( '`, `', $this->columns ) . '`';
-		$referencedColumns = '`' . implode( '`, `', $this->referencedColumns ) . '`';
-
-		$sql = "CONSTRAINT `{$name}` FOREIGN KEY ({$columns}) REFERENCES `{$referencedTable}` ({$referencedColumns})";
-
-		if ( $this->onUpdate ) {
-			$sql .= ' ON UPDATE ' . strtoupper( (string) $this->onUpdate );
+		$on_update = strtoupper( (string) $this->onUpdate );
+		$on_delete = strtoupper( (string) $this->onDelete );
+		if ( ! isset( self::ON_UPDATE_SQL[ $on_update ], self::ON_DELETE_SQL[ $on_delete ] ) ) {
+			throw new Exception( 'Unknown foreign key action' );
 		}
 
-		if ( $this->onDelete ) {
-			$sql .= ' ON DELETE ' . strtoupper( (string) $this->onDelete );
-		}
-
-		return $sql;
+		return array(
+			'name'       => $name,
+			'columns'    => array_values( $this->columns ),
+			'table'      => $referencedTable,
+			'references' => array_values( $this->referencedColumns ),
+			'on_update'  => $on_update,
+			'on_delete'  => $on_delete,
+		);
 	}
 
 	/**

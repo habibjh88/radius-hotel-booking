@@ -164,7 +164,8 @@ class Settings extends BaseModel {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- lists the plugin's own option names.
 		$results = $wpdb->get_col(
 			$wpdb->prepare(
-				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+				'SELECT option_name FROM %i WHERE option_name LIKE %s',
+				$wpdb->options,
 				$pattern
 			)
 		);

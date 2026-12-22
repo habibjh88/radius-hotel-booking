@@ -115,7 +115,8 @@ function rtbp_uninstall_site(): void {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	$wpdb->query(
 		$wpdb->prepare(
-			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+			'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
+			$wpdb->options,
 			$wpdb->esc_like( 'rtbp_' ) . '%',
 			$wpdb->esc_like( '_transient_rtbp_' ) . '%',
 			$wpdb->esc_like( '_transient_timeout_rtbp_' ) . '%'

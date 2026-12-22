@@ -188,10 +188,19 @@ class Schema {
 					}
 				}
 
-				// The table goes in through %i; toSql() holds only identifiers it has checked
-				// against [A-Za-z0-9_] and ON UPDATE / ON DELETE actions from a fixed list.
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- see above; a migration.
-				$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD ', $tableName ) . $foreignKey->toSql() );
+				// Every name goes in through %i (one per column); the actions are
+				// fixed fragments (class constants) picked by a checked key.
+				$parts   = $foreignKey->parts();
+				$columns = implode( ', ', array_fill( 0, count( $parts['columns'] ), '%i' ) );
+				$refs    = implode( ', ', array_fill( 0, count( $parts['references'] ), '%i' ) );
+				// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- $columns / $refs are one %i per name, each name bound; the actions are class-constant text picked by a checked key; a migration.
+				$wpdb->query(
+					$wpdb->prepare(
+						"ALTER TABLE %i ADD CONSTRAINT %i FOREIGN KEY ( {$columns} ) REFERENCES %i ( {$refs} )" . ForeignKeyDefinition::ON_UPDATE_SQL[ $parts['on_update'] ] . ForeignKeyDefinition::ON_DELETE_SQL[ $parts['on_delete'] ],
+						array_merge( array( $tableName, $parts['name'] ), $parts['columns'], array( $parts['table'] ), $parts['references'] )
+					)
+				);
+				// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 			} catch ( Exception $e ) {
 				// Log error but don't stop execution
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- server-side record of a failed schema change.

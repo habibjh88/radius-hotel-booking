@@ -90,11 +90,11 @@ class RoomRepository extends BaseRepository {
 		if ( ! $numbers ) {
 			return array();
 		}
-		$placeholders = implode( ',', array_fill( 0, count( $numbers ), '%s' ) );
+		$placeholders = implode( ', ', array_fill( 0, count( $numbers ), '%s' ) );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $placeholders is only "%s,%s,…", one per value.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT r.number, t.name FROM %i r LEFT JOIN %i t ON t.id = r.room_type_id WHERE r.number IN ( $placeholders )",
+				"SELECT r.number, t.name FROM %i r LEFT JOIN %i t ON t.id = r.room_type_id WHERE r.number IN ( {$placeholders} )",
 				array_merge( array( rtbp_table( 'rooms' ), rtbp_table( 'room_types' ) ), $numbers )
 			)
 		);

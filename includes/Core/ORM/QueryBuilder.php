@@ -28,9 +28,24 @@ class QueryBuilder {
 	private const IDENTIFIER = '/^[A-Za-z_][A-Za-z0-9_]{0,63}(\.[A-Za-z_][A-Za-z0-9_]{0,63})?$/';
 
 	/**
-	 * Comparison operators paginate() accepts in a `condition` (they are inlined too).
+	 * Comparison operators paginate() accepts in a `condition`.
 	 */
 	private const CONDITION_OPERATORS = array( '=', '!=', '<>', '<', '<=', '>', '>=', 'LIKE', 'NOT LIKE' );
+
+	/**
+	 * The SQL text of each operator (fixed text, picked by the checked operator).
+	 */
+	private const OPERATOR_SQL = array(
+		'='        => ' = ',
+		'!='       => ' != ',
+		'<>'       => ' <> ',
+		'<'        => ' < ',
+		'<='       => ' <= ',
+		'>'        => ' > ',
+		'>='       => ' >= ',
+		'LIKE'     => ' LIKE ',
+		'NOT LIKE' => ' NOT LIKE ',
+	);
 
 	/**
 	 * Whether a column name is safe to inline into SQL.
@@ -47,8 +62,8 @@ class QueryBuilder {
 	}
 
 	/**
-	 * A column or table name checked before it is inlined into SQL (a name
-	 * cannot be bound as a value): anything but a plain identifier is refused.
+	 * A column or table name checked before it is bound through %i: anything
+	 * but a plain identifier is refused.
 	 *
 	 * @param mixed $name Column (`name`, `b.name`) or table name.
 	 * @return string
@@ -62,7 +77,20 @@ class QueryBuilder {
 	}
 
 	/**
-	 * A comparison operator checked against a fixed list before it is inlined.
+	 * A column name as SQL placeholders plus the names to bind: `%i` for
+	 * `name`, `%i.%i` for `alias.name` (%i would quote the dot as part of one name).
+	 *
+	 * @param mixed $name Column (`name`, `b.name`) or table name.
+	 * @return array{0: string, 1: string[]} Placeholder text, names to bind.
+	 * @throws \InvalidArgumentException When it is not a plain identifier.
+	 */
+	private static function name( $name ): array {
+		$names = explode( '.', self::identifier( $name ) );
+		return array( 2 === count( $names ) ? '%i.%i' : '%i', $names );
+	}
+
+	/**
+	 * A comparison operator's SQL text, from a fixed list (with spaces around it).
 	 *
 	 * @param mixed $operator Operator.
 	 * @return string
@@ -70,10 +98,10 @@ class QueryBuilder {
 	 */
 	private static function comparison( $operator ): string {
 		$operator = strtoupper( trim( (string) $operator ) );
-		if ( ! in_array( $operator, self::CONDITION_OPERATORS, true ) ) {
+		if ( ! isset( self::OPERATOR_SQL[ $operator ] ) ) {
 			throw new \InvalidArgumentException( 'Unsupported SQL operator.' );
 		}
-		return $operator;
+		return self::OPERATOR_SQL[ $operator ];
 	}
 
 	/**
@@ -165,17 +193,6 @@ class QueryBuilder {
 	 */
 	private ?int $offset = null;
 	/**
-	 * An array of bindings for the query parameters.
-	 * This array holds the values that will be bound to the query placeholders,
-	 * ensuring that the query is executed safely and efficiently.
-	 * This is particularly important for preventing SQL injection attacks
-	 * and ensuring that the query parameters are properly escaped.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private array $bindings = array();
-
-	/**
 	 * Whether to select distinct rows only.
 	 *
 	 * @var bool
@@ -255,8 +272,6 @@ class QueryBuilder {
 			'boolean'  => 'AND',
 		);
 
-		$this->bindings[] = $value;
-
 		return $this;
 	}
 
@@ -299,8 +314,6 @@ class QueryBuilder {
 			'boolean'  => 'OR',
 		);
 
-		$this->bindings[] = $value;
-
 		return $this;
 	}
 
@@ -326,9 +339,6 @@ class QueryBuilder {
 				'query'   => $query,
 				'boolean' => $boolean,
 			);
-
-			// Merge bindings from nested query.
-			$this->bindings = array_merge( $this->bindings, $query->bindings );
 		}
 
 		return $this;
@@ -345,8 +355,7 @@ class QueryBuilder {
 		if ( empty( $values ) ) {
 			// Empty IN() is invalid SQL; add an impossible condition instead.
 			$this->wheres[] = array(
-				'type'    => 'raw',
-				'sql'     => '0 = 1',
+				'type'    => 'none',
 				'boolean' => 'AND',
 			);
 
@@ -359,8 +368,6 @@ class QueryBuilder {
 			'values'  => $values,
 			'boolean' => 'AND',
 		);
-
-		$this->bindings = array_merge( $this->bindings, $values );
 
 		return $this;
 	}
@@ -433,8 +440,6 @@ class QueryBuilder {
 			'boolean' => 'AND',
 		);
 
-		$this->bindings = array_merge( $this->bindings, $values );
-
 		return $this;
 	}
 
@@ -449,8 +454,7 @@ class QueryBuilder {
 	public function orWhereIn( string $column, array $values ): self {
 		if ( empty( $values ) ) {
 			$this->wheres[] = array(
-				'type'    => 'raw',
-				'sql'     => '0 = 1',
+				'type'    => 'none',
 				'boolean' => 'OR',
 			);
 
@@ -463,8 +467,6 @@ class QueryBuilder {
 			'values'  => $values,
 			'boolean' => 'OR',
 		);
-
-		$this->bindings = array_merge( $this->bindings, $values );
 
 		return $this;
 	}
@@ -489,8 +491,6 @@ class QueryBuilder {
 			'boolean' => 'OR',
 		);
 
-		$this->bindings = array_merge( $this->bindings, $values );
-
 		return $this;
 	}
 
@@ -511,8 +511,6 @@ class QueryBuilder {
 			'boolean' => 'AND',
 		);
 
-		$this->bindings = array_merge( $this->bindings, $values );
-
 		return $this;
 	}
 
@@ -531,8 +529,6 @@ class QueryBuilder {
 			'values'  => $values,
 			'boolean' => 'OR',
 		);
-
-		$this->bindings = array_merge( $this->bindings, $values );
 
 		return $this;
 	}
@@ -553,8 +549,6 @@ class QueryBuilder {
 			'boolean' => 'AND',
 		);
 
-		$this->bindings = array_merge( $this->bindings, $values );
-
 		return $this;
 	}
 
@@ -573,8 +567,6 @@ class QueryBuilder {
 			'values'  => $values,
 			'boolean' => 'OR',
 		);
-
-		$this->bindings = array_merge( $this->bindings, $values );
 
 		return $this;
 	}
@@ -597,7 +589,6 @@ class QueryBuilder {
 			'boolean'  => 'AND',
 		);
 
-		$this->bindings[] = $value;
 		return $this;
 	}
 
@@ -618,8 +609,6 @@ class QueryBuilder {
 			'value'    => $value,
 			'boolean'  => 'OR',
 		);
-
-		$this->bindings[] = $value;
 
 		return $this;
 	}
@@ -646,46 +635,6 @@ class QueryBuilder {
 	 */
 	public function orWhereDateEquals( string $column, string $date ): self {
 		return $this->orWhereDate( $column, '=', $date );
-	}
-
-	/**
-	 * Adds a raw SQL query to the where clause with optional bindings.
-	 *
-	 * @param string $sql The raw SQL string to be used in the where clause.
-	 * @param array $bindings An optional array of bindings to replace placeholders in the SQL string.
-	 *
-	 * @return self The current instance for method chaining.
-	 */
-	public function whereRaw( string $sql, array $bindings = array() ): self {
-		$this->wheres[] = array(
-			'type'    => 'raw',
-			'sql'     => $sql,
-			'boolean' => 'AND',
-		);
-
-		$this->bindings = array_merge( $this->bindings, $bindings );
-
-		return $this;
-	}
-
-	/**
-	 * Adds a raw SQL condition to the query using an 'OR' logical operator.
-	 *
-	 * @param string $sql The raw SQL condition to be added.
-	 * @param array $bindings Optional bindings to replace placeholders within the raw SQL condition.
-	 *
-	 * @return self The current query builder instance for method chaining.
-	 */
-	public function orWhereRaw( string $sql, array $bindings = array() ): self {
-		$this->wheres[] = array(
-			'type'    => 'raw',
-			'sql'     => $sql,
-			'boolean' => 'OR',
-		);
-
-		$this->bindings = array_merge( $this->bindings, $bindings );
-
-		return $this;
 	}
 
 	// Option 2: Add specific date range methods
@@ -742,8 +691,6 @@ class QueryBuilder {
 			'boolean' => 'AND',
 		);
 
-		$this->bindings[] = $month;
-
 		return $this;
 	}
 
@@ -762,8 +709,6 @@ class QueryBuilder {
 			'value'   => $year,
 			'boolean' => 'AND',
 		);
-
-		$this->bindings[] = $year;
 
 		return $this;
 	}
@@ -854,26 +799,6 @@ class QueryBuilder {
 	}
 
 	/**
-	 * Order by a raw SQL expression.
-	 *
-	 * The expression is inlined into the query, so never pass user input here.
-	 *
-	 * @param string $expression Raw SQL ordering expression.
-	 * @param string $direction  ASC or DESC.
-	 *
-	 * @return self
-	 */
-	public function orderByRaw( string $expression, string $direction = 'ASC' ): self {
-		$direction      = strtoupper( $direction );
-		$this->orders[] = array(
-			'type'       => 'raw',
-			'expression' => $expression,
-			'direction'  => 'DESC' === $direction ? 'DESC' : 'ASC',
-		);
-		return $this;
-	}
-
-	/**
 	 * Groups the query results based on the specified column.
 	 *
 	 * @param string $column The name of the column to group by.
@@ -882,22 +807,6 @@ class QueryBuilder {
 	 */
 	public function groupBy( string $column ): self {
 		$this->groups[] = $column;
-
-		return $this;
-	}
-
-	/**
-	 * Adds a raw group by expression to the query builder.
-	 *
-	 * @param string $expression The raw SQL expression to group the query results by.
-	 *
-	 * @return self The current instance of the query builder.
-	 */
-	public function groupByRaw( string $expression ): self {
-		$this->groups[] = array(
-			'type'       => 'raw',
-			'expression' => $expression,
-		);
 
 		return $this;
 	}
@@ -956,10 +865,10 @@ class QueryBuilder {
 	 * @return array The results of the executed query.
 	 */
 	public function get(): array {
-		$sql      = $this->buildSelectQuery();
-		$prepared = $this->connection->prepare( $sql, ...$this->bindings );
+		list( $sql, $args ) = $this->buildSelectQuery();
 
-		return $this->connection->get_results( $prepared );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- built from fixed text: names as %i, values as %s, limits as %d, every one bound.
+		return $this->connection->get_results( $this->connection->prepare( $sql, ...$args ) );
 	}
 
 	/**
@@ -968,10 +877,10 @@ class QueryBuilder {
 	 * @return bool Returns true if the query does not return any rows, otherwise false.
 	 */
 	public function isEmpty() {
-		$sql      = $this->buildSelectQuery();
-		$prepared = $this->connection->prepare( $sql, ...$this->bindings );
+		list( $sql, $args ) = $this->buildSelectQuery();
 
-		return $this->connection->get_var( $prepared ) === null;
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- built from fixed text: names as %i, values as %s, limits as %d, every one bound.
+		return $this->connection->get_var( $this->connection->prepare( $sql, ...$args ) ) === null;
 	}
 
 	/**
@@ -1034,16 +943,10 @@ class QueryBuilder {
 	 * @return int The total count of records.
 	 */
 	public function count(): int {
-		$originalSelects = $this->selects;
-		$this->selects   = array( 'COUNT(*) as count' );
+		list( $sql, $args ) = $this->buildSelectQuery( 'count' );
 
-		$sql      = $this->buildSelectQuery();
-		$prepared = $this->connection->prepare( $sql, ...$this->bindings );
-		$result   = $this->connection->get_var( $prepared );
-
-		$this->selects = $originalSelects;
-
-		return (int) $result;
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- built from fixed text: names as %i, values as %s, limits as %d, every one bound.
+		return (int) $this->connection->get_var( $this->connection->prepare( $sql, ...$args ) );
 	}
 
 	/**
@@ -1103,20 +1006,23 @@ class QueryBuilder {
 
 		if ( $searchColumn && $searchData && is_string( $searchColumn ) && is_scalar( $searchData ) ) {
 			global $wpdb;
-			$columns    = array_filter(
-				array_map( 'trim', explode( ',', $searchColumn ) ),
-				static fn( $col ) => self::isSafeIdentifier( $col, false )
+			$columns    = array_values(
+				array_filter(
+					array_map( 'trim', explode( ',', $searchColumn ) ),
+					static fn( $col ) => self::isSafeIdentifier( $col, false )
+				)
 			);
 			$like_value = '%' . $wpdb->esc_like( (string) $searchData ) . '%';
-			$conditions = array();
 
-			foreach ( $columns as $col ) {
-				// A column name cannot be a prepare() placeholder; isSafeIdentifier() allows only [A-Za-z0-9_].
-				$conditions[] = $wpdb->prepare( '%i LIKE %s', $col, $like_value );
-			}
-
-			if ( $conditions ) {
-				$query = $query->whereRaw( '(' . implode( ' OR ', $conditions ) . ')' );
+			if ( $columns ) {
+				// ( col_a LIKE %s OR col_b LIKE %s … ): each name bound as %i, the term as %s.
+				$query = $query->where(
+					static function ( QueryBuilder $search ) use ( $columns, $like_value ) {
+						foreach ( $columns as $col ) {
+							$search->orWhere( $col, 'LIKE', $like_value );
+						}
+					}
+				);
 				$total = $query->count();
 			}
 		}
@@ -1132,26 +1038,27 @@ class QueryBuilder {
 	 * @return int|false Returns the ID of the inserted record as an integer on success, or false on failure.
 	 */
 	public function insert( array $data ): int|false {
-		$columns      = array_map( array( self::class, 'identifier' ), array_keys( $data ) );
+		$columns      = array();
 		$placeholders = array();
-		$values       = array();
+		$args         = array( $this->table );
+		foreach ( array_keys( $data ) as $column ) {
+			list( $sql, $names ) = self::name( $column );
+			$columns[]           = $sql;
+			$args                = array_merge( $args, $names );
+		}
 		foreach ( $data as $value ) {
 			// NULL stays NULL: a %s placeholder would store '' (0 in a numeric column).
 			$placeholders[] = null === $value ? 'NULL' : '%s';
 			if ( null !== $value ) {
-				$values[] = $value;
+				$args[] = $value;
 			}
 		}
 
-		$sql = sprintf(
-			'INSERT INTO %s (%s) VALUES (%s)',
-			$this->table,
-			implode( ', ', $columns ),
-			implode( ', ', $placeholders )
-		);
+		// Fixed text only: one %i per name, one %s (or NULL) per value.
+		$sql = 'INSERT INTO %i (' . implode( ', ', $columns ) . ') VALUES (' . implode( ', ', $placeholders ) . ')';
 
-		$prepared = $this->connection->prepare( $sql, ...$values );
-		$result   = $this->connection->query( $prepared );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- built from fixed text: names as %i, values as %s, every one bound.
+		$result = $this->connection->query( $this->connection->prepare( $sql, ...$args ) );
 
 		return false !== $result ? $this->connection->insert_id() : false;
 	}
@@ -1165,29 +1072,30 @@ class QueryBuilder {
 	 */
 	public function update( array $data ): int|false {
 		$setParts = array();
-		$bindings = array();
+		$args     = array( $this->table );
 
 		foreach ( $data as $column => $value ) {
-			$column = self::identifier( $column );
+			list( $name, $names ) = self::name( $column );
+			$args                 = array_merge( $args, $names );
 			if ( null === $value ) {
 				// NULL stays NULL: a %s placeholder would store '' (0 in a numeric column).
-				$setParts[] = "$column = NULL";
+				$setParts[] = $name . ' = NULL';
 				continue;
 			}
-			$setParts[] = "$column = %s";
-			$bindings[] = $value;
+			$setParts[] = $name . ' = %s';
+			$args[]     = $value;
 		}
 
-		$sql = sprintf( 'UPDATE %s SET %s', $this->table, implode( ', ', $setParts ) );
+		$sql = 'UPDATE %i SET ' . implode( ', ', $setParts );
 
 		if ( ! empty( $this->wheres ) ) {
-			$sql     .= ' WHERE ' . $this->buildWhereClause();
-			$bindings = array_merge( $bindings, $this->bindings );
+			list( $where, $where_args ) = $this->buildWhereClause();
+			$sql                       .= ' WHERE ' . $where;
+			$args                       = array_merge( $args, $where_args );
 		}
 
-		$prepared = $this->connection->prepare( $sql, ...$bindings );
-
-		return $this->connection->query( $prepared );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- built from fixed text: names as %i, values as %s, every one bound.
+		return $this->connection->query( $this->connection->prepare( $sql, ...$args ) );
 	}
 
 	/**
@@ -1197,69 +1105,81 @@ class QueryBuilder {
 	 * @return int|false The number of rows affected by the delete operation, or false on failure.
 	 */
 	public function delete(): int|false {
-		$sql = "DELETE FROM {$this->table}";
+		$sql  = 'DELETE FROM %i';
+		$args = array( $this->table );
 
 		if ( ! empty( $this->wheres ) ) {
-			$sql .= ' WHERE ' . $this->buildWhereClause();
+			list( $where, $where_args ) = $this->buildWhereClause();
+			$sql                       .= ' WHERE ' . $where;
+			$args                       = array_merge( $args, $where_args );
 		}
 
-		$prepared = $this->connection->prepare( $sql, ...$this->bindings );
-
-		return $this->connection->query( $prepared );
-	}
-
-	/**
-	 * Executes a raw SQL query with optional binding parameters and returns the results as an array.
-	 *
-	 * @param string $query The raw SQL query to execute.
-	 * @param array $bindings Optional array of parameters to bind to the query.
-	 *
-	 * @return array The results of the executed query.
-	 */
-	public function raw( string $query, array $bindings = array() ): array {
-		if ( ! empty( $bindings ) ) {
-			$query = $this->connection->prepare( $query, ...$bindings );
-		}
-
-		return $this->connection->get_results( $query );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- built from fixed text: names as %i, values as %s, every one bound.
+		return $this->connection->query( $this->connection->prepare( $sql, ...$args ) );
 	}
 
 	/**
 	 * Constructs and returns an SQL SELECT query string based on the specified select clauses, joins,
 	 * where conditions, groupings, orderings, and optional limit and offset constraints.
 	 *
-	 * @return string The generated SQL SELECT query string.
+	 * Names go in as %i, values as %s and the limits as %d; the returned
+	 * arguments are in placeholder order.
+	 *
+	 * @param string $aggregate '' for the selected columns, 'count' or 'sum'.
+	 * @param string $column    The column for 'sum'.
+	 * @return array{0: string, 1: array} SQL with placeholders, arguments to bind.
 	 */
-	private function buildSelectQuery(): string {
-		$sql = sprintf( 'SELECT %s FROM %s', implode( ', ', $this->selects ), $this->table );
+	private function buildSelectQuery( string $aggregate = '', $column = '' ): array {
+		$args = array();
+
+		// Columns: `*`, `alias.*` or names, each name as %i.
+		if ( 'count' === $aggregate ) {
+			$select = 'COUNT(*) as count';
+		} elseif ( 'sum' === $aggregate ) {
+			list( $name, $args ) = self::name( $column );
+			$select              = 'SUM(' . $name . ') as total';
+		} else {
+			$parts = array();
+			foreach ( $this->selects as $selected ) {
+				if ( '*' === $selected ) {
+					$parts[] = '*';
+				} elseif ( is_string( $selected ) && '.*' === substr( $selected, -2 ) ) {
+					$parts[] = '%i.*';
+					$args[]  = self::identifier( substr( $selected, 0, -2 ) );
+				} else {
+					list( $name, $names ) = self::name( $selected );
+					$parts[]              = $name;
+					$args                 = array_merge( $args, $names );
+				}
+			}
+			$select = implode( ', ', $parts );
+		}
+
+		$sql    = 'SELECT ' . $select . ' FROM %i';
+		$args[] = $this->table;
 
 		// Add joins
 		foreach ( $this->joins as $join ) {
-			$sql .= sprintf(
-				' %s JOIN %s ON %s %s %s',
-				'left' === $join['type'] ? 'LEFT' : 'INNER',
-				self::identifier( $join['table'] ),
-				self::identifier( $join['first'] ),
-				self::comparison( $join['operator'] ),
-				self::identifier( $join['second'] )
-			);
+			list( $first, $first_args )   = self::name( $join['first'] );
+			list( $second, $second_args ) = self::name( $join['second'] );
+			$sql                         .= ( 'left' === $join['type'] ? ' LEFT JOIN %i ON ' : ' INNER JOIN %i ON ' ) . $first . self::comparison( $join['operator'] ) . $second;
+			$args                         = array_merge( $args, array( self::identifier( $join['table'] ) ), $first_args, $second_args );
 		}
 
 		// Add where clauses
 		if ( ! empty( $this->wheres ) ) {
-			$sql .= ' WHERE ' . $this->buildWhereClause();
+			list( $where, $where_args ) = $this->buildWhereClause();
+			$sql                       .= ' WHERE ' . $where;
+			$args                       = array_merge( $args, $where_args );
 		}
 
 		// Add group by
 		if ( ! empty( $this->groups ) ) {
 			$groupClauses = array();
-
 			foreach ( $this->groups as $group ) {
-				if ( is_array( $group ) && $group['type'] === 'raw' ) {
-					$groupClauses[] = $group['expression'];
-				} else {
-					$groupClauses[] = self::identifier( $group );
-				}
+				list( $name, $names ) = self::name( $group );
+				$groupClauses[]       = $name;
+				$args                 = array_merge( $args, $names );
 			}
 			$sql .= ' GROUP BY ' . implode( ', ', $groupClauses );
 		}
@@ -1267,35 +1187,25 @@ class QueryBuilder {
 		// Add order by
 		if ( ! empty( $this->orders ) ) {
 			$order_parts = array();
-
 			foreach ( $this->orders as $order ) {
-				// Handle raw ORDER BY expressions.
-				if ( isset( $order['type'] ) && 'raw' === $order['type'] ) {
-					$order_parts[] = $order['expression'];
-					continue;
-				}
-
-				// Handle standard column ordering.
-				if ( isset( $order['column'] ) ) {
-					$direction     = 'DESC' === strtoupper( (string) ( $order['direction'] ?? 'ASC' ) ) ? 'DESC' : 'ASC';
-					$order_parts[] = self::identifier( $order['column'] ) . ' ' . $direction;
-				}
+				list( $name, $names ) = self::name( $order['column'] );
+				$order_parts[]        = $name . ( 'DESC' === $order['direction'] ? ' DESC' : ' ASC' );
+				$args                 = array_merge( $args, $names );
 			}
-
-			if ( ! empty( $order_parts ) ) {
-				$sql .= ' ORDER BY ' . implode( ', ', $order_parts );
-			}
+			$sql .= ' ORDER BY ' . implode( ', ', $order_parts );
 		}
 
 		// Add limit and offset
 		if ( null !== $this->limit ) {
-			$sql .= ' LIMIT ' . (int) $this->limit;
+			$sql   .= ' LIMIT %d';
+			$args[] = (int) $this->limit;
 			if ( null !== $this->offset ) {
-				$sql .= ' OFFSET ' . (int) $this->offset;
+				$sql   .= ' OFFSET %d';
+				$args[] = (int) $this->offset;
 			}
 		}
 
-		return $sql;
+		return array( $sql, $args );
 	}
 
 	/**
@@ -1305,63 +1215,63 @@ class QueryBuilder {
 	 * SQL fragment based on the type of condition (basic, in, null, or not_null).
 	 * The fragments are combined into a complete WHERE clause string.
 	 *
-	 * @return string The constructed SQL WHERE clause.
+	 * @return array{0: string, 1: array} SQL with placeholders, arguments to bind.
 	 */
-	private function buildWhereClause(): string {
+	private function buildWhereClause(): array {
 		$parts   = array();
+		$args    = array();
 		$isFirst = true;
 
 		foreach ( $this->wheres as $where ) {
 			$boolean = $isFirst ? '' : ( 'OR' === strtoupper( (string) $where['boolean'] ) ? 'OR ' : 'AND ' );
+			list( $name, $names ) = isset( $where['column'] ) ? self::name( $where['column'] ) : array( '', array() );
 
 			switch ( $where['type'] ) {
 				case 'date':
 				case 'basic':
-					$parts[] = $boolean . self::identifier( $where['column'] ) . ' ' . self::comparison( $where['operator'] ) . ' %s';
+					$parts[] = $boolean . $name . self::comparison( $where['operator'] ) . '%s';
+					$args    = array_merge( $args, $names, array( $where['value'] ) );
 					break;
 				case 'in':
-					$placeholders = implode( ', ', array_fill( 0, count( $where['values'] ), '%s' ) );
-					$parts[]      = $boolean . self::identifier( $where['column'] ) . ' IN (' . $placeholders . ')';
-					break;
 				case 'not_in':
-					$placeholders = implode( ', ', array_fill( 0, count( $where['values'] ), '%s' ) );
-					$parts[]      = $boolean . self::identifier( $where['column'] ) . ' NOT IN (' . $placeholders . ')';
+					$values  = array_values( $where['values'] );
+					$parts[] = $boolean . $name . ( 'in' === $where['type'] ? ' IN (' : ' NOT IN (' ) . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ')';
+					$args    = array_merge( $args, $names, $values );
 					break;
 				case 'null':
-					$parts[] = $boolean . self::identifier( $where['column'] ) . ' IS NULL';
+					$parts[] = $boolean . $name . ' IS NULL';
+					$args    = array_merge( $args, $names );
 					break;
 				case 'not_null':
-					$parts[] = $boolean . self::identifier( $where['column'] ) . ' IS NOT NULL';
+					$parts[] = $boolean . $name . ' IS NOT NULL';
+					$args    = array_merge( $args, $names );
 					break;
 				case 'between':
-					$parts[] = $boolean . self::identifier( $where['column'] ) . ' BETWEEN %s AND %s';
-					break;
-
 				case 'not_between':
-					$parts[] = $boolean . self::identifier( $where['column'] ) . ' NOT BETWEEN %s AND %s';
+					$values  = array_values( $where['values'] );
+					$parts[] = $boolean . $name . ( 'between' === $where['type'] ? ' BETWEEN %s AND %s' : ' NOT BETWEEN %s AND %s' );
+					$args    = array_merge( $args, $names, array( $values[0] ?? null, $values[1] ?? null ) );
 					break;
-
-				case 'raw':
-					$parts[] = $boolean . $where['sql'];
+				case 'none':
+					// whereIn() with no values: matches nothing.
+					$parts[] = $boolean . '0 = 1';
 					break;
-
 				case 'month':
-					$parts[] = $boolean . 'MONTH(' . self::identifier( $where['column'] ) . ') = %s';
-					break;
-
 				case 'year':
-					$parts[] = $boolean . 'YEAR(' . self::identifier( $where['column'] ) . ') = %s';
+					$parts[] = $boolean . ( 'month' === $where['type'] ? 'MONTH(' : 'YEAR(' ) . $name . ') = %s';
+					$args    = array_merge( $args, $names, array( $where['value'] ) );
 					break;
 				case 'nested':
-					$nestedSql = $where['query']->buildWhereClause();
-					$parts[]   = $boolean . '(' . $nestedSql . ')';
+					list( $nested, $nested_args ) = $where['query']->buildWhereClause();
+					$parts[]                      = $boolean . '(' . $nested . ')';
+					$args                         = array_merge( $args, $nested_args );
 					break;
 			}
 
 			$isFirst = false;
 		}
 
-		return implode( ' ', $parts );
+		return array( implode( ' ', $parts ), $args );
 	}
 
 	/**
@@ -1414,28 +1324,9 @@ class QueryBuilder {
 	 * @return float The sum of the values in the specified column.
 	 */
 	public function sum( $column ): float {
-		$originalSelects = $this->selects;
-		$this->selects   = array( 'SUM(' . self::identifier( $column ) . ') as total' );
+		list( $sql, $args ) = $this->buildSelectQuery( 'sum', $column );
 
-		$sql      = $this->buildSelectQuery();
-		$prepared = $this->connection->prepare( $sql, ...$this->bindings );
-		$result   = $this->connection->get_var( $prepared );
-
-		$this->selects = $originalSelects;
-
-		return (float) $result;
-	}
-
-	/**
-	 * Sets a raw query string to be used for the select operation.
-	 *
-	 * @param string $rawQuery The raw SQL query to be set for the select operation.
-	 *
-	 * @return self The current instance with the raw query applied.
-	 */
-	public function selectRaw( string $rawQuery ): self {
-		$this->selects = array( $rawQuery );
-
-		return $this;
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- built from fixed text: names as %i, values as %s, limits as %d, every one bound.
+		return (float) $this->connection->get_var( $this->connection->prepare( $sql, ...$args ) );
 	}
 }

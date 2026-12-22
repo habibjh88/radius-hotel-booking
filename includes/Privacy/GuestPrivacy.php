@@ -325,11 +325,11 @@ final class GuestPrivacy {
 		if ( ! $guest_ids ) {
 			return array();
 		}
-		$in = implode( ',', array_fill( 0, count( $guest_ids ), '%d' ) );
+		$in = implode( ', ', array_fill( 0, count( $guest_ids ), '%d' ) );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- `$in` is only %d placeholders; the values go in as one array.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, reference, status, created_at, adults, children, total, paid_total, currency, special_requests FROM %i WHERE guest_id IN ( $in ) ORDER BY id LIMIT %d OFFSET %d",
+				"SELECT id, reference, status, created_at, adults, children, total, paid_total, currency, special_requests FROM %i WHERE guest_id IN ( {$in} ) ORDER BY id LIMIT %d OFFSET %d",
 				array_merge( array( rtbp_table( 'bookings' ) ), $guest_ids, array( self::PER_PAGE, ( $page - 1 ) * self::PER_PAGE ) )
 			),
 			ARRAY_A
@@ -350,11 +350,11 @@ final class GuestPrivacy {
 		if ( ! $booking_ids ) {
 			return array();
 		}
-		$in = implode( ',', array_fill( 0, count( $booking_ids ), '%d' ) );
+		$in = implode( ', ', array_fill( 0, count( $booking_ids ), '%d' ) );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- `$in` is only %d placeholders; the values go in as one array.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT br.booking_id, br.rate_plan_name, br.start_at, br.end_at, rt.name AS room_type FROM %i br LEFT JOIN %i rt ON rt.id = br.room_type_id WHERE br.booking_id IN ( $in ) ORDER BY br.id",
+				"SELECT br.booking_id, br.rate_plan_name, br.start_at, br.end_at, rt.name AS room_type FROM %i br LEFT JOIN %i rt ON rt.id = br.room_type_id WHERE br.booking_id IN ( {$in} ) ORDER BY br.id",
 				array_merge( array( rtbp_table( 'booking_rooms' ), rtbp_table( 'room_types' ) ), $booking_ids )
 			),
 			ARRAY_A
@@ -380,11 +380,11 @@ final class GuestPrivacy {
 		if ( ! $booking_ids ) {
 			return array();
 		}
-		$in = implode( ',', array_fill( 0, count( $booking_ids ), '%d' ) );
+		$in = implode( ', ', array_fill( 0, count( $booking_ids ), '%d' ) );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- `$in` is only %d placeholders; the values go in as one array.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT booking_id, number FROM %i WHERE booking_id IN ( $in ) ORDER BY id",
+				"SELECT booking_id, number FROM %i WHERE booking_id IN ( {$in} ) ORDER BY id",
 				array_merge( array( rtbp_table( 'invoices' ) ), $booking_ids )
 			),
 			ARRAY_A

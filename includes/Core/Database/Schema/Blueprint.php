@@ -700,7 +700,10 @@ class Blueprint {
 	public function toSql(): string {
 		global $wpdb;
 
-		$tableName = $wpdb->prefix . $this->table;
+		// DDL for dbDelta() cannot bind names through prepare(): every name below
+		// is checked against a strict identifier pattern first (self::identifier()),
+		// and values (DEFAULT, COMMENT, ENUM items) are quoted by prepare( '%s' ).
+		$tableName = self::identifier( $wpdb->prefix . $this->table );
 		$sql       = "CREATE TABLE {$tableName} (\n";
 
 		// Add columns
@@ -711,7 +714,7 @@ class Blueprint {
 		$sql .= implode( ",\n", $columnSql );
 		// Add primary key if set and not already defined in column
 		if ( $this->primaryKey && $this->hasPrimaryKeyInColumns() ) {
-			$sql .= ",\n  PRIMARY KEY ({$this->primaryKey})";
+			$sql .= ",\n  PRIMARY KEY (" . self::identifier( $this->primaryKey ) . ')';
 		}
 		// Add indexes
 		if ( ! empty( $this->indexes ) ) {
@@ -725,7 +728,7 @@ class Blueprint {
 		// Note: Foreign keys are often problematic with dbDelta, so we'll skip them
 		// They can be added separately after table creation
 
-		$sql .= "\n) ENGINE={$this->engine} " . $this->charsetCollate() . ';';
+		$sql .= "\n) ENGINE=" . self::identifier( $this->engine ) . ' ' . $this->charsetCollate() . ';';
 
 		return $sql;
 	}
@@ -778,18 +781,34 @@ class Blueprint {
 	 * @return string The SQL string for the specified index definition.
 	 */
 	private function buildIndexSql( array $index ): string {
-		$columns = implode( ', ', $index['columns'] );
+		$columns = implode( ', ', array_map( array( self::class, 'identifier' ), (array) $index['columns'] ) );
+		$name    = 'primary' === $index['type'] ? '' : self::identifier( $index['name'] ?? '' );
 
 		switch ( $index['type'] ) {
 			case 'primary':
 				return "PRIMARY KEY ({$columns})";
 			case 'unique':
-				return "UNIQUE KEY {$index['name']} ({$columns})";
+				return "UNIQUE KEY {$name} ({$columns})";
 			case 'fulltext':
-				return "FULLTEXT KEY {$index['name']} ({$columns})";
+				return "FULLTEXT KEY {$name} ({$columns})";
 			default:
-				return "KEY {$index['name']} ({$columns})";
+				return "KEY {$name} ({$columns})";
 		}
+	}
+
+	/**
+	 * A table, column, index or engine name checked before it goes into the DDL:
+	 * only letters, digits and underscores, 1–64 characters (MySQL's limit).
+	 *
+	 * @param mixed $name Name.
+	 * @return string
+	 * @throws \InvalidArgumentException When it is not a plain identifier.
+	 */
+	public static function identifier( $name ): string {
+		if ( ! is_string( $name ) || 1 !== preg_match( '/^[A-Za-z0-9_]{1,64}$/', $name ) ) {
+			throw new \InvalidArgumentException( 'Unsafe SQL identifier in a table definition.' );
+		}
+		return $name;
 	}
 
 	/**

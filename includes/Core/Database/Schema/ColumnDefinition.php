@@ -181,7 +181,8 @@ class ColumnDefinition {
 	 *                `AUTO_INCREMENT`, `DEFAULT`, and `COMMENT`.
 	 */
 	public function toSql(): string {
-		$sql = "`{$this->name}` " . $this->buildType();
+		// The name is checked by Blueprint::identifier(); values below are quoted by prepare( '%s' ).
+		$sql = '`' . Blueprint::identifier( $this->name ) . '` ' . $this->buildType();
 
 		// Add unsigned
 		if ( isset( $this->options['unsigned'] ) && $this->options['unsigned'] ) {
@@ -200,19 +201,19 @@ class ColumnDefinition {
 			$sql .= ' AUTO_INCREMENT';
 		}
 
-		// Add default
+		// Add default: a number as it is, CURRENT_TIMESTAMP as the keyword, any
+		// other value quoted by prepare( '%s' ).
 		if ( isset( $this->options['default'] ) ) {
 			$default = $this->options['default'];
-			if ( is_string( $default ) && ! in_array( //phpcs:ignore
-				strtoupper( $default ),
-				array(
-					'CURRENT_TIMESTAMP',
-					'CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
-				)
-			) ) {
+			if ( is_bool( $default ) ) {
+				$default = $default ? '1' : '0';
+			} elseif ( is_int( $default ) || is_float( $default ) ) {
+				$default = (string) $default;
+			} elseif ( in_array( strtoupper( (string) $default ), array( 'CURRENT_TIMESTAMP', 'CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP' ), true ) ) {
+				$default = strtoupper( (string) $default );
+			} else {
 				global $wpdb;
-				// Quoted by prepare(), like any value.
-				$default = $wpdb->prepare( '%s', $default );
+				$default = $wpdb->prepare( '%s', (string) $default );
 			}
 			$sql .= ' DEFAULT ' . $default;
 		}
@@ -235,7 +236,7 @@ class ColumnDefinition {
 		switch ( $this->type ) {
 			case 'varchar':
 			case 'char':
-				$length = $this->options['length'] ?? 255;
+				$length = (int) ( $this->options['length'] ?? 255 );
 
 				return strtoupper( $this->type ) . "({$length})";
 
@@ -244,14 +245,14 @@ class ColumnDefinition {
 			case 'smallint':
 			case 'mediumint':
 			case 'bigint':
-				$length = $this->options['length'] ?? $this->getDefaultLength( $this->type );
+				$length = (int) ( $this->options['length'] ?? $this->getDefaultLength( $this->type ) );
 
 				return strtoupper( $this->type ) . "({$length})";
 
 			case 'decimal':
 			case 'float':
-				$precision = $this->options['precision'] ?? 8;
-				$scale     = $this->options['scale'] ?? 2;
+				$precision = (int) ( $this->options['precision'] ?? 8 );
+				$scale     = (int) ( $this->options['scale'] ?? 2 );
 
 				return strtoupper( $this->type ) . "({$precision},{$scale})";
 
@@ -259,12 +260,13 @@ class ColumnDefinition {
 				global $wpdb;
 				$values = array_values( (array) ( $this->options['values'] ?? array() ) );
 				// Each value quoted by prepare() (one %s per value).
-				$valuesList = $values ? $wpdb->prepare( implode( ',', array_fill( 0, count( $values ), '%s' ) ), $values ) : "''";
+				$valuesList = $values ? implode( ',', array_map( static fn( $value ) => $wpdb->prepare( '%s', (string) $value ), $values ) ) : "''";
 
 				return "ENUM({$valuesList})";
 
 			default:
-				return strtoupper( $this->type );
+				// A type keyword (text, datetime, json…), checked like a name.
+				return strtoupper( Blueprint::identifier( $this->type ) );
 		}
 	}
 

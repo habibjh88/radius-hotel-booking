@@ -154,7 +154,8 @@ class GuestAccount {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one indexed meta key, read once per booking or sign-in.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key = %s AND REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( meta_value, ' ', '' ), '-', '' ), '.', '' ), '(', '' ), ')', '' ) LIKE %s",
+				"SELECT user_id, meta_value FROM %i WHERE meta_key = %s AND REPLACE( REPLACE( REPLACE( REPLACE( REPLACE( meta_value, ' ', '' ), '-', '' ), '.', '' ), '(', '' ), ')', '' ) LIKE %s",
+				$wpdb->usermeta,
 				$key,
 				'%' . $wpdb->esc_like( $tail )
 			)

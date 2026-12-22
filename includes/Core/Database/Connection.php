@@ -72,7 +72,7 @@ class Connection {
 		if ( empty( $args ) || ( 1 === count( $args ) && is_array( $args[0] ) && empty( $args[0] ) ) ) {
 			return $query;
 		}
-		return $this->wpdb->prepare( $query, ...$args ); //phpcs:ignore
+		return $this->wpdb->prepare( $query, ...$args ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a thin wrapper: the QueryBuilder passes fixed text with %i / %s / %d placeholders.
 	}
 
 	/**
@@ -81,11 +81,8 @@ class Connection {
 	 * Returns a prepared query if arguments are provided, otherwise returns
 	 * the original query string for queries without dynamic values.
 	 *
-	 * Note for reviewers: This method is a wrapper that conditionally calls
-	 * $wpdb->prepare() only when dynamic arguments exist. When $args is null/empty,
-	 * the query contains no user input or dynamic values (e.g., static queries like
-	 * "SELECT * FROM {$table} WHERE status = 'published'"). The phpcs:ignore is used
-	 * because static analysis cannot trace the conditional preparation logic.
+	 * Every caller (the QueryBuilder) passes fixed SQL text whose names are %i
+	 * and whose values are %s / %d placeholders, with the arguments to bind.
 	 *
 	 * @param string     $query The SQL query string, potentially with placeholders.
 	 * @param array|null $args  Optional. Array of values to substitute into placeholders.
@@ -112,7 +109,7 @@ class Connection {
 	 */
 	public function get_results( string $query, string $output = OBJECT, $args = null ): array {
 		$prepared_query = $this->maybe_prepare( $query, $args );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Query is prepared via maybe_prepare() when args provided; identifiers are checked by QueryBuilder.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the QueryBuilder prepares it (every name as %i, every value bound) before it gets here.
 		return $this->wpdb->get_results( $prepared_query, $output ) ?? array();
 	}
 
@@ -127,7 +124,7 @@ class Connection {
 	 */
 	public function get_row( string $query, string $output = OBJECT, $args = null ) {
 		$prepared_query = $this->maybe_prepare( $query, $args );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Query is prepared via maybe_prepare() when args provided; identifiers are checked by QueryBuilder.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the QueryBuilder prepares it (every name as %i, every value bound) before it gets here.
 		return $this->wpdb->get_row( $prepared_query, $output );
 	}
 
@@ -141,7 +138,7 @@ class Connection {
 	 */
 	public function query( string $query, $args = null ): int|false {
 		$prepared_query = $this->maybe_prepare( $query, $args );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Query is prepared via maybe_prepare() when args provided; identifiers are checked by QueryBuilder.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the QueryBuilder prepares it (every name as %i, every value bound) before it gets here.
 		return $this->wpdb->query( $prepared_query );
 	}
 
@@ -168,7 +165,7 @@ class Connection {
 	 */
 	public function get_var( string $query, $args = null ): ?string {
 		$prepared_query = $this->maybe_prepare( $query, $args );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Query is prepared via maybe_prepare() when args provided; identifiers are checked by QueryBuilder.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the QueryBuilder prepares it (every name as %i, every value bound) before it gets here.
 		return $this->wpdb->get_var( $prepared_query );
 	}
 

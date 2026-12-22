@@ -1062,15 +1062,4 @@ abstract class BaseModel {
 	public static function whereDate( $column, $operator, $values ) {
 		return static::query()->whereDate( $column, $operator, $values );
 	}
-
-	/**
-	 * Run a raw query through the model's query builder.
-	 *
-	 * @param string $query Raw SQL fragment.
-	 *
-	 * @return mixed
-	 */
-	public static function raw( $query ) {
-		return static::query()->raw( $query );
-	}
 }

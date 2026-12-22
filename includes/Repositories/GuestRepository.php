@@ -239,11 +239,11 @@ class GuestRepository extends BaseRepository {
 			return array();
 		}
 		$ids          = array_map( static fn( $row ) => (int) $row['id'], $bookings );
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 		// phpcs:disable PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $placeholders is only "%d,…".
 		$lines = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, booking_id, room_number, rate_plan_name, start_at, end_at, status, total FROM %i WHERE booking_id IN ( $placeholders ) ORDER BY start_at, id",
+				"SELECT id, booking_id, room_number, rate_plan_name, start_at, end_at, status, total FROM %i WHERE booking_id IN ( {$placeholders} ) ORDER BY start_at, id",
 				array_merge( array( rtbp_table( 'booking_rooms' ) ), $ids )
 			),
 			ARRAY_A
@@ -279,9 +279,9 @@ class GuestRepository extends BaseRepository {
 		$wpdb->query(
 			$wpdb->prepare(
 				"UPDATE %i g SET
-					g.stays_count = ( SELECT COUNT(*) FROM %i b WHERE b.guest_id = g.id AND b.deleted_at IS NULL AND b.status IN ( $in ) ),
+					g.stays_count = ( SELECT COUNT(*) FROM %i b WHERE b.guest_id = g.id AND b.deleted_at IS NULL AND b.status IN ( {$in} ) ),
 					g.last_stay_at = ( SELECT MAX( br.start_at ) FROM %i br JOIN %i b ON b.id = br.booking_id
-						WHERE b.guest_id = g.id AND b.deleted_at IS NULL AND b.status IN ( $in ) AND br.status IN ( $in ) )
+						WHERE b.guest_id = g.id AND b.deleted_at IS NULL AND b.status IN ( {$in} ) AND br.status IN ( {$in} ) )
 				WHERE ( %d = 0 OR g.id = %d )",
 				array_merge(
 					array( rtbp_table( 'guests' ), rtbp_table( 'bookings' ) ),

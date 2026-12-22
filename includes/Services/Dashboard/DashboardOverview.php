@@ -86,11 +86,11 @@ class DashboardOverview {
 		}
 
 		$ids          = array_map( static fn( $row ) => (int) $row['id'], $rows );
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $placeholders is only "%d,…".
 		$lines = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT booking_id, room_number FROM %i WHERE booking_id IN ( $placeholders ) ORDER BY start_at, id",
+				"SELECT booking_id, room_number FROM %i WHERE booking_id IN ( {$placeholders} ) ORDER BY start_at, id",
 				array_merge( array( rtbp_table( 'booking_rooms' ) ), $ids )
 			),
 			ARRAY_A
