@@ -28,7 +28,10 @@
  *                 that query matches; the plain entry of the same path is
  *                 not (R1-T5: report tabs as their own menu items). With
  *                 `href` it links to another page instead (an add-on's other
- *                 dashboard, R1-T18).
+ *                 dashboard, R1-T18); its `subnav` items then take `href` too,
+ *                 and the item folds them open instead of linking.
+ * - `groupLabel`  Optional heading for the route's sidebar section, replacing
+ *                 the built-in one (the first route that has it wins).
  * - `element`     Lazy component. Routes without one render the module
  *                 placeholder until their module (`module`) is built.
  *
@@ -79,6 +82,31 @@ export const NAV_GROUPS = [
 		label: __( 'Other dashboards', 'radius-hotel-booking' ),
 	},
 ];
+
+/**
+ * The sidebar sections holding these routes, in display order: the built-in
+ * ones, then those an add-on introduces. Empty sections are left out.
+ *
+ * @param {Array<Object>} routes Routes to place.
+ * @return {Array<{key: string, label: string, routes: Array<Object>}>} Sections.
+ */
+export function groupRoutes( routes ) {
+	const known = NAV_GROUPS.map( ( group ) => group.key );
+	const added = [ ...new Set( routes.map( ( route ) => route.group ) ) ]
+		.filter( ( key ) => ! known.includes( key ) )
+		.map( ( key ) => ( { key, label: key } ) );
+	return [ ...NAV_GROUPS, ...added ]
+		.map( ( group ) => {
+			const own = routes.filter( ( route ) => route.group === group.key );
+			const named = own.find( ( route ) => route.groupLabel );
+			return {
+				...group,
+				label: named ? named.groupLabel : group.label,
+				routes: own,
+			};
+		} )
+		.filter( ( group ) => group.routes.length );
+}
 
 const VIEW = 'rtbp_view_dashboard';
 

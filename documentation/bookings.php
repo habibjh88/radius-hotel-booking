@@ -154,6 +154,9 @@ require __DIR__ . '/inc/header.php';
 			<p>The <strong>Notes</strong> tab holds notes for the team about this booking. The <strong>Guest notes</strong> tab shows the guest's own notes, which follow the guest to every booking; a note added there is saved on the guest. Each note is a <strong>Note</strong>, a <strong>Caution</strong> or a <strong>Warning</strong>, and shows its author and time. Notes can be edited or removed; a removed note stays in the activity log.</p>
 			<p>To correct the guest's phone, e-mail or identity document, click <strong>Edit</strong> on the <strong>Guest</strong> panel. See <a href="guests.php">Guests</a>.</p>
 
+			<h2 id="food-orders">Food orders <span class="badge pro">Pro</span></h2>
+			<p>With the Food orders feature on, the first tab beside the notes lists what the guest ordered from the restaurant, and <strong>Add food order</strong> sends a new order to the kitchen while the guest is checked in. See <a href="food-orders.php">Food orders</a>.</p>
+
 			<h2 id="history">History <span class="badge pro">Pro</span></h2>
 			<p>With the <strong>Activity log</strong> Pro feature on, the booking record has a <strong>History</strong> tab: every action on the booking, who did it and when, with the values before and after. See <a href="activity-log.php">Activity log</a>.</p>
 

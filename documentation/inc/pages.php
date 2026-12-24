@@ -33,6 +33,7 @@ return array(
 		'bookings.php'      => array( 'Managing bookings', '', 'check in check out cancel no show move extend add room status' ),
 		'guests.php'        => array( 'Guests', '', 'guest record history merge privacy' ),
 		'payments.php'      => array( 'Payments & invoices', '', 'payment deadline invoice receipt pdf qr refund method' ),
+		'food-orders.php'   => array( 'Food orders', 'pro', 'restaurant food menu kitchen dish room service order link booking woocommerce' ),
 		'cash-register.php' => array( 'Cash register', 'pro', 'shift count cash close' ),
 		'expenses.php'      => array( 'Expenses', 'pro', 'expense receipt photo bill supplier budget approve spending profit' ),
 	),

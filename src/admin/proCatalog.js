@@ -27,6 +27,7 @@ import {
 	ShieldHalf,
 	UserCog,
 	UsersRound,
+	UtensilsCrossed,
 } from 'lucide-react';
 
 /**
@@ -202,6 +203,30 @@ export function proPages() {
 				),
 				__(
 					'Totals per payment method, and the difference at closing',
+					'radius-hotel-booking'
+				),
+			],
+		},
+		{
+			path: '/food-orders',
+			group: 'frontDesk',
+			icon: UtensilsCrossed,
+			label: __( 'Food orders', 'radius-hotel-booking' ),
+			description: __(
+				'Restaurant orders on the booking of the guest who ordered',
+				'radius-hotel-booking'
+			),
+			features: [
+				__(
+					'Orders taken in Food Menu Pro for a room join its booking by themselves',
+					'radius-hotel-booking'
+				),
+				__(
+					'Add a food order from the booking screen',
+					'radius-hotel-booking'
+				),
+				__(
+					'A list of the orders no booking has yet, linked in one click',
 					'radius-hotel-booking'
 				),
 			],

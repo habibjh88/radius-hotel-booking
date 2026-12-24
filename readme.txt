@@ -326,6 +326,10 @@ Yes. Each site has its own rooms, bookings and settings. Network activation sets
 
 == Changelog ==
 
+= 1.0.2.1 ( UNRELEASE ) =
+* Links to other dashboards in the menu can now be grouped into fold-out sections.
+* The list of Pro features now includes Food orders.
+
 = 1.0.2 =
 * Express booking now answers every phone number the same way, so guest numbers cannot be discovered.
 * The express booking popup adds "I did not get a code" to continue without one.

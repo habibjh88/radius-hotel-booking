@@ -135,6 +135,7 @@ require __DIR__ . '/inc/header.php';
 				<li><strong>Booking QR codes</strong> <span class="badge pro">Pro</span> on invoices, receipts, e-mails and the guest's booking page.</li>
 				<li><strong>Receipt photos</strong> <span class="badge pro">Pro</span> take or attach a photo of the payment proof.</li>
 				<li><strong>Automatic release of unpaid bookings</strong> <span class="badge pro">Pro</span> frees rooms past the deadline, with an optional delay.</li>
+				<li><strong><a href="food-orders.php">Food orders</a></strong> <span class="badge pro">Pro</span> the restaurant orders of each guest on their booking, with Food Menu Pro.</li>
 				<li><strong>Cash register</strong> <span class="badge pro">Pro</span> per-shift registers with a blind cash count and the difference kept.</li>
 			</ul>
 			<p>More: <a href="payments.php">Payments &amp; invoices</a>, <a href="cash-register.php">Cash register</a>.</p>

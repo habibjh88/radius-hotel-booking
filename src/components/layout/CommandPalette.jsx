@@ -18,7 +18,7 @@ import {
 	CommandList,
 } from '@/components/ui/command';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { NAV_GROUPS, canSee, getRoutes, navKey, navTarget } from '@/admin/routes';
+import { canSee, getRoutes, groupRoutes, navKey, navTarget } from '@/admin/routes';
 import { useAccessMap } from '@/lib/access';
 
 /**
@@ -62,11 +62,18 @@ export default function CommandPalette( { open, onOpenChange } ) {
 	// Re-render when the access map changes (canSee reads it).
 	useAccessMap();
 
-	const routes = getRoutes().filter( ( route ) => route.group && ! route.hidden && canSee( route ) );
-	const groups = NAV_GROUPS.map( ( group ) => ( {
-		...group,
-		routes: routes.filter( ( route ) => route.group === group.key ),
-	} ) ).filter( ( group ) => group.routes.length );
+	const routes = getRoutes()
+		.filter( ( route ) => route.group && ! route.hidden && canSee( route ) )
+		// Another dashboard's folded links (R1-T18) are screens too: list each one.
+		.flatMap( ( route ) => {
+			const links = ( route.href && Array.isArray( route.subnav ) ? route.subnav : [] ).filter(
+				( item ) => item?.href
+			);
+			return links.length
+				? links.map( ( item ) => ( { ...route, ...item, description: route.label } ) )
+				: route;
+		} );
+	const groups = groupRoutes( routes );
 
 	const go = ( path ) => {
 		onOpenChange( false );

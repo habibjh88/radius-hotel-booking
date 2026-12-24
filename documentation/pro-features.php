@@ -63,6 +63,7 @@ require __DIR__ . '/inc/header.php';
 						<tr><td><strong><a href="payments.php">PDF invoices and receipts</a></strong></td><td>Generate invoices and receipts as PDF files and attach them to guest e-mails.</td><td>On</td><td>—</td></tr>
 						<tr><td><strong><a href="payments.php">Booking QR codes</a></strong></td><td>A QR code on guest e-mails, invoices and receipts; scan it at arrival to open the booking.</td><td>On</td><td>—</td></tr>
 						<tr><td><strong><a href="payments.php">Automatic release of unpaid bookings</a></strong></td><td>Free the room automatically when a booking passes its payment deadline.</td><td>Off</td><td>—</td></tr>
+						<tr><td><strong><a href="food-orders.php">Food orders</a></strong></td><td>Restaurant orders taken in Food Menu Pro appear on the booking of the guest in that room, and staff add new ones from the booking.</td><td>Off</td><td>WooCommerce and Food Menu Pro</td></tr>
 						<tr><td><strong><a href="cash-register.php">Cash register</a></strong></td><td>Staff open and close their register each shift; payments are tallied per method and the cash is counted.</td><td>On</td><td>—</td></tr>
 						<tr><td><strong><a href="payments.php">Receipt photos</a></strong></td><td>Staff take or attach a photo of the payment proof when recording a payment.</td><td>On</td><td>—</td></tr>
 					</tbody>

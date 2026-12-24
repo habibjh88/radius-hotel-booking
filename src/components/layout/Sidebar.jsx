@@ -19,9 +19,9 @@ import {
 import Logo from '@/components/brand/Logo';
 import { useBrand } from '@/lib/brand';
 import {
-	NAV_GROUPS,
 	canSee,
 	getRoutes,
+	groupRoutes,
 	navKey,
 	navTarget,
 } from '@/admin/routes';
@@ -150,35 +150,6 @@ function NavItem( { route, claimed = [], collapsed, onNavigate } ) {
 	};
 	const shown = subnav.length > 0 && open;
 
-	// Another page of the site (an add-on's other dashboard, R1-T18): a plain link.
-	if ( route.href ) {
-		return (
-			<a
-				href={ route.href }
-				onClick={ () => onNavigate?.() }
-				title={ collapsed ? route.label : undefined }
-				aria-label={ collapsed ? route.label : undefined }
-				className={ cn(
-					'group relative flex h-10 items-center gap-3 rounded-lg text-sm font-medium text-sidebar-foreground no-underline outline-none transition-colors duration-150 hover:bg-primary-softer hover:text-heading',
-					'focus-visible:ring-2 focus-visible:ring-ring',
-					collapsed ? 'justify-center px-0' : 'px-3'
-				) }
-			>
-				{ Icon ? (
-					<Icon
-						className="h-[18px] w-[18px] shrink-0 text-muted-foreground group-hover:text-heading"
-						aria-hidden="true"
-					/>
-				) : null }
-				{ ! collapsed ? (
-					<span className="min-w-0 flex-1 truncate">
-						{ route.label }
-					</span>
-				) : null }
-			</a>
-		);
-	}
-
 	return (
 		<>
 			<NavLink
@@ -290,6 +261,96 @@ function NavItem( { route, claimed = [], collapsed, onNavigate } ) {
 }
 
 /**
+ * A link to another page of the site (an add-on's other dashboard, R1-T18).
+ * With sub-links (`subnav`, each with its own `href`) it is a button that
+ * folds them open and closed: opening a page would leave this menu.
+ *
+ * @param {Object}   props            Props.
+ * @param {Object}   props.route      Route with `href`.
+ * @param {boolean}  props.collapsed  Icon-only mode (links straight to `href`).
+ * @param {Function} props.onNavigate Called after a click (closes the drawer).
+ * @return {JSX.Element} Link, or button with its links.
+ */
+function ExternalNavItem( { route, collapsed, onNavigate } ) {
+	const Icon = route.icon;
+	const [ open, setOpen ] = useState( false );
+	const subnav = ( Array.isArray( route.subnav ) ? route.subnav : [] ).filter(
+		( item ) => item?.href
+	);
+	const folds = ! collapsed && subnav.length > 0;
+	const className = cn(
+		'group relative flex h-10 items-center gap-3 rounded-lg text-sm font-medium text-sidebar-foreground no-underline outline-none transition-colors duration-150 hover:bg-primary-softer hover:text-heading',
+		'focus-visible:ring-2 focus-visible:ring-ring',
+		collapsed ? 'justify-center px-0' : 'px-3'
+	);
+	const content = (
+		<>
+			{ Icon ? (
+				<Icon
+					className="h-[18px] w-[18px] shrink-0 text-muted-foreground group-hover:text-heading"
+					aria-hidden="true"
+				/>
+			) : null }
+			{ ! collapsed ? (
+				<span className="min-w-0 flex-1 truncate">{ route.label }</span>
+			) : null }
+		</>
+	);
+
+	if ( ! folds ) {
+		return (
+			<a
+				href={ route.href }
+				onClick={ () => onNavigate?.() }
+				title={ collapsed ? route.label : undefined }
+				aria-label={ collapsed ? route.label : undefined }
+				className={ className }
+			>
+				{ content }
+			</a>
+		);
+	}
+
+	return (
+		<>
+			<button
+				type="button"
+				onClick={ () => setOpen( ( was ) => ! was ) }
+				aria-expanded={ open }
+				className={ cn(
+					className,
+					'w-full cursor-pointer border-0 bg-transparent py-0 text-left normal-case tracking-normal shadow-none'
+				) }
+			>
+				{ content }
+				<ChevronDown
+					className={ cn(
+						'h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200',
+						open && 'rotate-180'
+					) }
+					aria-hidden="true"
+				/>
+			</button>
+			{ open ? (
+				<ul className="m-0 mb-1 ml-[21px] mt-0.5 list-none space-y-0.5 border-l border-border p-0 pl-3">
+					{ subnav.map( ( item ) => (
+						<li key={ item.href } className="m-0">
+							<a
+								href={ item.href }
+								onClick={ () => onNavigate?.() }
+								className="flex h-8 items-center rounded-md px-3 text-[13px] font-medium text-muted-foreground no-underline outline-none transition-colors duration-150 hover:bg-primary-softer hover:text-heading focus-visible:ring-2 focus-visible:ring-ring"
+							>
+								<span className="truncate">{ item.label }</span>
+							</a>
+						</li>
+					) ) }
+				</ul>
+			) : null }
+		</>
+	);
+}
+
+/**
  * The sidebar.
  *
  * @param {Object}   props                 Props.
@@ -336,19 +397,7 @@ export default function Sidebar( {
 		} );
 		return () => window.cancelAnimationFrame( frame );
 	}, [ pathname, search, routes.length, collapsed ] );
-	const knownGroups = NAV_GROUPS.map( ( group ) => group.key );
-	const groups = [
-		...NAV_GROUPS,
-		// Groups an add-on introduces, after the built-in ones.
-		...[ ...new Set( routes.map( ( route ) => route.group ) ) ]
-			.filter( ( key ) => ! knownGroups.includes( key ) )
-			.map( ( key ) => ( { key, label: key } ) ),
-	]
-		.map( ( group ) => ( {
-			...group,
-			routes: routes.filter( ( route ) => route.group === group.key ),
-		} ) )
-		.filter( ( group ) => group.routes.length );
+	const groups = groupRoutes( routes );
 
 	return (
 		<aside
@@ -439,22 +488,33 @@ export default function Sidebar( {
 						<ul className="m-0 list-none space-y-0.5 p-0">
 							{ group.routes.map( ( route ) => (
 								<li key={ navKey( route ) } className="m-0">
-									<NavItem
-										route={ route }
-										claimed={ routes
-											.filter(
-												( other ) =>
-													other.navOnly &&
-													other.path === route.path
-											)
-											.map(
-												( other ) => other.navSearch
-											) }
-										collapsed={ collapsed }
-										onNavigate={
-											mobile ? onClose : undefined
-										}
-									/>
+									{ route.href ? (
+										<ExternalNavItem
+											route={ route }
+											collapsed={ collapsed }
+											onNavigate={
+												mobile ? onClose : undefined
+											}
+										/>
+									) : (
+										<NavItem
+											route={ route }
+											claimed={ routes
+												.filter(
+													( other ) =>
+														other.navOnly &&
+														other.path ===
+															route.path
+												)
+												.map(
+													( other ) => other.navSearch
+												) }
+											collapsed={ collapsed }
+											onNavigate={
+												mobile ? onClose : undefined
+											}
+										/>
+									) }
 								</li>
 							) ) }
 						</ul>

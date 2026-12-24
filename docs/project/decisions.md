@@ -409,3 +409,16 @@ The availability engine reads booking lines (booking-engine §4, §5.3), and its
   `BookingService` and the screens, and must not recreate or re-declare the tables; a column it
   needs is added by an ordinary schema change and a `DBVERSION` bump.
 - The M08 checks insert test lines with plain SQL and remove them afterwards.
+
+## ADR-023: Pro's `food_orders` feature may talk to WooCommerce and Food Menu — Accepted (2026-12-24, M21)
+
+ADR-001 stands for the free plugin: no WooCommerce code, no dependency. Food orders are WooCommerce
+orders by nature, so Pro's `food_orders` feature reads them, only through WooCommerce's order API and
+Food Menu's own API, and only in `FoodOrders\FoodMenu`. A booking, its rooms and its payments are
+still never WooCommerce data.
+
+*Consequences:*
+
+- Pro does not require WooCommerce or Food Menu. Without them the feature shows nothing.
+- Pro stores only the link between an order and a booking, never a copy of the order.
+- Orders are created through `fmp/v1/orders`, so Food Menu's stock, kitchen and permission rules apply.
