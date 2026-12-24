@@ -32,6 +32,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import ActualTimeField from './components/ActualTimeField';
+import CheckOutNotices from './components/CheckOutNotices';
 import DataTable from '@/components/common/DataTable';
 import EmptyState from '@/components/common/EmptyState';
 import FilterTabs from '@/components/common/FilterTabs';
@@ -732,6 +733,11 @@ export function BookingList( { withPageActions = true } ) {
 					)
 				}
 			>
+				{ 'check_out' === dialog?.action ? (
+					<CheckOutNotices
+						notices={ dialog.line.check_out_notices }
+					/>
+				) : null }
 				{ 'check_out' === dialog?.action ? (
 					<ActualTimeField
 						key={ dialog.line.id }

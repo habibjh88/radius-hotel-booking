@@ -11,6 +11,7 @@ use RadiusTheme\RadiusHotelBooking\Core\Events\EventDispatcher;
 use RadiusTheme\RadiusHotelBooking\Exceptions\DomainException;
 use RadiusTheme\RadiusHotelBooking\Services\Export\ExportWriter;
 use RadiusTheme\RadiusHotelBooking\Repositories\ReportRepository;
+use RadiusTheme\RadiusHotelBooking\Services\Payments\ChargeService;
 use RadiusTheme\RadiusHotelBooking\Settings\PaymentSettings;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
 use RadiusTheme\RadiusHotelBooking\Support\Money;
@@ -40,6 +41,8 @@ defined( 'ABSPATH' ) || exit;
  *   (100 + rate), at the current invoice tax rate (the invoice's own formula).
  * - *Completed* — sold lines of fully paid bookings. *Unsuccessful* —
  *   cancelled or declined lines, and lines of refunded bookings. *No-shows* apart.
+ * - *Charges* — what add-ons charged to bookings besides the rooms, per kind.
+ *   Never part of revenue, net sales or the tax; it is part of *Collected* once paid.
  * - *Collected* — the signed sum of the ledger (see `ReportRepository::collected()`).
  * - Chart and method table: a line's revenue goes to its booking's latest
  *   payment's method, or *Not paid yet*.
@@ -305,6 +308,7 @@ class ReportService {
 					array( __( 'Net sales', 'radius-hotel-booking' ), $totals['net_sales'] ),
 					/* translators: 1: tax name, 2: tax rate. */
 					array( sprintf( __( '%1$s (%2$s%%)', 'radius-hotel-booking' ), $label, $totals['tax_rate'] ), $totals['tax'] ),
+					...array_map( static fn( $charge ) => array( $charge['label'], $charge['amount'] ), $totals['charges'] ),
 					array( __( 'Collected', 'radius-hotel-booking' ), $totals['collected'] ),
 					array( __( 'Rooms sold', 'radius-hotel-booking' ), $totals['sold'] ),
 					array( __( 'Completed', 'radius-hotel-booking' ), $totals['completed'] ),
@@ -470,6 +474,16 @@ class ReportService {
 				'tax'          => $tax,
 				'tax_rate'     => $rate,
 				'tax_label'    => (string) rtbp_setting( 'invoices', 'taxLabel', '' ),
+				// Apart from the rooms' revenue: `{ source, label, amount, count }` per kind.
+				'charges'      => array_map(
+					static fn( $row ) => array(
+						'source' => $row['source'],
+						'label'  => ChargeService::label( $row['source'] ),
+						'amount' => Money::round( $row['amount'] ),
+						'count'  => $row['count'],
+					),
+					$this->reports->charges( $range )
+				),
 				'collected'    => Money::round( array_sum( $collected ) ),
 				'sold'         => $sold_lines,
 				'completed'    => $completed,

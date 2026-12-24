@@ -11,6 +11,7 @@ use DateTimeImmutable;
 use RadiusTheme\RadiusHotelBooking\Core\Database\Transaction;
 use RadiusTheme\RadiusHotelBooking\Models\Booking;
 use RadiusTheme\RadiusHotelBooking\Models\Invoice;
+use RadiusTheme\RadiusHotelBooking\Repositories\BookingChargeRepository;
 use RadiusTheme\RadiusHotelBooking\Repositories\BookingRepository;
 use RadiusTheme\RadiusHotelBooking\Repositories\BookingRoomRepository;
 use RadiusTheme\RadiusHotelBooking\Repositories\GuestRepository;
@@ -249,8 +250,8 @@ class InvoiceService {
 	}
 
 	/**
-	 * What an invoice shows, frozen: the hotel, the guest, the rooms charged
-	 * and the totals with the tax they include.
+	 * What an invoice shows, frozen: the hotel, the guest, the rooms and other
+	 * things charged and the totals with the tax they include.
 	 *
 	 * @param Booking           $booking Booking.
 	 * @param string            $number  Invoice number.
@@ -286,7 +287,21 @@ class InvoiceService {
 			);
 		}
 
+		$charges = array();
+		foreach ( ( new BookingChargeRepository() )->forBooking( (int) $booking->id ) as $charge ) {
+			$charges[] = array(
+				'source'  => (string) $charge->source,
+				'label'   => ChargeService::label( (string) $charge->source ),
+				'number'  => (string) $charge->number,
+				'details' => (string) $charge->details,
+				'date'    => Dates::to_iso( Dates::from_gmt( (string) $charge->charged_at_gmt ) ),
+				'total'   => Money::round( (float) $charge->amount ),
+			);
+		}
+
 		$total = Money::round( (float) $booking->total );
+		// The tax rate is the rooms' own: other charges may be taxed differently, or not at all.
+		$rooms = Money::round( $total - (float) $booking->charges_total );
 		$rate  = max( 0, (float) rtbp_setting( 'invoices', 'taxRate', 0 ) );
 		return array(
 			'number'    => $number,
@@ -313,16 +328,18 @@ class InvoiceService {
 				'email'     => $guest->email_is_placeholder ? '' : (string) $guest->email,
 			) : null,
 			'lines'     => $rows,
+			'charges'   => $charges,
 			'totals'    => array(
 				'subtotal'       => Money::round( (float) $booking->subtotal ),
 				'discount_total' => Money::round( (float) $booking->discount_total ),
+				'charges_total'  => Money::round( (float) $booking->charges_total ),
 				'total'          => $total,
 				'currency'       => (string) $booking->currency,
 				// Prices include the tax: the part of the total it is.
 				'tax'            => $rate > 0 ? array(
 					'label'    => (string) rtbp_setting( 'invoices', 'taxLabel', '' ),
 					'rate'     => $rate,
-					'included' => Money::round( $total - $total / ( 1 + $rate / 100 ) ),
+					'included' => Money::round( $rooms - $rooms / ( 1 + $rate / 100 ) ),
 				) : null,
 			),
 			'footer'    => (string) rtbp_setting( 'invoices', 'footerText', '' ),
@@ -330,7 +347,8 @@ class InvoiceService {
 	}
 
 	/**
-	 * The part of a snapshot a revision is about: the rooms and the totals.
+	 * The part of a snapshot a revision is about: the rooms, the other charges
+	 * (by what and how much: their label follows the reader's language) and the totals.
 	 *
 	 * @param array $snapshot Snapshot.
 	 * @return string
@@ -338,8 +356,12 @@ class InvoiceService {
 	private static function billed( array $snapshot ): string {
 		return (string) wp_json_encode(
 			array(
-				'lines'  => $snapshot['lines'] ?? array(),
-				'totals' => array_intersect_key( (array) ( $snapshot['totals'] ?? array() ), array_flip( array( 'subtotal', 'discount_total', 'total' ) ) ),
+				'lines'   => $snapshot['lines'] ?? array(),
+				'charges' => array_map(
+					static fn( $charge ) => array_intersect_key( (array) $charge, array_flip( array( 'source', 'number', 'details', 'total' ) ) ),
+					(array) ( $snapshot['charges'] ?? array() )
+				),
+				'totals'  => array_intersect_key( (array) ( $snapshot['totals'] ?? array() ), array_flip( array( 'subtotal', 'discount_total', 'total' ) ) ),
 			)
 		);
 	}

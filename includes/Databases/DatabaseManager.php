@@ -20,6 +20,7 @@ namespace RadiusTheme\RadiusHotelBooking\Databases;
 
 use RadiusTheme\RadiusHotelBooking\Core\Database\Schema\Migrations\MigrationRunner;
 use RadiusTheme\RadiusHotelBooking\Databases\Table\BlocksTable;
+use RadiusTheme\RadiusHotelBooking\Databases\Table\BookingChargesTable;
 use RadiusTheme\RadiusHotelBooking\Databases\Table\BookingRoomsTable;
 use RadiusTheme\RadiusHotelBooking\Databases\Table\BookingsTable;
 use RadiusTheme\RadiusHotelBooking\Databases\Table\ExportsTable;
@@ -125,6 +126,7 @@ class DatabaseManager {
 			NotesTable::class,
 			// Payments and invoices (M05).
 			PaymentsTable::class,
+			BookingChargesTable::class,
 			InvoicesTable::class,
 			InvoiceVersionsTable::class,
 			// Exports and their file library (M11).

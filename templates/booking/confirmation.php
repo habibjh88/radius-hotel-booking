@@ -112,6 +112,9 @@ $rtbp_due   = (float) $view['balance_due'];
 
 	<div class="card">
 		<h2><?php esc_html_e( 'Payment', 'radius-hotel-booking' ); ?></h2>
+		<?php foreach ( (array) ( $view['charges'] ?? array() ) as $rtbp_charge ) : ?>
+			<div class="row"><span><?php echo esc_html( $rtbp_charge['label'] ); ?></span><span><?php echo esc_html( Money::format( $rtbp_charge['amount'] ) ); ?></span></div>
+		<?php endforeach; ?>
 		<div class="row"><span><?php esc_html_e( 'Total', 'radius-hotel-booking' ); ?></span><span class="strong"><?php echo esc_html( Money::format( $view['total'] ) ); ?></span></div>
 		<?php if ( $view['paid_total'] > 0 ) : ?>
 			<div class="row"><span><?php esc_html_e( 'Paid', 'radius-hotel-booking' ); ?></span><span><?php echo esc_html( Money::format( $view['paid_total'] ) ); ?></span></div>

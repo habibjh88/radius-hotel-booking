@@ -106,6 +106,9 @@ require __DIR__ . '/inc/header.php';
 			<p>Occupied means a confirmed, in-house or departed stay in the room. Sellable means rooms in the available state, minus blocked hours. There is no arrival/booking-date switch on this tab: occupancy is about stays.</p>
 			<div class="callout warn"><strong>Important</strong> Rooms are counted as they are today, also for past periods. A room taken out of service last week lowers the sellable hours of last year too.</div>
 
+			<h2 id="other-charges">Food and other charges</h2>
+			<p>Food charged to a room (Pro) has its own figure on the Sales report. It is not part of the revenue of the rooms, but payments that cover it are counted as collected, so the money collected can be higher than the room revenue.</p>
+
 			<h2 id="revenue">Revenue breakdown <span class="badge pro">Pro</span></h2>
 			<p>The <strong>Revenue breakdown</strong> tab splits the Sales report's figure (sales with tax included) three ways, largest first, each with its share:</p>
 			<ul>

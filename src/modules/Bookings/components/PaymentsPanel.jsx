@@ -6,7 +6,7 @@
  * recorded by mistake. The status itself comes from the ledger; there is no
  * button that marks a booking paid (ADR-010).
  */
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { applyFilters } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
@@ -89,6 +89,11 @@ export function MoneySummary( { money } ) {
 			{ Number( money.tax_total )
 				? row( __( 'Tax', 'radius-hotel-booking' ), money.tax_total )
 				: null }
+			{ ( money.charges || [] ).map( ( charge ) => (
+				<Fragment key={ charge.source }>
+					{ row( charge.label, charge.amount ) }
+				</Fragment>
+			) ) }
 			{ row(
 				__( 'Total', 'radius-hotel-booking' ),
 				money.total,

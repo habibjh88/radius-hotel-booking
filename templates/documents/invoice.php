@@ -7,7 +7,7 @@
  * Override from a theme at `radius-hotel-booking/documents/invoice.php`.
  *
  * @var array $doc Invoice data: `number, version, latest, status, superseded, issued_at, booking,
- *                 hotel, guest, lines, totals, footer, logo_url, pdf?`.
+ *                 hotel, guest, lines, charges, totals, footer, logo_url, pdf?`.
  *
  * @package RadiusTheme\RadiusHotelBooking
  */
@@ -159,17 +159,64 @@ $rtbp_rate  = static fn( $rate ) => rtrim( rtrim( number_format( (float) $rate, 
 		</tbody>
 	</table>
 
+	<?php
+	// What was charged besides the rooms, a section per kind (an add-on's meals…).
+	$rtbp_sections = array();
+	foreach ( (array) ( $doc['charges'] ?? array() ) as $rtbp_charge ) {
+		$rtbp_sections[ (string) $rtbp_charge['source'] ][] = $rtbp_charge;
+	}
+	?>
+	<?php foreach ( $rtbp_sections as $rtbp_section ) : ?>
+	<table class="lines">
+		<thead>
+			<tr>
+				<th><?php echo esc_html( $rtbp_section[0]['label'] ); ?></th>
+				<th><?php esc_html_e( 'Date', 'radius-hotel-booking' ); ?></th>
+				<th class="num"><?php esc_html_e( 'Amount', 'radius-hotel-booking' ); ?></th>
+			</tr>
+		</thead>
+		<tbody>
+		<?php foreach ( $rtbp_section as $rtbp_charge ) : ?>
+			<tr>
+				<td>
+					<?php if ( '' !== (string) $rtbp_charge['number'] ) : ?>
+						<strong>#<?php echo esc_html( $rtbp_charge['number'] ); ?></strong>
+					<?php endif; ?>
+					<div class="muted" style="white-space: pre-line;"><?php echo esc_html( $rtbp_charge['details'] ); ?></div>
+				</td>
+				<td><?php echo esc_html( $rtbp_date( $rtbp_charge['date'] ) ); ?></td>
+				<td class="num"><?php echo esc_html( Money::format( $rtbp_charge['total'] ) ); ?></td>
+			</tr>
+		<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php endforeach; ?>
+
 	<table class="totals">
-		<?php if ( ! empty( $rtbp_tot['discount_total'] ) ) : ?>
+		<?php if ( ! empty( $rtbp_tot['discount_total'] ) || $rtbp_sections ) : ?>
 			<tr><td><?php esc_html_e( 'Rooms', 'radius-hotel-booking' ); ?></td><td class="num"><?php echo esc_html( Money::format( $rtbp_tot['subtotal'] ) ); ?></td></tr>
+		<?php endif; ?>
+		<?php if ( ! empty( $rtbp_tot['discount_total'] ) ) : ?>
 			<tr><td><?php esc_html_e( 'Discount', 'radius-hotel-booking' ); ?></td><td class="num">−<?php echo esc_html( Money::format( abs( (float) $rtbp_tot['discount_total'] ) ) ); ?></td></tr>
 		<?php endif; ?>
+		<?php foreach ( $rtbp_sections as $rtbp_section ) : ?>
+			<tr><td><?php echo esc_html( $rtbp_section[0]['label'] ); ?></td><td class="num"><?php echo esc_html( Money::format( Money::sum( array_map( 'floatval', array_column( $rtbp_section, 'total' ) ) ) ) ); ?></td></tr>
+		<?php endforeach; ?>
 		<tr class="grand"><td><?php esc_html_e( 'Total', 'radius-hotel-booking' ); ?></td><td class="num"><?php echo esc_html( Money::format( $rtbp_tot['total'] ?? 0 ) ); ?></td></tr>
 		<?php if ( ! empty( $rtbp_tot['tax'] ) ) : ?>
 			<tr><td class="muted">
 			<?php
-			/* translators: 1: tax name, e.g. VAT, 2: rate in percent. */
-			echo esc_html( sprintf( __( 'Including %1$s %2$s %%', 'radius-hotel-booking' ), $rtbp_tot['tax']['label'], $rtbp_rate( $rtbp_tot['tax']['rate'] ) ) );
+			echo esc_html(
+				sprintf(
+					$rtbp_sections
+						/* translators: 1: tax name, e.g. VAT, 2: rate in percent. The tax is on the rooms only. */
+						? __( 'Including %1$s %2$s %% on the rooms', 'radius-hotel-booking' )
+						/* translators: 1: tax name, e.g. VAT, 2: rate in percent. */
+						: __( 'Including %1$s %2$s %%', 'radius-hotel-booking' ),
+					$rtbp_tot['tax']['label'],
+					$rtbp_rate( $rtbp_tot['tax']['rate'] )
+				)
+			);
 			?>
 			</td><td class="num muted"><?php echo esc_html( Money::format( $rtbp_tot['tax']['included'] ) ); ?></td></tr>
 		<?php endif; ?>

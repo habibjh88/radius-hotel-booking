@@ -329,6 +329,8 @@ Yes. Each site has its own rooms, bookings and settings. Network activation sets
 = 1.0.2.1 ( UNRELEASE ) =
 * Links to other dashboards in the menu can now be grouped into fold-out sections.
 * The list of Pro features now includes Food orders.
+* Bookings can carry other charges, such as food, on the balance, invoice, reports and exports.
+* The check-out dialog can show warnings from add-ons.
 
 = 1.0.2 =
 * Express booking now answers every phone number the same way, so guest numbers cannot be discovered.

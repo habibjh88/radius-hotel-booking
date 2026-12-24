@@ -238,6 +238,8 @@ add-on script has registered its filters. Filters:
 | `window.rtbp.ui.CalendarGrid` (**live**, M08 T4b; eager) | Dates × rows with sticky headers: `dates`, `today`, `rows[{ key, label, sublabel, cells }]`, `renderCell`, `onCellClick`, `cellClassName`, `cellLabel`, `isDisabled`. For add-on calendars (Pro's iCal overlay, reports). Free main after M08 T4b; guard with `window.rtbp?.ui?.CalendarGrid` |
 | `window.rtbp.router` (**live**, M13 T5b) | The app's react-router (`Link`, `NavLink`, `Navigate`, `useLocation`, `useNavigate`, `useParams`, `useSearchParams`); add-ons map `react-router-dom` to it in webpack externals |
 | `rtbp_settings_access_key` (**live**, M13 review) + `AccessRegistry::settingsKey()` | The access key guarding a settings section's writes; Pro routes `pro_access` and `pro_features` to `access.manage`. A passcode refusal lists every pending key in `data.keys` so one PIN unlocks them |
+| `Services\Payments\ChargeService` + `rtbp_charge_sources` (**live**, M21) | Anything billed besides the rooms: `put()` / `remove()` a charge by `source` + `source_id`, under the booking's lock; the filter names the source (`food => Food`) for the Money panel, invoice, guest page and reports. The caller checks the access key |
+| `rtbp_check_out_notices` (**live**, M21) | Sentences shown in the check-out dialog, `booking id => string[]`, asked once per page of bookings. A warning, never a block |
 | `rtbp_content_strings` + JS `rtbp.content.kinds` (**live**, M20) | An add-on's own hotel-typed text on System → Translations: PHP adds `[ context, text ]` pairs (keep them listed or their translations drop at the next save), JS adds the screen group `{ context, title, long?, help? }`; show it with `ContentText::text()`. Pro uses them for expense category names |
 | Tailwind `safelist` in free (**live**, M13 T6) | Add-on bundles are not scanned by the free Tailwind build: a class an add-on needs that free stops using disappears. Responsive row classes add-ons rely on are safelisted in `tailwind.config.js`; check new add-on classes against `build/*.css` |
 | `rtbp.access.levels` (**live**, M13 T5b) | The level options of the free permission matrix; the PHP twin `rtbp_access_role_levels` is the server allow-list |
@@ -420,5 +422,7 @@ still never WooCommerce data.
 *Consequences:*
 
 - Pro does not require WooCommerce or Food Menu. Without them the feature shows nothing.
-- Pro stores only the link between an order and a booking, never a copy of the order.
+- Pro stores the link between an order and a booking and who pays it, never a copy of the order. An
+  order charged to the room is also a charge on the booking (its number, dishes in words and amount),
+  because an invoice must hold what was billed. On the order Pro writes only that it is paid.
 - Orders are created through `fmp/v1/orders`, so Food Menu's stock, kitchen and permission rules apply.

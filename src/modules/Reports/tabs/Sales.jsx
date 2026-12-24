@@ -14,6 +14,7 @@ import {
 	CircleCheck,
 	Percent,
 	Wallet,
+	Receipt,
 	XCircle,
 } from 'lucide-react';
 
@@ -171,6 +172,19 @@ export default function Sales( { range } ) {
 					) }
 					loading={ loading }
 				/>
+				{ ( totals.charges || [] ).map( ( charge ) => (
+					<StatCard
+						key={ charge.source }
+						icon={ Receipt }
+						label={ charge.label }
+						value={ <Money value={ charge.amount } /> }
+						hint={ __(
+							'Charged to bookings, not counted in the room sales',
+							'radius-hotel-booking'
+						) }
+						loading={ loading }
+					/>
+				) ) }
 			</div>
 
 			<Panel

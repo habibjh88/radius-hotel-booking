@@ -11,9 +11,12 @@ use RadiusTheme\RadiusHotelBooking\Documents\DocumentService;
 use RadiusTheme\RadiusHotelBooking\Models\Booking;
 use RadiusTheme\RadiusHotelBooking\Models\BookingRoom;
 use RadiusTheme\RadiusHotelBooking\Models\Guest;
+use RadiusTheme\RadiusHotelBooking\Repositories\BookingChargeRepository;
 use RadiusTheme\RadiusHotelBooking\Repositories\InvoiceRepository;
 use RadiusTheme\RadiusHotelBooking\Services\Booking\BookingLineService;
+use RadiusTheme\RadiusHotelBooking\Services\Booking\BookingLineList;
 use RadiusTheme\RadiusHotelBooking\Services\Booking\StatusMachine;
+use RadiusTheme\RadiusHotelBooking\Services\Payments\ChargeService;
 use RadiusTheme\RadiusHotelBooking\Services\Payments\PaymentDeadline;
 use RadiusTheme\RadiusHotelBooking\Support\Dates;
 use RadiusTheme\RadiusHotelBooking\Support\ContentText;
@@ -188,6 +191,8 @@ final class BookingResource {
 						'reason' => (string) $booking->discount_reason,
 					),
 					'tax_total'      => (float) $booking->tax_total,
+					// What is charged besides the rooms, added up per kind (ChargeService).
+					'charges'        => (float) $booking->charges_total ? ChargeService::bySource( ( new BookingChargeRepository() )->forBooking( (int) $booking->id ) ) : array(),
 					'total'          => (float) $booking->total,
 					'paid_total'     => (float) $booking->paid_total,
 					'balance_due'    => (float) $booking->balance_due,
@@ -206,6 +211,8 @@ final class BookingResource {
 					)
 				),
 				'cancelled_reason' => (string) $booking->cancelled_reason,
+				// What to settle before the guest leaves, shown when checking out.
+				'check_out_notices' => $any( array( StatusMachine::CHECKED_IN ) ) ? BookingLineList::checkOutNotices( array( (int) $booking->id ) )[ (int) $booking->id ] ?? array() : array(),
 				// The invoice (M05): its number and version, and the links to print it (issued on first open for older bookings).
 				'invoice'          => self::invoice( $booking ),
 			)

@@ -243,6 +243,54 @@ class ReportRepository {
 	}
 
 	/**
+	 * What bookings were charged besides their rooms, by source, like
+	 * `collected()`: `created` mode, what was charged in the period; arrival
+	 * or departure mode, everything on the bookings with a line in it.
+	 *
+	 * @param ReportRange $range Period.
+	 * @return array[] `{ source, amount, count }`, biggest first.
+	 */
+	public function charges( ReportRange $range ): array {
+		global $wpdb;
+		$flag = $range->modeFlag();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- an aggregate; the report caches its result.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT c.source, SUM( c.amount ) AS amount, COUNT(*) AS items FROM %i c
+				JOIN %i b ON b.id = c.booking_id AND b.deleted_at IS NULL
+				WHERE ( %d = 1 AND c.charged_at_gmt >= %s AND c.charged_at_gmt < %s )
+					OR ( %d <> 1 AND c.booking_id IN ( SELECT br.booking_id FROM %i br
+						WHERE ( %d = 2 AND br.start_at_gmt >= %s AND br.start_at_gmt < %s )
+							OR ( %d = 3 AND br.end_at_gmt >= %s AND br.end_at_gmt < %s ) ) )
+				GROUP BY c.source ORDER BY amount DESC, c.source ASC',
+				rtbp_table( 'booking_charges' ),
+				rtbp_table( 'bookings' ),
+				$flag,
+				$range->from_gmt,
+				$range->to_gmt,
+				$flag,
+				rtbp_table( 'booking_rooms' ),
+				$flag,
+				$range->from_gmt,
+				$range->to_gmt,
+				$flag,
+				$range->from_gmt,
+				$range->to_gmt
+			),
+			ARRAY_A
+		);
+		// phpcs:enable
+		return array_map(
+			static fn( $row ) => array(
+				'source' => (string) $row['source'],
+				'amount' => (float) $row['amount'],
+				'count'  => (int) $row['items'],
+			),
+			(array) $rows
+		);
+	}
+
+	/**
 	 * Line statuses that occupy a room (the module's definition).
 	 */
 	public const OCCUPYING_STATUSES = array( 'confirmed', 'checked_in', 'checked_out' );

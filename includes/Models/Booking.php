@@ -26,6 +26,7 @@ defined( 'ABSPATH' ) || exit;
  * @property float       $discount_total
  * @property float       $tax_total
  * @property float       $total
+ * @property float       $charges_total
  * @property float       $paid_total
  * @property float       $balance_due
  * @property string      $currency
@@ -89,6 +90,7 @@ class Booking extends BaseModel {
 		'discount_value',
 		'discount_reason',
 		'tax_total',
+		'charges_total',
 		'total',
 		'paid_total',
 		'balance_due',
@@ -121,6 +123,7 @@ class Booking extends BaseModel {
 		'discount_total' => 'float',
 		'discount_value' => 'float',
 		'tax_total'      => 'float',
+		'charges_total'  => 'float',
 		'total'          => 'float',
 		'paid_total'     => 'float',
 		'balance_due'    => 'float',

@@ -65,7 +65,7 @@ final class Radius_Hotel_Booking {
 	 *
 	 * @var string
 	 */
-	const DBVERSION = '1.0.25';
+	const DBVERSION = '1.0.26';
 
 	/**
 	 * Plugin slug — the admin page slug and the asset handle prefix.

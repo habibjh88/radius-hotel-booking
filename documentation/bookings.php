@@ -82,7 +82,7 @@ require __DIR__ . '/inc/header.php';
 			<ul>
 				<li><strong>The header</strong>: the reference, the stay and payment badges, when the booking was made and by whom, where it came from and how many rooms it has. A cancelled or declined booking shows its reason. The buttons on the right act on the whole booking.</li>
 				<li><strong>Rooms</strong>: one card per room with its status, room type, rate plan, floor, stay window, guests, the frozen price with <strong>Price details</strong>, and who checked the guest in and out, and when.</li>
-				<li><strong>Money</strong>: rooms, discount and tax (when there are any), total, paid and balance due, the payments, and the invoice. See <a href="payments.php">Payments &amp; invoices</a>.</li>
+				<li><strong>Money</strong>: rooms, discount and tax (when there are any), food charged to the room (Pro), total, paid and balance due, the payments, and the invoice. See <a href="payments.php">Payments &amp; invoices</a>.</li>
 				<li><strong>Guest</strong>: name, guest reference, phone, e-mail and identity document (the number masked), with a link to the guest's <strong>Stays and history</strong>. A banned guest is marked <strong>Banned</strong>.</li>
 				<li><strong>Note from booking</strong>: what the guest wrote when booking, when there is something.</li>
 				<li><strong>Notes</strong> and <strong>Guest notes</strong> tabs, plus <strong>History</strong> with Pro.</li>

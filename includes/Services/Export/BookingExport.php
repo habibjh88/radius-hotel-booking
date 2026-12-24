@@ -87,6 +87,7 @@ class BookingExport {
 			__( 'Cancellation Reason', 'radius-hotel-booking' ),
 			__( 'Booking ID', 'radius-hotel-booking' ),
 			__( 'Line ID', 'radius-hotel-booking' ),
+			__( 'Other Charges', 'radius-hotel-booking' ),
 		);
 	}
 
@@ -139,6 +140,8 @@ class BookingExport {
 			return $users[ $id ];
 		};
 		$total  = (float) $line['booking_total'];
+		// The tax rate is the rooms' own, as on the invoice.
+		$rooms  = $total - (float) $line['charges_total'];
 		$method = $methods[ (int) $line['booking_id'] ] ?? '';
 		$units  = max( 1, (int) $line['units'] );
 
@@ -149,7 +152,7 @@ class BookingExport {
 			'' !== $method ? PaymentSettings::method_label( $method ) : '',
 			(string) $line['currency'],
 			Money::round( $total ),
-			$rate > 0 ? Money::round( $total - $total / ( 1 + $rate / 100 ) ) : 0.0,
+			$rate > 0 ? Money::round( $rooms - $rooms / ( 1 + $rate / 100 ) ) : 0.0,
 			0,
 			Money::round( (float) $line['discount_total'] ),
 			(string) $line['first_name'],
@@ -189,6 +192,7 @@ class BookingExport {
 			(string) $line['cancelled_reason'],
 			(int) $line['booking_id'],
 			(int) $line['line_id'],
+			Money::round( (float) $line['charges_total'] ),
 		);
 	}
 
@@ -210,7 +214,7 @@ class BookingExport {
 			$wpdb->prepare(
 				"SELECT br.id AS line_id, br.booking_id, br.room_number, br.floor_name, br.rate_plan_name, br.start_at, br.end_at,
 					br.units, br.adults, br.children, br.status, br.unit_price, br.total AS line_total,
-					b.reference, b.payment_status, b.currency, b.total AS booking_total, b.discount_total, b.paid_total, b.balance_due,
+					b.reference, b.payment_status, b.currency, b.total AS booking_total, b.charges_total, b.discount_total, b.paid_total, b.balance_due,
 					b.special_requests, b.source, b.created_at AS booking_created, b.created_by, b.cancelled_reason,
 					COALESCE( t.name, '' ) AS room_type,
 					COALESCE( g.reference, '' ) AS guest_reference, COALESCE( g.first_name, '' ) AS first_name, COALESCE( g.last_name, '' ) AS last_name,

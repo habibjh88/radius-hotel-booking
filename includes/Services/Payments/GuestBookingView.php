@@ -9,6 +9,7 @@ namespace RadiusTheme\RadiusHotelBooking\Services\Payments;
 
 use RadiusTheme\RadiusHotelBooking\Helpers\SettingsHelper;
 use RadiusTheme\RadiusHotelBooking\Models\Booking;
+use RadiusTheme\RadiusHotelBooking\Repositories\BookingChargeRepository;
 use RadiusTheme\RadiusHotelBooking\Repositories\BookingRepository;
 use RadiusTheme\RadiusHotelBooking\Repositories\BookingRoomRepository;
 use RadiusTheme\RadiusHotelBooking\Repositories\GuestRepository;
@@ -281,6 +282,8 @@ class GuestBookingView {
 			'guest_phone'    => $guest ? (string) $guest->phone : '',
 			'guest_email'    => $guest && ! $guest->email_is_placeholder ? (string) $guest->email : '',
 			'rooms'          => $rooms,
+			// Added up per kind only: what was ordered is on the invoice.
+			'charges'        => (float) $booking->charges_total ? ChargeService::bySource( ( new BookingChargeRepository() )->forBooking( (int) $booking->id ) ) : array(),
 			'total'          => Money::round( (float) $booking->total ),
 			'paid_total'     => Money::round( (float) $booking->paid_total ),
 			'balance_due'    => Money::round( $due ),

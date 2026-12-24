@@ -23,7 +23,9 @@ defined( 'ABSPATH' ) || exit;
  * sum moves. The staff discount (`discount_type` amount | percent) is worked
  * out from the rooms' sum each time: a percent follows the rooms, an amount
  * never exceeds them; a discount stored without a type (an import) stays as
- * it is. Tax stays as stored. The balance is total − paid, and the payment
+ * it is. Tax stays as stored. What the booking owes besides its rooms
+ * (`charges_total`, ChargeService) is added after the discount, which is on
+ * the rooms only. The balance is total − paid, and the payment
  * status is re-derived with `PaymentService::statusFor()` (the ledger itself
  * is `recalculate()`).
  */
@@ -61,7 +63,7 @@ class BookingTotals {
 		$fields   = array();
 		$subtotal = Money::sum( $charged );
 		$discount = self::discount( $booking, $subtotal );
-		$total    = max( 0, $subtotal - $discount + (float) $booking->tax_total );
+		$total    = max( 0, $subtotal - $discount + (float) $booking->tax_total ) + (float) $booking->charges_total;
 		if ( ! Money::equals( $subtotal, (float) $booking->subtotal )
 			|| ! Money::equals( $discount, (float) $booking->discount_total )
 			|| ! Money::equals( $total, (float) $booking->total ) ) {

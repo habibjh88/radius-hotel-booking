@@ -50,6 +50,8 @@ class BookingsTable extends Migration {
 				$table->decimal( 'discount_value', 12, 2 )->default( 0 );
 				$table->string( 'discount_reason', 191 )->default( '' );
 				$table->decimal( 'tax_total', 12, 2 )->default( 0 );
+				// What the booking owes besides its rooms: the sum of `booking_charges` (ChargeService).
+				$table->decimal( 'charges_total', 12, 2 )->default( 0 );
 				$table->decimal( 'total', 12, 2 )->default( 0 );
 				$table->decimal( 'paid_total', 12, 2 )->default( 0 );
 				$table->decimal( 'balance_due', 12, 2 )->default( 0 );

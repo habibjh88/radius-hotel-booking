@@ -209,13 +209,46 @@ class BookingLineList {
 			throw new DomainException( 'list_failed', __( 'The bookings could not be loaded. Please try again.', 'radius-hotel-booking' ), 503 );
 		}
 
+		$items   = array_map( static fn( $row ) => self::row( $row, $now ), $rows );
+		$leaving = array_filter( $items, static fn( $item ) => in_array( 'check_out', $item['actions'], true ) );
+		$notices = self::checkOutNotices( array_values( array_unique( array_column( $leaving, 'booking_id' ) ) ) );
+		foreach ( $items as $index => $item ) {
+			$items[ $index ]['check_out_notices'] = isset( $leaving[ $index ] ) ? ( $notices[ $item['booking_id'] ] ?? array() ) : array();
+		}
+
 		return array(
-			'rows'     => array_map( static fn( $row ) => self::row( $row, $now ), $rows ),
+			'rows'     => $items,
 			'counts'   => $counts,
 			'total'    => $total,
 			'page'     => $page,
 			'per_page' => $per_page,
 		);
+	}
+
+	/**
+	 * What staff should settle before the guests of these bookings leave, in
+	 * words, for the check-out question. It warns; it does not refuse.
+	 *
+	 * @param int[] $booking_ids Bookings with a guest in house.
+	 * @return array<int, string[]> Booking id => sentences.
+	 */
+	public static function checkOutNotices( array $booking_ids ): array {
+		if ( ! $booking_ids ) {
+			return array();
+		}
+		/**
+		 * Filters the warnings shown when checking a guest out (Pro: food orders
+		 * nobody charged yet). One call for a whole page of bookings.
+		 *
+		 * @param array<int, string[]> $notices     Booking id => sentences.
+		 * @param int[]                $booking_ids Bookings.
+		 */
+		$notices = (array) apply_filters( 'rtbp_check_out_notices', array(), $booking_ids );
+		$out     = array();
+		foreach ( $notices as $id => $sentences ) {
+			$out[ (int) $id ] = array_values( array_filter( (array) $sentences, 'is_string' ) );
+		}
+		return $out;
 	}
 
 	/**

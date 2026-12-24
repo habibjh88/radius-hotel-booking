@@ -35,6 +35,7 @@ import {
 
 import ConfirmDialog from '@/components/common/ConfirmDialog';
 import ActualTimeField from './components/ActualTimeField';
+import CheckOutNotices from './components/CheckOutNotices';
 import EmptyState from '@/components/common/EmptyState';
 import NotesPanel from '@/components/common/NotesPanel';
 import Money from '@/components/common/Money';
@@ -1240,6 +1241,9 @@ export default function BookingDetail() {
 					} ).then( () => setDialog( null ) )
 				}
 			>
+				{ 'check_out' === dialog?.action ? (
+					<CheckOutNotices notices={ booking.check_out_notices } />
+				) : null }
 				{ 'check_out' === dialog?.action ? (
 					<ActualTimeField
 						key={ dialog.line.id }

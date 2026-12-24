@@ -12,22 +12,23 @@ require __DIR__ . '/inc/header.php';
 			<ul>
 				<li>WooCommerce and <strong>Food Menu Pro</strong> must be active on the same site. Without them, nothing of this feature is shown.</li>
 				<li>Switch on the <strong>Food orders</strong> feature under <span class="path">Settings → Pro features</span>. It is off by default.</li>
-				<li>Three permissions control it, all <strong>locked by default</strong>. Open them per role in <a href="permissions.php">Permissions</a>:
+				<li>Four permissions control it, all <strong>locked by default</strong>. Open them per role in <a href="permissions.php">Permissions</a>:
 					<ul>
 						<li><strong>See the food orders of bookings</strong>.</li>
 						<li><strong>Link food orders to a booking or take them off</strong>.</li>
 						<li><strong>Add a food order from a booking</strong>. The person also needs the <strong>Create Order</strong> permission of Food Menu.</li>
+						<li><strong>Charge a food order to the room or mark it paid</strong>.</li>
 					</ul>
 				</li>
 			</ul>
 			<div class="callout">
-				<p>The restaurant keeps working as before. Orders, prices, stock, the kitchen screen and food payments stay in Food Menu.</p>
+				<p>The restaurant keeps working as before. Orders, prices, stock and the kitchen screen stay in Food Menu, and the hotel never changes the status of an order.</p>
 			</div>
 
 			<h2 id="automatic">Orders that link by themselves</h2>
 			<p>Nobody has to do anything extra. When an order is saved in Food Menu with a room number, the hotel looks for the guest who was checked in to that room at the time of the order and puts the order on their booking.</p>
 			<ul>
-				<li>If the room number of the order is corrected later, the order moves to the right booking, or leaves the booking if the new room is empty.</li>
+				<li>If the room number of the order is corrected later, the order moves to the right booking, or leaves the booking if the new room is empty. An order you already charged or marked paid stays where it is.</li>
 				<li>An order without a room number, or for a room with nobody checked in, is not linked. It waits under <strong>Not linked</strong>.</li>
 				<li>A link made or removed by a member of staff is never changed by the system.</li>
 				<li>Orders placed before the feature was switched on stay under <strong>Not linked</strong> until they are changed in Food Menu or linked by hand.</li>
@@ -35,7 +36,22 @@ require __DIR__ . '/inc/header.php';
 
 			<h2 id="booking">Food orders on the booking</h2>
 			<p>Open a booking. The <strong>Food orders</strong> tab, beside the notes, lists each order with its time, room, dishes, note, status and total. <strong>Open</strong> shows the order in Food Menu, and <strong>Take off</strong> removes it from this booking without changing the order. Cancelled orders stay visible but do not count in the total.</p>
-			<p>Food is paid separately. Its total is not part of the balance or the invoice of the booking.</p>
+
+			<h2 id="who-pays">Who pays: the room bill or the restaurant</h2>
+			<p>An order that links itself is marked <strong>To decide</strong> and does not change what the guest owes, because anyone can type a room number on the website. A member of staff chooses:</p>
+			<ul>
+				<li><strong>Charge to room</strong>: the order goes on the bill of the booking. The total, the balance and the invoice include it, and the guest pays everything together, for example at check-out. This is possible while the guest is checked in.</li>
+				<li><strong>Already paid</strong>: the guest paid the restaurant. The hotel's balance, cash register and reports do not change.</li>
+			</ul>
+			<p>When several orders wait, <strong>Charge all to the room</strong> and <strong>All already paid</strong> decide them together. The check-out dialog warns when an order is still to decide; it does not stop the check-out.</p>
+			<ul>
+				<li>Payments on the booking cover the rooms first, then the food, in the order it was charged. A covered order shows <strong>Paid with the room</strong>, and gets a paid date and a note in WooCommerce.</li>
+				<li>If the restaurant changes or cancels a charged order, the bill follows. If the guest had already paid, the booking shows a refund owed.</li>
+				<li>To take an order the guest already paid off the bill, record the refund first.</li>
+				<li>The hotel's discount and the tax shown on the invoice apply to the rooms only.</li>
+				<li>An order in another currency than the booking cannot be charged to the room.</li>
+				<li>Before you switch the feature off, settle the bookings with food on their bill. The amount stays on the bill as <strong>Other charges</strong>, but no longer follows the food order.</li>
+			</ul>
 
 			<h2 id="add">Adding a food order</h2>
 			<ol class="steps">
@@ -43,6 +59,7 @@ require __DIR__ . '/inc/header.php';
 				<li>If the guest has several rooms, choose the <strong>Room</strong>.</li>
 				<li>Search the menu or choose a category, and click <strong>+</strong> beside each dish. Change quantities under <strong>This order</strong>.</li>
 				<li>Optionally write a <strong>Note for the kitchen</strong>.</li>
+				<li>Choose who pays: <strong>Charge to room</strong> or <strong>Paid now</strong>.</li>
 				<li>Click <strong>Send to the kitchen</strong>.</li>
 			</ol>
 			<p>The order is created in Food Menu with the room number and the guest's name, and appears on its kitchen screen like any other. Dishes with options, such as a size or extras, must be ordered in Food Menu itself.</p>
