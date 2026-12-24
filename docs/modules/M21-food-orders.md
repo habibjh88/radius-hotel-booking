@@ -108,11 +108,11 @@ All under `radius-hotel-booking/v1`, behind `GuardsRequests`.
 | GET | `food-orders/stays` | link | stays to link to: in house, or checked out in the last 7 days; `q` |
 | POST | `food-orders/{order}/link` | link | `{ booking_id, booking_room_id }` |
 | POST | `food-orders/{order}/unlink` | link | |
-| POST | `food-orders/{order}/bill` | charge | `{ billing: room\|paid }` |
+| POST | `food-orders/{order}/bill` | charge | `{ billing: room\|paid, method, reference }` |
 | GET | `food-orders/menu` | create | products: `search`, `category`, `page`; categories |
 | GET | `food-orders/menu/{product}/options` | create | variations and add-ons of a dish, with a `version` |
 | GET | `bookings/{id}/food-orders` | view | the booking's orders, total, rooms in house |
-| POST | `bookings/{id}/food-orders` | create | `{ booking_room_id, items: [ { product_id, quantity, variation_id, attributes, addons, version } ], note, billing, request_id }` |
+| POST | `bookings/{id}/food-orders` | create | `{ booking_room_id, items: [ { product_id, quantity, variation_id, attributes, addons, version } ], note, billing, method, reference, request_id }` |
 
 ## Access keys
 
@@ -205,4 +205,11 @@ All under `radius-hotel-booking/v1`, behind `GuardsRequests`.
 - Food Menu's own `check_stock()` still weighs variations that share stock one by one; the hotel checks them itself.
 - The invoice names the dish, not its add-ons; its amount includes them.
 - T9 and T10 committed and pushed 2026-12-24 (Free docs, Pro, Food Menu Pro).
+- 2026-12-24 — **Payment method on food paid to the restaurant** (client request). `FoodPayment`: the hotel's enabled
+  methods with their reference rule, plus *Other*; written on the WooCommerce order (`rtbp_<key>`, title, transaction ID),
+  what it said before is kept and put back by *Charge to room* / *Take off*. Orders paid through a gateway are not touched.
+  Still outside the hotel's ledger and register. The empty tab says why (`stage`: pending, before, left, closed).
+  21 scripted checks with own orders, deleted after; dialogs seen in Chrome at desktop. Not committed yet.
+- **Open:** the website's food checkout still offers only WooCommerce's gateways (at TATA one, "cash on delivery" with a
+  notice). Wave / Orange Money as choices there would change the restaurant's checkout: ask the user.
 - **Next:** module close: the user's acceptance (Phases 1 and 2).

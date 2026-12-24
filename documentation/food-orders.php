@@ -45,16 +45,18 @@ require __DIR__ . '/inc/header.php';
 
 			<h2 id="booking">Food orders on the booking</h2>
 			<p>Open a booking. The <strong>Food orders</strong> tab, beside the notes, lists each order with its time, room, dishes, note, status and total. <strong>Open</strong> shows the order in Food Menu, and <strong>Take off</strong> removes it from this booking without changing the order. Cancelled orders stay visible but do not count in the total.</p>
+			<p>Food can be ordered only while the guest is checked in. Before that, the tab says what is missing: approve the booking, or check the guest in. After check-out or a cancellation it says that food can no longer be added.</p>
 
 			<h2 id="who-pays">Who pays: the room bill or the restaurant</h2>
 			<p>An order that links itself is marked <strong>To decide</strong> and does not change what the guest owes, because anyone can type a room number on the website. A member of staff chooses:</p>
 			<ul>
 				<li><strong>Charge to room</strong>: the order goes on the bill of the booking. The total, the balance and the invoice include it, and the guest pays everything together, for example at check-out. This is possible while the guest is checked in.</li>
-				<li><strong>Already paid</strong>: the guest paid the restaurant. The hotel's balance, cash register and reports do not change.</li>
+				<li><strong>Already paid</strong>: the guest paid the restaurant. Choose how: any payment method switched on in <span class="path">Settings → Payments</span>, such as Orange Money or a bank transfer, or <strong>Other</strong> (<strong>Cash or other</strong> when the hotel has no cash method). If the method requires a transaction number, enter it. The hotel's balance, cash register and reports do not change.</li>
 			</ul>
 			<p>When several orders wait, <strong>Charge all to the room</strong> and <strong>All already paid</strong> decide them together. The check-out dialog warns when an order is still to decide; it does not stop the check-out.</p>
 			<ul>
 				<li>Payments on the booking cover the rooms first, then the food, in the order it was charged. A covered order shows <strong>Paid with the room</strong>, and gets a paid date and a note in WooCommerce.</li>
+				<li>The payment method and transaction number show on the booking and on the order in WooCommerce and Food Menu. Click <strong>Payment method</strong> to correct them. An order the customer already paid online keeps its own payment.</li>
 				<li>If the restaurant changes or cancels a charged order, the bill follows. If the guest had already paid, the booking shows a refund owed.</li>
 				<li>To take an order the guest already paid off the bill, record the refund first.</li>
 				<li>The hotel's discount and the tax shown on the invoice apply to the rooms only.</li>
@@ -68,7 +70,7 @@ require __DIR__ . '/inc/header.php';
 				<li>If the guest has several rooms, choose the <strong>Room</strong>.</li>
 				<li>Search the menu or choose a category, and click <strong>+</strong> beside each dish. For a dish <strong>With options</strong>, choose its size, extras or other options, then click <strong>Add to order</strong>. Change quantities under <strong>This order</strong>.</li>
 				<li>Optionally write a <strong>Note for the kitchen</strong>.</li>
-				<li>Choose who pays: <strong>Charge to room</strong> or <strong>Paid now</strong>.</li>
+				<li>Choose who pays: <strong>Charge to room</strong> or <strong>Paid now</strong>, with the payment method and its transaction number.</li>
 				<li>Click <strong>Send to the kitchen</strong>.</li>
 			</ol>
 			<p>The order is created in Food Menu with the room number and the guest's name, and appears on its kitchen screen like any other. The options and extra prices are those set in Food Menu; the same dish with different options is a separate line of the order.</p>
