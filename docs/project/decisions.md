@@ -425,4 +425,6 @@ still never WooCommerce data.
 - Pro stores the link between an order and a booking and who pays it, never a copy of the order. An
   order charged to the room is also a charge on the booking (its number, dishes in words and amount),
   because an invoice must hold what was billed. On the order Pro writes only that it is paid.
+- The room list of Food Menu's order forms comes from the hotel through Food Menu Pro's filter
+  `fmp_order_custom_fields` (6.0.7.1+). An older Food Menu Pro never calls it and keeps its typed list.
 - Orders are created through `fmp/v1/orders`, so Food Menu's stock, kitchen and permission rules apply.

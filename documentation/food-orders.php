@@ -34,6 +34,15 @@ require __DIR__ . '/inc/header.php';
 				<li>Orders placed before the feature was switched on stay under <strong>Not linked</strong> until they are changed in Food Menu or linked by hand.</li>
 			</ul>
 
+			<h2 id="room-list">The room list in Food Menu</h2>
+			<p>With Food Menu Pro 6.0.7.1 or later, the room field on the checkout and on the Food Menu order screens always offers the hotel's current rooms. A room you add or remove in the hotel appears or disappears there by itself.</p>
+			<ul>
+				<li>The room field is the one of type <strong>Select</strong> under Food Menu's <strong>Order Extra Fields</strong> whose options include room numbers, or whose label contains the word <strong>Room</strong> and which has no options yet.</li>
+				<li>Options you typed there that are not rooms, such as <em>Terrace</em>, stay at the end of the list.</li>
+				<li>Every room is listed, occupied or not, so the website never tells visitors which rooms are taken.</li>
+				<li>With an older Food Menu Pro, the options you typed there are used as before.</li>
+			</ul>
+
 			<h2 id="booking">Food orders on the booking</h2>
 			<p>Open a booking. The <strong>Food orders</strong> tab, beside the notes, lists each order with its time, room, dishes, note, status and total. <strong>Open</strong> shows the order in Food Menu, and <strong>Take off</strong> removes it from this booking without changing the order. Cancelled orders stay visible but do not count in the total.</p>
 
@@ -57,12 +66,12 @@ require __DIR__ . '/inc/header.php';
 			<ol class="steps">
 				<li>On the booking of a checked-in guest, open <strong>Food orders</strong> and click <strong>Add food order</strong>.</li>
 				<li>If the guest has several rooms, choose the <strong>Room</strong>.</li>
-				<li>Search the menu or choose a category, and click <strong>+</strong> beside each dish. Change quantities under <strong>This order</strong>.</li>
+				<li>Search the menu or choose a category, and click <strong>+</strong> beside each dish. For a dish <strong>With options</strong>, choose its size, extras or other options, then click <strong>Add to order</strong>. Change quantities under <strong>This order</strong>.</li>
 				<li>Optionally write a <strong>Note for the kitchen</strong>.</li>
 				<li>Choose who pays: <strong>Charge to room</strong> or <strong>Paid now</strong>.</li>
 				<li>Click <strong>Send to the kitchen</strong>.</li>
 			</ol>
-			<p>The order is created in Food Menu with the room number and the guest's name, and appears on its kitchen screen like any other. Dishes with options, such as a size or extras, must be ordered in Food Menu itself.</p>
+			<p>The order is created in Food Menu with the room number and the guest's name, and appears on its kitchen screen like any other. The options and extra prices are those set in Food Menu; the same dish with different options is a separate line of the order.</p>
 
 			<h2 id="not-linked">Orders that are not linked</h2>
 			<p><span class="path">Front desk → Food orders</span> has two tabs.</p>

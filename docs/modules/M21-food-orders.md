@@ -20,8 +20,8 @@ keeps working in Food Menu exactly as today.
 
 1. **Food ordering does not change.** The order stays a WooCommerce order: same checkout, kitchen
    monitor, stock, statuses, printing and reports. The hotel only listens, after the order is saved
-   (on `shutdown`), and an error there can never stop an order. No Food Menu file is edited. The one
-   thing it writes on an order is a paid mark (paid date, note), never its status.
+   (on `shutdown`), and an error there can never stop an order. Food Menu itself only gained a filter
+   for the room list (T9). The one thing it writes on an order is a paid mark (paid date, note), never its status.
 2. **One source of truth.** Pro stores the link (order ↔ booking) and who pays. Items, amount and
    status are read live from the order. A charged order is also a line on the booking's bill (Free
    `booking_charges`), brought in line each time the order is saved.
@@ -110,8 +110,9 @@ All under `radius-hotel-booking/v1`, behind `GuardsRequests`.
 | POST | `food-orders/{order}/unlink` | link | |
 | POST | `food-orders/{order}/bill` | charge | `{ billing: room\|paid }` |
 | GET | `food-orders/menu` | create | products: `search`, `category`, `page`; categories |
+| GET | `food-orders/menu/{product}/options` | create | variations and add-ons of a dish, with a `version` |
 | GET | `bookings/{id}/food-orders` | view | the booking's orders, total, rooms in house |
-| POST | `bookings/{id}/food-orders` | create | `{ booking_room_id, items: [ { product_id, quantity } ], note, billing, request_id }` |
+| POST | `bookings/{id}/food-orders` | create | `{ booking_room_id, items: [ { product_id, quantity, variation_id, attributes, addons, version } ], note, billing, request_id }` |
 
 ## Access keys
 
@@ -138,8 +139,8 @@ All under `radius-hotel-booking/v1`, behind `GuardsRequests`.
 - [x] T6 [Pro] Paid now / Charge to room (21.8) — done 2026-12-24
 - [x] T7 [Pro] Check-out balance and settlement (21.9) — done 2026-12-24
 - [x] T8 [Free + Pro] Invoice, register, reports (21.10) — done 2026-12-24
-- [ ] T9 [Food Menu Pro + Pro] Live room list (21.11)
-- [ ] T10 [Pro] Variations and add-ons (21.12)
+- [x] T9 [Food Menu Pro + Pro] Live room list (21.11) — done 2026-12-24
+- [x] T10 [Pro] Variations and add-ons (21.12) — done 2026-12-24
 
 ## Acceptance (Phase 1)
 
@@ -183,4 +184,25 @@ All under `radius-hotel-booking/v1`, behind `GuardsRequests`.
   WooCommerce's object cache under the booking's lock.
 - Known limit: with the feature switched off, food already on a bill stays there as *Other charges* and no
   longer follows its order.
-- **Next:** T9 (Food Menu's live room list) or T10 (dishes with options).
+- 2026-12-24 — **T9 built.** Food Menu Pro 6.0.7.1 (unreleased) has a filter `fmp_order_custom_fields`, read by
+  every form that offers, checks or saves the extra fields; Pro's `FoodMenu::liveRooms()` fills the room field
+  with it. Typed choices that are not rooms (a terrace) stay after the rooms; removed rooms go. All rooms are
+  listed, never only the occupied ones: the list is public. The saved Food Menu setting is not changed.
+- T9 checks: 21 scripted, with the repo's Food Menu Pro loaded in the script (51 rooms, was 38). Not yet seen in the
+  browser: the test site runs its own copy of Food Menu Pro, 6.0.5, without the filter.
+- **T9 needs Food Menu Pro 6.0.7.1 on the client's site.** With an older one the typed list stays, as before.
+- 2026-12-24 — **T10 built.** `FoodOptions` checks the choices with the website's rules and works out every price:
+  Food Menu's order endpoint checks nothing and takes add-on prices as sent. Add-ons have no ids, so the browser
+  sends back the list's `version` (prices, variations, add-ons); a list changed since is refused, never guessed.
+- The number of an add-on goes in its text and its price (`Fromage x2`), not in Food Menu's `qty`: Food Menu does not
+  multiply. Its own dashboard therefore charged an add-on once; fixed there in `ProductOptionsModal.js` (its build
+  is not in git: run it before the 6.0.7.1 release).
+- A Food Menu too old to keep options on a new order (`OrdersApi::build_line_item` missing) shows the old message.
+- T10 checks: 40 scripted on live-residencetata-test (rolled back), and the dialog in Chrome at desktop and 360 px with a
+  mocked menu: no dish there has options, and the client's Food Menu excludes variable products.
+- Critical review of T9–T10: five medium findings, all fixed (add-on price in the shop's decimals, changed variations,
+  stock shared by variations, quantity shown after a size change, a "Room service?" question filled with rooms).
+- Food Menu's own `check_stock()` still weighs variations that share stock one by one; the hotel checks them itself.
+- The invoice names the dish, not its add-ons; its amount includes them.
+- T9 and T10 committed and pushed 2026-12-24 (Free docs, Pro, Food Menu Pro).
+- **Next:** module close: the user's acceptance (Phases 1 and 2).
